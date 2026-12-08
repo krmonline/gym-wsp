@@ -10,8 +10,9 @@
 |---|---|---|---|---|---|---|
 | CartPole-v1 | 2 | 2 แถว + bias | 27.6 step | **500/500** | ❌ เสียทุกข้อที่ทดสอบ | [cartpole/](cartpole/README.md) |
 | MountainCar-v0 | 3 | 3 แถว + bias | ถึงธง 0/10 | **ถึงธง 10/10** | ✓ 93.7% (มีข้อห้าม) | [mountaincar/](mountaincar/README.md) |
+| LunarLander-v3 | 4 | 4 แถว + bias, DAgger 8 รอบ | ลงจอด 0/20 | **ลงจอด 11/20** (ไม่มีข้อห้าม) | ❌ 3.6% · มีข้อห้าม 5/20 กับ 77.8% | [lunarlander/](lunarlander/README.md) |
 
-ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้: `cartpole/cartpole_replay.html` และ `mountaincar/mountaincar_replay.html` (เปิดในเบราว์เซอร์ได้เลย)
+ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้: `cartpole/cartpole_replay.html`, `mountaincar/mountaincar_replay.html` และ `lunarlander/lunarlander_replay.html` (เปิดในเบราว์เซอร์ได้เลย)
 
 แอนิเมชันอธิบายขั้นตอน (Motion): `cartpole/motion/` และ `mountaincar/motion/` (source พร้อมลิงก์ดูใน README ของแต่ละโฟลเดอร์)
 
@@ -31,6 +32,8 @@ pip install -r requirements.txt
 3. **ข้อห้ามจากข้อความทั่วไปช่วยได้มาก** ใน MountainCar เกมยังชนะเท่าเดิม และข้อความทั่วไปกลับมาเกือบเหมือนเดิม
 4. **โมเดลเลียนแบบครู จึงเก่งได้ไม่เกินครู**
 
+5. **เกมยากขึ้นต้องมี feedback loop** LunarLander แก้ครั้งเดียวตกทุกเกม ต้องให้โมเดลขับเองแล้วครูเฉลยสถานะที่ไปเจอ (DAgger)
+
 ## ต่อไป
 
-LunarLander-v3 (8 ค่า, 4 action, ครูของ gymnasium ตัดสินแบบ if/else ไม่เป็นเส้นตรง) ต้องใช้ `pip install "gymnasium[box2d]"`
+LunarLander: ใส่ neuron "ประตู" ใน MLP layer สุดท้าย ให้ส่วนที่แก้ทำงานเฉพาะข้อความเกม เพื่อให้ได้ทั้งเกมและข้อความทั่วไป
