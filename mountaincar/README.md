@@ -36,4 +36,5 @@ mountaincar_wsp.py              สคริปต์หลัก
 mountaincar_replay.html         ภาพเคลื่อนไหวก่อน/หลังแก้ (seed 1001: หมดเวลา 200 step → ถึงธงที่ 105 step)
 record_replay.py                สร้างหน้าภาพเคลื่อนไหวใหม่ (เลือก seed ได้)
 replay_template.html            แม่แบบของหน้าภาพเคลื่อนไหว
+motion/                         source ของแอนิเมชันอธิบาย (ดู motion/README.md)
 ```

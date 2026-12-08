@@ -1,0 +1,17 @@
+#stage { --ground:#F4F1E8; --main:#1F6470; --second:#1E2428; --accent:#E0892B; color:var(--second); font-family:var(--sans, system-ui, sans-serif);
+  --grid:color-mix(in srgb, var(--main) 13%, transparent); --ink:color-mix(in srgb, var(--second) 82%, var(--main)); --soft:color-mix(in srgb, var(--main) 16%, var(--ground)); --mid:color-mix(in srgb, var(--main) 55%, var(--ground));
+  --warm:color-mix(in srgb, var(--accent) 24%, var(--ground)); --deep:color-mix(in srgb, var(--main) 70%, var(--second)); --faint:color-mix(in srgb, var(--second) 30%, var(--ground));
+  --soil:color-mix(in srgb, var(--main) 22%, var(--ground)); --soil-line:color-mix(in srgb, var(--main) 38%, var(--ground)) }
+.ground { position:absolute; inset:0; background:linear-gradient(var(--grid) 1px, transparent 1px) 0 0/48px 48px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/48px 48px, var(--ground) }
+.layer { position:absolute; inset:0; transform-origin:960px 540px }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:18px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:78px; line-height:1.25; font-weight:700 }
+.sub { font-size:38px; line-height:1.4; color:var(--ink) }
+.mono { font-family:var(--mono, ui-monospace, monospace) }
+.tag { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:32px; color:var(--main); line-height:1.2 }
+.chip { position:absolute; padding:12px 26px; border-radius:12px; background:var(--ground); border:3px solid var(--second); font-family:var(--mono, ui-monospace, monospace); font-size:46px; line-height:1.2; box-shadow:6px 6px 0 var(--soft) }
+.big { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-weight:700; font-size:150px; line-height:1; color:var(--main); font-variant-numeric:tabular-nums }
+.card { position:absolute; padding:28px 34px; border-radius:16px; background:var(--ground); border:3px solid var(--second); box-shadow:8px 8px 0 var(--soft); display:flex; flex-direction:column; gap:14px }
+.calm { position:absolute; background:color-mix(in srgb, var(--ground) 92%, transparent); border-radius:18px }
+.edge { position:absolute; inset:0; pointer-events:none; background:radial-gradient(100% 90% at 50% 50%, transparent 62%, color-mix(in srgb, var(--main) 14%, transparent)) }

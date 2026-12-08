@@ -13,6 +13,8 @@
 
 ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้: `cartpole/cartpole_replay.html` และ `mountaincar/mountaincar_replay.html` (เปิดในเบราว์เซอร์ได้เลย)
 
+แอนิเมชันอธิบายขั้นตอน (Motion): `cartpole/motion/` และ `mountaincar/motion/` (source พร้อมลิงก์ดูใน README ของแต่ละโฟลเดอร์)
+
 ## ติดตั้ง
 
 ```bash
