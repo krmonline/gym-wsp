@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|
 | CartPole-v1 | 2 | 2 แถว + bias | 27.6 step | **500/500** | ❌ เสียทุกข้อที่ทดสอบ | [cartpole/](cartpole/README.md) |
 | MountainCar-v0 | 3 | 3 แถว + bias | ถึงธง 0/10 | **ถึงธง 10/10** | ✓ 93.7% (มีข้อห้าม) | [mountaincar/](mountaincar/README.md) |
-| LunarLander-v3 | 4 | 4 แถว + bias, DAgger 8 รอบ | ลงจอด 0/20 | **ลงจอด 11/20** (ไม่มีข้อห้าม) | ❌ 3.6% · มีข้อห้าม 5/20 กับ 77.8% | [lunarlander/](lunarlander/README.md) |
+| LunarLander-v3 | 4 | MLP layer สุดท้าย +4 neuron ประตู, DAgger | ลงจอด 0/20 | **ลงจอด 14/20** (50 เกมใหม่: 21/50) | ✓ 99.8% | [lunarlander/](lunarlander/README.md) |
 
 ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้: `cartpole/cartpole_replay.html`, `mountaincar/mountaincar_replay.html` และ `lunarlander/lunarlander_replay.html` (เปิดในเบราว์เซอร์ได้เลย)
 
@@ -34,6 +34,10 @@ pip install -r requirements.txt
 
 5. **เกมยากขึ้นต้องมี feedback loop** LunarLander แก้ครั้งเดียวตกทุกเกม ต้องให้โมเดลขับเองแล้วครูเฉลยสถานะที่ไปเจอ (DAgger)
 
+6. **neuron ประตูแก้ปัญหาที่ lm_head แก้ไม่ได้** lm_head เป็นเส้นตรงจึงต้องแลกเกมกับข้อความ ส่วน SiLU ใน MLP ทำ "เปิดเฉพาะข้อความเกม" ได้ จึงได้ทั้งสองอย่าง
+
 ## ต่อไป
 
-LunarLander: ใส่ neuron "ประตู" ใน MLP layer สุดท้าย ให้ส่วนที่แก้ทำงานเฉพาะข้อความเกม เพื่อให้ได้ทั้งเกมและข้อความทั่วไป
+- LunarLander: ทำให้เกมของประตูดีขึ้น (ค่าประตูยังไม่คงที่, เพิ่ม neuron สำหรับตอนขาแตะพื้น)
+- หาตำแหน่งที่ควรแก้ด้วย gradient attribution หรือปิด neuron ทีละครึ่ง (group testing)
+- ลองกับโมเดล MoE: ดูว่าข้อความเกมใช้ expert ไหน แล้วแก้เฉพาะ expert นั้น

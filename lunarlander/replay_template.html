@@ -5,7 +5,7 @@
 :root{--bg:#F4F1E8;--main:#1F6470;--ink:#1E2428;--acc:#E0892B;--soft:#d9e3e2;--ok:#2a8a5a;--bad:#c0392b}
 body{font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;background:var(--bg);color:var(--ink);margin:24px;max-width:1080px}
 h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 6px}p{margin:0 0 12px;color:#444;line-height:1.55}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.grid{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid #d6d2c4;border-radius:12px;padding:12px}
 .card h3{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between}
 .card h3 span{font:13px ui-monospace,monospace;color:#666}
@@ -24,26 +24,24 @@ table{border-collapse:collapse;font-size:14px;margin-top:6px}td,th{border-bottom
 <h1>SmolLM2-135M ลงจอดยาน LunarLander</h1>
 <p>ทุกช่องเล่นเกมเดียวกัน (seed <b id="seed"></b>) โมเดลเห็นสถานะเป็นข้อความ เช่น <code>3 28 -5 -12 1 0 0 0:</code> แล้วตอบ token <code>"0"</code> ไม่ทำอะไร · <code>"1"</code> เครื่องซ้าย · <code>"2"</code> เครื่องหลัก · <code>"3"</code> เครื่องขวา · แก้แค่ 4 แถวของ lm_head ไม่มีการเทรน</p>
 <div class="bar"><button id="play">⏸ หยุด</button><button id="restart">↺ เริ่มใหม่</button><input type="range" id="scrub" min="0" value="0"><span id="t" class="note"></span></div>
-<div class="grid">
- <div class="card"><h3>ก่อนแก้ <span id="h0"></span></h3><canvas id="c0" width="600" height="400"></canvas><div class="stat" id="s0"></div></div>
- <div class="card"><h3>แก้ครั้งเดียว (ข้อมูลจากครูขับ) <span id="h1"></span></h3><canvas id="c1" width="600" height="400"></canvas><div class="stat" id="s1"></div></div>
- <div class="card"><h3>หลัง DAgger 8 รอบ <span id="h2"></span></h3><canvas id="c2" width="600" height="400"></canvas><div class="stat" id="s2"></div></div>
- <div class="card"><h3>ครู (heuristic ของ gymnasium) <span id="h3"></span></h3><canvas id="c3" width="600" height="400"></canvas><div class="stat" id="s3"></div></div>
-</div>
-<p class="note">เกมนี้เกมเดียวไม่ได้แทนทั้งหมด: ใน 20 เกมทดสอบ แบบหลัง DAgger ลงจอดได้ <b id="ev"></b></p>
+<div class="grid" id="grid"></div>
+<p class="note">เกมนี้เกมเดียวไม่ได้แทนทั้งหมด: ใน 20 เกมทดสอบ (seed 1000–1019) lm_head หลัง DAgger ลงจอดได้ <b id="ev"></b><span id="evg"></span></p>
 
 <h2>Feedback loop (DAgger) ทำงานยังไง</h2>
 <div class="loop"><div>โมเดลที่แก้แล้ว<b>ขับเอง</b> 16 เกม</div>→<div><b>ครูเฉลย</b>ทุกสถานะที่โมเดลไปเจอ</div>→<div>ต่อท้ายตารางข้อมูล</div>→<div><b>ridge ครั้งเดียว</b> → C, e ใหม่</div>→<div>เขียนลง lm_head</div>↺</div>
 <p>แก้ครั้งเดียวพังเพราะครูไม่เคยพายานไปอยู่ในท่าแปลก ๆ พอโมเดลพลาดนิดเดียวก็หลุดไปที่ที่ไม่เคยเห็น DAgger เก็บสถานะที่โมเดลพลาดไปเจอจริงมาให้ครูเฉลย ทุกรอบยังเป็นสมการครั้งเดียว ไม่มี gradient</p>
 <svg id="dag" viewBox="0 0 1040 280" width="100%"></svg>
 
-<h2>ราคาที่ต้องจ่าย: เกม vs ข้อความทั่วไป</h2>
-<p>lm_head เป็นสูตรเส้นตรง ส่วนที่บวกเข้าไปทำงานกับทุก input สำหรับ LunarLander เกมต้องใช้หลายทิศใน h ที่ข้อความทั่วไปก็ใช้ ยิ่งใส่ข้อห้ามแรง เกมยิ่งแย่ (ต่างจาก MountainCar ที่ได้ทั้งคู่)</p>
+<h2>เกม vs ข้อความทั่วไป</h2>
+<p>lm_head เป็นสูตรเส้นตรง ส่วนที่บวกเข้าไปทำงานกับทุก input ยิ่งใส่ข้อห้ามแรง เกมยิ่งแย่ <b>neuron ประตู</b> (4 neuron ใหม่ใน MLP layer สุดท้าย: SiLU(ประตู·x) × (สูตรอ่าน·x)) เปิดเฉพาะข้อความเกมและเงียบกับข้อความทั่วไป จึงได้ทั้งสองอย่างโดยไม่ต้องแลก</p>
 <svg id="trade" viewBox="0 0 1040 230" width="100%"></svg>
-<p class="note">ค่าจากการรัน <code>lunarlander_wsp.py</code> แต่ละแบบ (DAgger 8 รอบ, 20 เกมทดสอบ seed 1000–1019) · ข้อความทั่วไป = token ถัดไปที่ทายตรงกับโมเดลเดิมบน 558 ตำแหน่งที่ไม่ได้ใช้ fit · 20 เกมยังแกว่งได้</p>
+<p class="note">lm_head: <code>lunarlander_wsp.py</code> DAgger 8 รอบ · ประตู: <code>lunarlander_gate.py</code> DAgger 14 รอบ · ข้อความทั่วไป = token ถัดไปตรงกับโมเดลเดิมบน 558 ตำแหน่งที่ไม่ได้ใช้ fit · จำนวนเกมของแต่ละแถวต่างกัน (ระบุในวงเล็บ) และยังแกว่งได้</p>
 
 <script>
-const D=__DATA__, KEYS=['before','first','final','teacher'], WW=20, WH=400/30;
+const D=__DATA__, KEYS=D.order||['before','first','final','teacher'], WW=20, WH=400/30;
+const TITLE={before:'ก่อนแก้',first:'lm_head แก้ครั้งเดียว',final:'lm_head + DAgger 8 รอบ',gate:'neuron ประตู + DAgger 14 รอบ',teacher:'ครู (heuristic ของ gymnasium)'};
+document.getElementById('grid').innerHTML=KEYS.map((k,i)=>'<div class="card"><h3>'+TITLE[k]+' <span id="h'+i+'"></span></h3><canvas id="c'+i+'" width="600" height="400"></canvas><div class="stat" id="s'+i+'"></div></div>').join('');
+if(D.gate_eval)document.getElementById('evg').textContent=' · neuron ประตูได้ '+D.gate_eval.solved+'/'+D.gate_eval.games;
 document.getElementById('seed').textContent=D.seed;
 document.getElementById('ev').textContent=D.eval.solved+'/'+D.eval.games+' เกม (คะแนนเฉลี่ย '+D.eval.score.toFixed(0)+')';
 const N=Math.max(...KEYS.map(k=>D.runs[k].frames.length))-1, scrub=document.getElementById('scrub'); scrub.max=N;
@@ -70,7 +68,7 @@ function draw(k,i){
   document.getElementById('h'+k).textContent=done?('คะแนน '+run.score.toFixed(0)):'';
 }
 let i=0, playing=true, last=0;
-function frame(ts){ if(playing&&ts-last>20){last=ts; i=Math.min(i+1,N); scrub.value=i; if(i>=N)setPlaying(false)} for(let k=0;k<4;k++)draw(k,i); document.getElementById('t').textContent='step '+i; requestAnimationFrame(frame)}
+function frame(ts){ if(playing&&ts-last>20){last=ts; i=Math.min(i+1,N); scrub.value=i; if(i>=N)setPlaying(false)} for(let k=0;k<KEYS.length;k++)draw(k,i); document.getElementById('t').textContent='step '+i; requestAnimationFrame(frame)}
 function setPlaying(p){playing=p; document.getElementById('play').textContent=p?'⏸ หยุด':'▶ เล่น'}
 document.getElementById('play').onclick=()=>{if(i>=N)i=0; setPlaying(!playing)};
 document.getElementById('restart').onclick=()=>{i=0; setPlaying(true)};
@@ -91,12 +89,13 @@ requestAnimationFrame(frame);
 })();
 // Trade-off chart
 (function(){
-  const R=[['ไม่มีข้อห้าม',11,3.6],['ข้อห้าม ×0.1',10,34.4],['ข้อห้าม ×0.3',2,52.7],['ข้อห้าม ×1',5,77.8]];
-  const svg=document.getElementById('trade'), x0=150, w=380, gap=470; let s='';
-  s+=`<text x="${x0}" y="16" style="font-weight:bold">ลงจอดสำเร็จ (จาก 20)</text><text x="${x0+gap}" y="16" style="font-weight:bold">ข้อความทั่วไปยังเหมือนเดิม</text>`;
-  R.forEach(([n,g,t],k)=>{const y=34+k*46;
-    s+=`<text x="${x0-10}" y="${y+20}" text-anchor="end">${n}</text>`;
-    s+=`<rect x="${x0}" y="${y}" width="${w}" height="28" fill="#eee"/><rect x="${x0}" y="${y}" width="${w*g/20}" height="28" fill="#1F6470"/><text x="${x0+w*g/20+6}" y="${y+19}">${g}/20</text>`;
+  const R=[['lm_head ไม่มีข้อห้าม',30,50,3.6],['lm_head ข้อห้าม ×0.1',10,20,34.4],['lm_head ข้อห้าม ×0.3',2,20,52.7],['lm_head ข้อห้าม ×1',5,20,77.8],['neuron ประตู',21,50,99.8]];
+  const svg=document.getElementById('trade'), x0=190, w=340, gap=450; let s='';
+  svg.setAttribute('viewBox','0 0 1040 '+(40+R.length*46));
+  s+=`<text x="${x0}" y="16" style="font-weight:bold">ลงจอดสำเร็จ</text><text x="${x0+gap}" y="16" style="font-weight:bold">ข้อความทั่วไปยังเหมือนเดิม</text>`;
+  R.forEach(([n,g,G,t],k)=>{const y=34+k*46, f=g/G;
+    s+=`<text x="${x0-10}" y="${y+20}" text-anchor="end"${n.startsWith('neuron')?' style="font-weight:bold"':''}>${n}</text>`;
+    s+=`<rect x="${x0}" y="${y}" width="${w}" height="28" fill="#eee"/><rect x="${x0}" y="${y}" width="${w*f}" height="28" fill="#1F6470"/><text x="${x0+w*f+6}" y="${y+19}">${g}/${G}</text>`;
     s+=`<rect x="${x0+gap}" y="${y}" width="${w}" height="28" fill="#eee"/><rect x="${x0+gap}" y="${y}" width="${w*t/100}" height="28" fill="#E0892B"/><text x="${x0+gap+w*t/100+6}" y="${y+19}">${t}%</text>`;});
   svg.innerHTML=s;
 })();

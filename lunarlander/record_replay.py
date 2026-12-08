@@ -1,11 +1,12 @@
-"""Record one LunarLander game four ways and write an HTML replay with the DAgger charts.
+"""Record one LunarLander game several ways and write an HTML replay with the DAgger charts.
 
-The four players fly the same game (same seed): the unedited model, the first edit (teacher data
-only), the final DAgger edit, and the teacher. Edits come from lunarlander_wsp.py --save.
+All players fly the same game (same seed): the unedited model, the first lm_head edit (teacher data
+only), the final lm_head DAgger edit, optionally the gate-neuron edit, and the teacher.
 
 Usage (from lunarlander/):
   python lunarlander_wsp.py --no-controls --save edit_nocontrols.npz
-  python record_replay.py edit_nocontrols.npz lunarlander_replay.html [--seed 1009]
+  python lunarlander_gate.py --save gate_edit.npz
+  python record_replay.py edit_nocontrols.npz lunarlander_replay.html --gate gate_edit.npz [--seed 1000]
 """
 import argparse
 import copy
@@ -20,6 +21,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from transformers import AutoModelForCausalLM  # noqa: E402
 
+import lunarlander_gate as lg  # noqa: E402
 import lunarlander_wsp as ll  # noqa: E402
 
 
@@ -51,6 +53,7 @@ p = argparse.ArgumentParser()
 p.add_argument("edits")
 p.add_argument("out")
 p.add_argument("--seed", type=int, default=None, help="default: first eval game the final edit solved")
+p.add_argument("--gate", help="also fly the gate-neuron edit from lunarlander_gate.py --save")
 args = p.parse_args()
 
 E = np.load(args.edits)
@@ -65,16 +68,22 @@ base = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).to(device
 ids = [tok.encode(a)[-1] for a in ll.ACTIONS]
 first = ll.edit(copy.deepcopy(base), ids, E["C0"], E["e0"]).to(device).eval()
 final = ll.edit(copy.deepcopy(base), ids, E["C"], E["e"]).to(device).eval()
+players = [("before", {"model": base}), ("first", {"model": first}), ("final", {"model": final})]
+if args.gate:
+    players.append(("gate", {"model": lg.load(args.gate, base)}))
+players.append(("teacher", {"policy": ll.expert}))
 
 runs = {}
-for key, kw in [("before", {"model": base}), ("first", {"model": first}), ("final", {"model": final}),
-                ("teacher", {"policy": ll.expert})]:
+for key, kw in players:
     world, frames, score = episode(seed, tok=tok, device=device, ids=ids, **kw)
     runs[key] = {"frames": frames, "score": score}
     print(f"{key:8} {len(frames) - 1:4} steps  score {score:7.1f}")
 
-data = {"seed": seed, "world": world, "runs": runs, "log": log,
+data = {"order": [k for k, _ in players], "seed": seed, "world": world, "runs": runs, "log": log,
         "eval": {"solved": int((E["eval"] >= 200).sum()), "games": len(E["eval"]), "score": float(E["eval"].mean())}}
+if args.gate:
+    G = np.load(args.gate)
+    data["gate_eval"] = {"solved": int((G["eval"] >= 200).sum()), "games": len(G["eval"])}
 html = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "replay_template.html")).read()
 open(args.out, "w").write(html.replace("__DATA__", json.dumps(data)))
 print("wrote", args.out, "seed", seed)

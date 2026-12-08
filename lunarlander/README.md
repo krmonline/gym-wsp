@@ -7,6 +7,8 @@ cd lunarlander
 python lunarlander_wsp.py                         # DAgger 8 รอบ มีข้อห้าม (~2 นาที)
 python lunarlander_wsp.py --no-controls --save edit_nocontrols.npz
 python record_replay.py edit_nocontrols.npz lunarlander_replay.html
+python lunarlander_gate.py --save gate_edit.npz   # neuron ประตูใน MLP layer สุดท้าย (~5 นาที)
+python record_replay.py edit_nocontrols.npz lunarlander_replay.html --gate gate_edit.npz
 python layer_probe.py                             # วัดว่าแต่ละ layer อ่านสถานะได้แค่ไหน
 ```
 
@@ -24,9 +26,32 @@ python layer_probe.py                             # วัดว่าแต่�
 | DAgger ข้อห้าม ×0.1 | 10/20 | 142 | 34.4% |
 | DAgger ข้อห้าม ×0.3 | 2/20 | 41 | 52.7% |
 | DAgger ข้อห้าม ×1 | 5/20 | 65 | 77.8% |
+| **neuron ประตู + DAgger 14 รอบ** | **14/20** | 190 | **99.8%** (KL 0.0001) |
 | ครู | 19/20 | 256 | – |
 
-20 เกมยังแกว่งได้ (เช่น ×0.3 ต่ำกว่า ×1)
+20 เกมยังแกว่งได้ (เช่น ×0.3 ต่ำกว่า ×1) วัดซ้ำบน 50 เกมใหม่ (seed 2000–2049):
+
+| | ลงจอด (50 เกมใหม่) |
+|---|---|
+| lm_head DAgger ไม่มีข้อห้าม | 30/50 |
+| neuron ประตู | 21/50 |
+| ครู | 48/50 |
+
+ประตูเสียเกมไปบ้าง (42% เทียบกับ 60%) แต่ข้อความทั่วไปแทบไม่เปลี่ยน ส่วน lm_head ต้องแลกเกือบทั้งหมด
+
+## neuron ประตู (`lunarlander_gate.py`)
+
+ไม่แตะ lm_head เพิ่ม neuron 4 ตัวใน MLP ของ layer 29 (1536 → 1540) ตัวละ action:
+
+```
+neuron a = SiLU(g·x) × (u_a·x)      x = input ของ MLP ที่ token สุดท้าย
+```
+
+- **g (ประตู)** ridge แยก x ของข้อความเกม (g·x ≈ 6.4–8) ออกจากข้อความทั่วไป (g·x < 0) SiLU จึงเปิดเฉพาะเกม ข้อความที่ไม่ได้ใช้ fit เปิดประตูแค่ 0.2%
+- **u_a (สูตรอ่าน)** ridge ให้ neuron สร้างการเปลี่ยนคะแนนที่ต้องการ (เป้า M±4 แบบเดิม) แล้ว DAgger
+- **ทิศที่เขียน (down_proj)** ทิศที่ 4 แถว action ของ lm_head อ่านเป็น +1 ให้ token a และ 0 ให้อีก 3 ตัว (หารด้วย rms ของ residual เพราะผ่าน RMSNorm สุดท้าย)
+
+lm_head ทำ "ถ้าเป็นเกมค่อยทำงาน" ไม่ได้เพราะเป็นเส้นตรง SiLU ของ MLP ทำได้ นี่คือ expert ตัวเล็ก ๆ ที่มี router ทำมือ
 
 ## สิ่งที่ได้เรียนรู้
 
@@ -42,7 +67,9 @@ python layer_probe.py                             # วัดว่าแต่�
 lunarlander_wsp.py        สคริปต์หลัก (DAgger, --no-controls, --control-weight, --save)
 record_replay.py          บันทึก 1 เกม 4 แบบ (ก่อนแก้ / แก้ครั้งเดียว / หลัง DAgger / ครู) เป็น HTML
 replay_template.html      แม่แบบของหน้า replay
-lunarlander_replay.html   หน้า replay seed 1000 พร้อมกราฟ DAgger และกราฟเกม vs ข้อความ
+lunarlander_replay.html   หน้า replay seed 1000 (5 ช่อง รวมประตู) พร้อมกราฟ DAgger และกราฟเกม vs ข้อความ
 edit_nocontrols.npz       C, e ของรอบแรกและรอบสุดท้าย + log ของ DAgger (ไม่มีข้อห้าม)
+lunarlander_gate.py       neuron ประตูใน MLP layer สุดท้าย + DAgger
+gate_edit.npz             g, U, D ของ neuron ประตู + log
 layer_probe.py            R² ของสถานะจาก h ทุก layer
 ```
