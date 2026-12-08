@@ -96,6 +96,7 @@ python mountaincar_wsp.py --control-weight 10
 ```
 cartpole_wsp.py                 สคริปต์หลัก
 mountaincar_wsp.py              MountainCar: 3 action + ข้อห้ามจากข้อความทั่วไป
+mountaincar_replay.html         ภาพเคลื่อนไหว MountainCar ก่อน/หลังแก้ (seed 1001: หมดเวลา → ถึงธงที่ 105 step)
 motion/                         source ของแอนิเมชันอธิบาย (ดู motion/README.md)
 ask.py                          ถามโมเดล (สถานะเกม หรือข้อความอะไรก็ได้)
 cartpole_replay.html            ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้ (episode seed 1000: 44 → 500 step)
@@ -106,4 +107,5 @@ experiments/
   gain.py                       gain ต้องใช้เท่าไร
   side_effects.py               ผลกระทบต่อข้อความทั่วไป
   record_replay.py              สร้าง cartpole_replay.html ใหม่
+  record_mountaincar.py         สร้าง mountaincar_replay.html ใหม่
 ```
