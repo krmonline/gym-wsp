@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MountainCar with weight-space programming: three action tokens, and general text kept intact.
 
-Same idea as cartpole_wsp.py (edit lm_head rows, no gradients), with two changes:
+Same idea as ../cartpole/cartpole_wsp.py (edit lm_head rows, no gradients), with two changes:
 
   1. Three actions ("0" left, "1" coast, "2" right). For every teacher state we write down the
      logit change each action token needs: the teacher's token ends `margin` above the best
@@ -23,7 +23,28 @@ import numpy as np
 import torch
 from transformers import AutoModelForCausalLM
 
-from cartpole_wsp import HFTok, fwd
+
+
+class HFTok:
+    def __init__(self, name):
+        from transformers import AutoTokenizer
+        self.t = AutoTokenizer.from_pretrained(name)
+        self.t.padding_side = "left"
+        if self.t.pad_token is None:
+            self.t.pad_token = self.t.eos_token
+
+    def encode(self, s, add_special_tokens=False):
+        return self.t.encode(s, add_special_tokens=add_special_tokens)
+
+    def batch(self, texts, device):
+        b = self.t(texts, return_tensors="pt", padding=True)
+        return b["input_ids"].to(device), b["attention_mask"].to(device)
+
+
+def fwd(model, tok, texts, device, hidden=False):
+    ids, mask = tok.batch(texts, device)
+    pos = (mask.cumsum(-1) - 1).clamp(min=0)        # same positions with or without padding
+    return model(input_ids=ids, attention_mask=mask, position_ids=pos, output_hidden_states=hidden)
 
 ACTIONS = ["0", "1", "2"]          # left, coast, right
 

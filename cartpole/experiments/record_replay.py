@@ -1,5 +1,5 @@
 """Record CartPole trajectories before/after the lm_head edit and write an HTML replay.
-Usage (from repo root): python experiments/record_replay.py cartpole_replay.html"""
+Usage (from cartpole/): python experiments/record_replay.py cartpole_replay.html"""
 import json, sys
 import os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np, torch, gymnasium as gym

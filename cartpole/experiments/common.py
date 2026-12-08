@@ -1,6 +1,6 @@
 """Shared setup for the experiments: load SmolLM2, collect 3,000 teacher states, fit the probe.
 
-Run any experiment from the repo root, e.g. `python experiments/gain.py`.
+Run any experiment from cartpole/, e.g. `python experiments/gain.py`.
 """
 import os
 import sys
