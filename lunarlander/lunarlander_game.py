@@ -18,6 +18,7 @@ The readouts (u, and V for the random neurons) are one ridge solve per DAgger ro
 
   python lunarlander_game.py                         # layer 30, K=256, 12 DAgger rounds (~8 min)
   python lunarlander_game.py --layer 10 --neurons 256
+  python lunarlander_game.py --base-edit L20.npz       # two layers: L20 edit frozen, layer 30 learns on top
 """
 import argparse
 import copy
@@ -108,6 +109,16 @@ def append_neurons(model, k, gate_rows, up_rows, down_cols):
     return model
 
 
+def apply_edit(model, path):
+    """Rebuild a saved edit (from --save) on the model, so another layer can be fitted on top of it."""
+    e = np.load(path)
+    g, U, V, W = e["g"], e["U"], e["V"], e["W"]
+    gr = np.vstack([np.tile(g, (4, 1)), e["gate_rows"]])
+    ur = np.vstack([U.T, e["up_rows"]])
+    dc = np.hstack([W, W @ V.T])
+    return append_neurons(model, int(e["layer"]) - 1, gr, ur, dc), int(e["layer"])
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="HuggingFaceTB/SmolLM2-135M-Instruct")
@@ -122,6 +133,7 @@ def main():
     p.add_argument("--eval-games", type=int, default=50)
     p.add_argument("--eval-seed", type=int, default=2000)
     p.add_argument("--seed", type=int, default=1, help="seed of the random neurons")
+    p.add_argument("--base-edit", help="a saved edit (.npz) applied and frozen first; this run fits on top of it")
     p.add_argument("--save", help="write the edit and the log to this .npz")
     args = p.parse_args()
 
@@ -129,6 +141,10 @@ def main():
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     tok = ll.HFTok(args.model)
     base = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).to(device).eval()
+    if args.base_edit:
+        base, bl = apply_edit(base, args.base_edit)
+        base.eval()
+        print(f"base: edit from {args.base_edit} (layer {bl}) frozen")
     k, K, last = args.layer - 1, args.neurons, args.layer == base.config.num_hidden_layers
     hooks = Hooks(base, k)
     ids = [tok.encode(a)[-1] for a in ll.ACTIONS]
@@ -215,7 +231,7 @@ def main():
     print(f"ordinary text: same top-1 token {agree / n:.1%}   total {time.time() - t0:.0f}s")
     if args.save:
         U, V = best[1]
-        np.savez(args.save, layer=args.layer, g=g, U=U, V=V, W=W, gate_rows=gate_rows, up_rows=up_rows,
+        np.savez(args.save, layer=args.layer, base_edit=args.base_edit or "", g=g, U=U, V=V, W=W, gate_rows=gate_rows, up_rows=up_rows,
                  log=json.dumps(log), best_round=best[2], eval=final[0], eval_seed=args.eval_seed, text_kept=agree / n)
         print("saved", args.save)
 
