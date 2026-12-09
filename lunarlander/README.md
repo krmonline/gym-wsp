@@ -93,6 +93,18 @@ python lunarlander_game.py --layer 20 --save game_L20_K256.npz
 python lunarlander_game.py --layer 30 --base-edit game_L20_K256.npz --save game_L20_L30.npz
 ```
 
+ลองเอง (`try_edit.py`, ใส่ edit ตามลำดับ ล่างก่อนบน):
+
+```
+python try_edit.py game_L20_K256.npz game_L20_L30.npz --watch --verbose   # เปิดหน้าต่างดู 3 เกม
+python try_edit.py game_L20_K256.npz game_L20_L30.npz --games 50 --seed 9000
+python try_edit.py --teacher --games 50 --seed 9000                        # ครู บน seed เดียวกัน
+python try_edit.py game_L20_K256.npz game_L20_L30.npz --text "The capital of France is"
+```
+
+บน seed 9000–9049 ที่ไม่เคยใช้: L20+L30 ได้ 37/50 ครูได้ 43/50 (seed ชุดนี้ยากกว่า 2000+ ที่ครูได้ 48/50)
+ข้อความทั่วไปพัง: "The capital of France is" → "1222 2222…"
+
 ## สิ่งที่ได้เรียนรู้
 
 1. **แก้ครั้งเดียวพังเพราะสถานะที่ไม่เคยเห็น** บนข้อมูลจากครู สูตรตรงกับครู 91% แต่ตอนโมเดลขับเองตรงแค่ 7–19% พลาดนิดเดียวก็ไปที่ที่ครูไม่เคยพาไป
@@ -116,4 +128,5 @@ lunarlander_game.py       เกมอย่างเดียว: neuron ใน
 game_L30_K256.npz         edit layer 30 (30/50)
 game_L20_K256.npz         edit layer 20 (33/50)
 game_L20_L30.npz          L20 + L30 ทับ (44/50)
+try_edit.py               ลองเอง: ดูเล่นในหน้าต่าง, วัดบน seed ใดก็ได้, เทียบข้อความ
 ```
