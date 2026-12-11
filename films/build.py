@@ -61,8 +61,7 @@ a {{ color:#F4F1E8 }}
 
 
 def source_link(film):
-    u = film.get("source")
-    return f'<a href="{u}" target="_blank" rel="noopener">Original (Motion, Thai)</a>' if u else ""
+    return ""          # the Motion originals on claude.ai are private: no link from the public pages
 
 
 def build(d):
@@ -78,7 +77,6 @@ def build(d):
     return film, sum(s["dur"] for s in film["scenes"])
 
 
-DECK = "https://claude.ai/artifact/FbyRVZYNu4zSKembncoLLT"
 # (page, video or None, title, note): replays recorded from the real games, paths relative to films/
 REPLAYS = [
     ("../cartpole/cartpole_replay.html", "cartpole_replay.mp4", "CartPole", "before / after the weight edit"),
@@ -138,8 +136,6 @@ def portal(rows):
         '<h1>gym-wsp: a 135M LLM plays games by adding weights</h1>'
         '<p class="lead">SmolLM2-135M-Instruct plays Gymnasium games (CartPole, MountainCar, LunarLander). New neurons are written into its weights '
         'in closed form (ridge regression) instead of being trained with gradients.</p>'
-        f'<h2>Slides</h2><div class="deck"><a href="{DECK}" target="_blank" rel="noopener">Slide deck (Thai, on claude.ai)</a>'
-        '<span>17 slides: the idea · where x comes from · ridge · teacher and student · RL · GA · lessons (private on claude.ai)</span></div>'
         f'<h2>Explainer films (play in the browser, or watch the MP4)</h2><div class="grid">{films}</div>'
         f'<h2>Replays of real games</h2><div class="grid">{reps}</div>'
         f'<h2>Diagrams</h2><div class="grid">{pics}</div>'
