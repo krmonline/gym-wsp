@@ -1,6 +1,6 @@
 # gym-wsp: ให้ LLM เล่นเกม Gymnasium ด้วย Weight-Space Programming
 
-ให้ LLM ขนาดเล็ก (SmolLM2-135M-Instruct) เล่นเกมใน [Gymnasium](https://gymnasium.farama.org/) โดย**ไม่เทรน** แก้แค่ไม่กี่แถวของ `lm_head` ด้วยสูตร closed-form (ridge regression บน hidden state สุดท้าย) ให้โมเดลเลียนแบบ "ครู" ที่เป็นสูตรควบคุมเขียนเอง
+ให้ LLM ขนาดเล็ก (SmolLM2-135M-Instruct) เล่นเกมใน [Gymnasium](https://gymnasium.farama.org/) โดย**ไม่เทรนด้วย gradient** เขียน weight ด้วยสูตร closed-form (ridge regression) ให้โมเดลเลียนแบบ "ครู": เกมง่ายแก้ไม่กี่แถวของ `lm_head` ส่วน LunarLander **เพิ่ม neuron** เข้า MLP ของ layer 30 (weight เดิมไม่ถูกแตะ)
 
 แนวคิดอ้างอิง: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) และ [wisp](https://github.com/centillex-labs/wisp)
 
@@ -10,11 +10,14 @@
 |---|---|---|---|---|---|---|
 | CartPole-v1 | 2 | 2 แถว + bias | 27.6 step | **500/500** | ❌ เสียทุกข้อที่ทดสอบ | [cartpole/](cartpole/README.md) |
 | MountainCar-v0 | 3 | 3 แถว + bias | ถึงธง 0/10 | **ถึงธง 10/10** | ✓ 93.7% (มีข้อห้าม) | [mountaincar/](mountaincar/README.md) |
-| LunarLander-v3 | 4 | MLP layer สุดท้าย +4 neuron ประตู, DAgger | ลงจอด 0/20 | **ลงจอด 14/20** (50 เกมใหม่: 21/50) | ✓ 99.8% | [lunarlander/](lunarlander/README.md) |
+| LunarLander-v3 | 4 | MLP layer 30 +4 neuron ประตู, DAgger | ลงจอด 0/20 | **ลงจอด 14/20** (50 เกมใหม่: 21/50) | ✓ 99.8% | [lunarlander/](lunarlander/README.md) |
+| LunarLander-v3 (เกมอย่างเดียว) | 4 | MLP layer 30 +260 neuron, prompt มีชื่อค่า, DAgger กับครู GA | 0/50 | **41/50** ไม่ตกเลย (ครู GA 45/50) | ❌ 6.8% | [lunarlander/](lunarlander/README.md#prompt-มีชื่อค่า-rl-และครู-ga) |
 
-ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้: `cartpole/cartpole_replay.html`, `mountaincar/mountaincar_replay.html` และ `lunarlander/lunarlander_replay.html` (เปิดในเบราว์เซอร์ได้เลย)
+**หน้ารวมทั้งหมด: [`films/index.html`](films/index.html)** เปิดในเบราว์เซอร์ได้เลย มีลิงก์สไลด์, Motion 4 เรื่อง (พร้อม MP4),
+หน้าเล่นซ้ำจากเกมจริง 5 หน้า (พร้อม MP4), ภาพอธิบาย 4 ภาพ และตารางผลหลัก
 
-แอนิเมชันอธิบายขั้นตอน (Motion): `cartpole/motion/` และ `mountaincar/motion/` (source พร้อมลิงก์ดูใน README ของแต่ละโฟลเดอร์)
+- Motion: source อยู่ใน `films/src/<เรื่อง>/` สร้างใหม่ด้วย `python films/build.py` (เขียนหน้า index ด้วย)
+- MP4 ของ Motion: `python films/render.py <เรื่อง>` · MP4 ของหน้าเล่นซ้ำ: `python films/render_replay.py <เกม หรือ .html>` (ต้องมี playwright + ffmpeg)
 
 ## ติดตั้ง
 
@@ -36,8 +39,23 @@ pip install -r requirements.txt
 
 6. **neuron ประตูแก้ปัญหาที่ lm_head แก้ไม่ได้** lm_head เป็นเส้นตรงจึงต้องแลกเกมกับข้อความ ส่วน SiLU ใน MLP ทำ "เปิดเฉพาะข้อความเกม" ได้ จึงได้ทั้งสองอย่าง
 
+7. **ครูเป็นเพดานของนักเรียน** เปลี่ยนครูจาก heuristic (43/50) เป็น GA (45/50) นักเรียนขึ้นจาก 35 เป็น 41 และไม่ตกเลย ส่วน RL จากคะแนนเกมอย่างเดียวไม่ช่วย (35 → 31)
+8. **บอกชื่อค่าใน prompt ช่วยโมเดลอ่าน** `x=3 y=28 …` ดีกว่าตัวเลขเรียงกัน (25 → 35 จาก 50)
+
+## MoE ตามเกม (เริ่มทดลอง)
+
+แนวคิด: แต่ละเกมมีกลุ่ม neuron ของตัวเอง (expert) และ router ที่ดูจาก prompt ว่าเป็นเกมอะไร
+`moe/router_probe.py` หาทิศ router ของแต่ละเกมด้วย ridge แล้ววัดว่าแยกได้ไหมบนประโยคที่ไม่เคยเห็น
+
+```
+python moe/router_probe.py --gen 2000 --kv 1000   # เพิ่มข้อความทั่วไป 2000 + key=value 1000 เป็นตัวอย่างลบ
+```
+
+ผลล่าสุด (layer 30): เกมแยกจากกันได้ชัดเสมอ (ห่าง 7–14) แต่แยกจากข้อความทั่วไปยังไม่พอ:
+ลูน่า margin +4.58, CartPole +0.49, MountainCar −2.30 (โดนข้อความเรื่องกฎรหัสผ่านหลอก)
+
 ## ต่อไป
 
-- LunarLander: ทำให้เกมของประตูดีขึ้น (ค่าประตูยังไม่คงที่, เพิ่ม neuron สำหรับตอนขาแตะพื้น)
+- MoE: router ต้องแยกจากข้อความทั่วไปให้ได้ก่อน แล้วสร้าง expert CartPole ให้อยู่ร่วมกับลูน่า
+- LunarLander: รวมการรักษาข้อความทั่วไป (แบบประตู) เข้ากับสูตรเกมอย่างเดียว
 - หาตำแหน่งที่ควรแก้ด้วย gradient attribution หรือปิด neuron ทีละครึ่ง (group testing)
-- ลองกับโมเดล MoE: ดูว่าข้อความเกมใช้ expert ไหน แล้วแก้เฉพาะ expert นั้น

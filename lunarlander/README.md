@@ -108,6 +108,34 @@ python try_edit.py game_L20_K256.npz game_L20_L30.npz --text "The capital of Fra
 บน seed 9000–9049: L20+L30 ได้ 37/50 เท่ากับ L20 ชั้นเดียว ครูได้ 43/50 (ชุดนี้ยากกว่า 2000+ ที่ครูได้ 48/50)
 ข้อความทั่วไปพัง: "The capital of France is" → "1222 2222…"
 
+## prompt มีชื่อค่า, RL และครู GA
+
+ทุกแบบใช้สูตรเกมอย่างเดียวที่ layer 30 (4 neuron ประตู + 256 SiLU สุ่ม) วัดบน 50 เกมใหม่ seed 9000
+
+| แบบ | ลงจอด | หมายเหตุ |
+|---|---|---|
+| prompt ตัวเลขล้วน `3 28 -5 …:` | 25/50 | |
+| prompt มีชื่อค่า `x=3 y=28 vx=-5 …:` | **35/50** | `game_L30_named.npz` (`prompt_formats.py`, `prompt_probe.py`) |
+| + RL จากคะแนนเกม (fitted Q) | 31/50 | `rl_named.npz` ไม่มีครู ไม่ช่วย (val 43/50 แต่ test ตก) |
+| ครู heuristic ของ Gymnasium | 43/50 | ตก 3 |
+| ครู PSO (MLP 8→16→4) | 19/50 | `pso_teacher.npz` ตก 25 |
+| **ครู GA** (MLP 8→16→4, 212 ค่า) | **45/50** | `ga_teacher.npz` ประชากร 128, 300 รุ่น, 16 เกมใหม่ต่อรุ่น, ~6 นาทีบน CPU |
+| LLM + ชื่อค่า เรียนจากครู GA (12 รอบ) | **41/50** | `game_L30_named_ga.npz` **ไม่ตกเลย** |
+| เหมือนกัน 20 รอบ | 41/50 | ดีที่สุดที่รอบ 12 เพิ่มรอบไม่ช่วย |
+| ตัวเรียนเดียวกันแต่ป้อนตัวเลขตรง ๆ (ไม่มี LLM) | 46/50 | `raw_baseline.py` เพดานของสูตร (กับครู heuristic) |
+
+- ครู GA และ PSO อ่านตัวเลขปัดแบบเดียวกับที่ LLM เห็น (`ll.quant`) จึงใช้เป็นครูของ DAgger ได้ตรง ๆ
+- ข้อความทั่วไป: top-1 เหมือนเดิมแค่ 6.8% สูตรนี้ **ไม่ได้** รักษาข้อความ (ต่างจาก `lunarlander_gate.py` ที่ได้ 99.8%)
+
+```
+python ga_teacher.py --gens 300 --pop 128 --episodes 16 --save ga_teacher.npz
+python lunarlander_game.py --layer 30 --teacher ga_teacher.npz --save game_L30_named_ga.npz
+python draw_mlp.py ga_teacher.npz mlp_weights.html          # ดูหน้าตา weight ของครู
+```
+
+ภาพอธิบาย (`.html` + `.png`): `teacher_student` (ครูกับนักเรียน), `ridge_write` (ridge เขียนลง weight),
+`layer30_where` (gate/up/down/x อยู่ตรงไหน), `mlp_weights` (weight ของครู GA) · หน้ารวม: [`../films/index.html`](../films/index.html)
+
 ## สิ่งที่ได้เรียนรู้
 
 1. **แก้ครั้งเดียวพังเพราะสถานะที่ไม่เคยเห็น** บนข้อมูลจากครู สูตรตรงกับครู 91% แต่ตอนโมเดลขับเองตรงแค่ 7–19% พลาดนิดเดียวก็ไปที่ที่ครูไม่เคยพาไป
@@ -132,4 +160,14 @@ game_L30_K256.npz         edit layer 30 (30/50)
 game_L20_K256.npz         edit layer 20 (33/50)
 game_L20_L30.npz          L20 + L30 ทับ (44/50 บน seed 2000, 37/50 บน seed 9000)
 try_edit.py               ลองเอง: ดูเล่นในหน้าต่าง, วัดบน seed ใดก็ได้, เทียบข้อความ
+prompt_formats.py         รูปแบบ prompt (ตัวเลขล้วน, ชื่อค่า, ...) · prompt_probe.py วัดว่าแบบไหนอ่านง่าย
+game_L30_named.npz        edit layer 30 + prompt มีชื่อค่า (35/50)
+lunarlander_rl.py         RL แบบ fitted Q จากคะแนนเกม → rl_named.npz (31/50)
+lunarlander_rollout.py    RL แบบ rollout 4 action ต่อสถานะ · lunarlander_memory.py เล่นเองแล้วจำเกมที่ลงได้ (ทดลอง)
+ga_teacher.py             ครู GA → ga_teacher.npz (45/50) · pso_teacher.py ครู PSO → pso_teacher.npz (19/50)
+game_L30_named_ga.npz     LLM เรียนจากครู GA (41/50, ไม่ตก) · game_L30_named_ga20.npz 20 รอบ (41/50)
+raw_baseline.py           ตัวเรียนเดียวกันป้อนตัวเลขตรง ๆ: เพดานของสูตร
+add_replay.py             เพิ่มผู้เล่นลงหน้า replay ที่มีอยู่ (edit ซ้อนกัน หรือครู GA)
+lunarlander_rl_replay.html, lunarlander_ga_replay.html   หน้า replay ของ RL และครู GA
+draw_mlp.py               วาด weight ของครู GA/PSO → mlp_weights.html/.png
 ```
