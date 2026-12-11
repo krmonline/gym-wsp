@@ -12,12 +12,12 @@ kit.scene('fresh', {
     }).join('') + '</g>';
     kit.stage.append(kit.h('<div class="ground"><div class="layer fresh-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + grid('fresh-m', 330, 470, FRESH_MODEL) + grid('fresh-t', 1130, 470, FRESH_TEACHER) + '</svg>' +
-      '<div class="words" style="left:310px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">โมเดล L20 + L30</p></div>' +
-      '<div class="words" style="left:1110px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">ครู (heuristic)</p></div>' +
+      '<div class="words" style="left:310px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">model L20 + L30</p></div>' +
+      '<div class="words" style="left:1110px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">teacher (heuristic)</p></div>' +
       '<div class="words fresh-nm" style="left:310px;top:740px"><div class="big" style="font-size:120px">37/50</div></div>' +
       '<div class="words fresh-nt" style="left:1110px;top:740px"><div class="big" style="font-size:120px;color:var(--second)">43/50</div></div>' +
-      '<div class="words fresh-leg" style="left:310px;bottom:60px;width:1400px;flex-direction:row;gap:40px"><p class="tag" style="position:relative">● ลงจอด (≥200)</p><p class="tag" style="position:relative;color:var(--ink)">○ ไม่ผ่าน</p><p class="tag" style="position:relative;color:var(--accent)">× ตก (&lt;0)</p></div>' +
-      '<div class="words" style="left:110px;top:80px;width:1600px"><h2 class="line">เกมชุดใหม่ที่ไม่เคยเห็น</h2><p class="sub fresh-sub">seed 9000–9049 เกมเดียวกันทั้งสองฝั่ง · ราว 86% ของครู</p></div>' +
+      '<div class="words fresh-leg" style="left:310px;bottom:60px;width:1400px;flex-direction:row;gap:40px"><p class="tag" style="position:relative">● landed (≥200)</p><p class="tag" style="position:relative;color:var(--ink)">○ not landed</p><p class="tag" style="position:relative;color:var(--accent)">× crashed (&lt;0)</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1600px"><h2 class="line">Fresh, unseen games</h2><p class="sub fresh-sub">seeds 9000–9049, the same games on both sides · about 86% of the teacher</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.fresh-cam'), m: [...q('.fresh-m').children], tt: [...q('.fresh-t').children], nm: q('.fresh-nm'), nt: q('.fresh-nt'), leg: q('.fresh-leg'), line: q('.line'), sub: q('.fresh-sub') });

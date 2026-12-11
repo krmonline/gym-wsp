@@ -7,8 +7,8 @@ kit.scene('teacher', {
         [3, 2, 1].map((k) => '<g class="teacher-ghost" style="opacity:' + (0.12 * (4 - k)) + '">' + W.car('teacher-g' + k) + '</g>').join('') +
         '<g class="teacher-carpos">' + W.car('teacher-car') + '</g></svg>' +
       '<div class="chip teacher-arrow" style="left:0;top:0;font-size:44px;border-color:var(--accent)">← 0</div>' +
-      '<div class="chip" style="left:110px;top:330px;font-size:34px;border-color:var(--main)">ความเร็ว &gt; 0 ? ขวา "2" : ซ้าย "0"</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">ครู: ดันตามทิศที่รถกำลังไป</h2><p class="sub teacher-sub">แกว่งไปมาสะสมแรง · ครูเล่นเองถึงธง 20/20 รอบ</p></div>' +
+      '<div class="chip" style="left:110px;top:330px;font-size:34px;border-color:var(--main)">velocity &gt; 0 ? right "2" : left "0"</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">Teacher: push the way the car is moving</h2><p class="sub teacher-sub">Swing to build momentum · the teacher alone reaches the flag 20/20 runs</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.teacher-cam'), car: q('.teacher-carpos'), ghosts: [...kit.stage.querySelectorAll('.teacher-ghost')],

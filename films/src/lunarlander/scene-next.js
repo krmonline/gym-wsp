@@ -6,7 +6,7 @@ kit.scene('next', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer next-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('next-t', 1380, 900, 3) + dust + '</g>' +
       '<g class="next-pos">' + W.lander('next-l', 1.2) + '</g></svg>' +
-      '<div class="words" style="left:110px;top:90px;width:1000px"><p class="tag" style="position:relative;font-size:34px">LunarLander · gym-wsp</p><h2 class="line next-h" style="font-size:150px;line-height:1.1">ต่อไป: RL</h2><p class="sub next-sub">ให้ reward ของเกมสอนแทนครู เพื่อดูว่าเก่งกว่าครูได้ไหม</p><p class="sub next-sub2" style="color:var(--main)">fitted Q-iteration · ยังไม่ต้องใช้ gradient (แผน)</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1000px"><p class="tag" style="position:relative;font-size:34px">LunarLander · gym-wsp</p><h2 class="line next-h" style="font-size:150px;line-height:1.1">Next: RL</h2><p class="sub next-sub">Let the game reward teach instead of the teacher, to see if it can beat the teacher</p><p class="sub next-sub2" style="color:var(--main)">fitted Q-iteration · still no gradient (planned)</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.next-cam'), pos: q('.next-pos'), main: q('.next-l-main'), left: q('.next-l-left'), right: q('.next-l-right'), dust: [...q('.next-dust').children],

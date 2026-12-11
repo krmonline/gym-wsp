@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><title>ครูถ่ายทอดให้นักเรียนยังไง</title>
+<html lang="en"><head><meta charset="utf-8"><title>How the teacher teaches the student</title>
 <style>
-body{margin:0;background:#F4F1E8;font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;color:#1E2428}
+body{margin:0;background:#F4F1E8;font-family:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;color:#1E2428}
 svg{display:block;margin:0 auto}
 .h{font-weight:700;font-size:22px}.b{font-size:17px}.s{font-size:15px;fill:#555}.m{font-family:ui-monospace,monospace;font-size:15px}
 .box{fill:#fff;stroke:#1F6470;stroke-width:2.5}.tbox{fill:#FBEBD8;stroke:#E0892B;stroke-width:2.5}.soft{fill:#d9e3e2}
@@ -16,22 +16,22 @@ svg{display:block;margin:0 auto}
  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F6470"/></marker>
 </defs>
 
-<text x="40" y="48" class="h" style="font-size:30px">ครูถ่ายทอดให้นักเรียนยังไง</text>
-<text x="40" y="78" class="s" style="font-size:17px">ครูไม่ได้ส่ง weight ให้นักเรียน · ส่งแค่ "ป้ายคำตอบ" ว่าสถานะนี้ควรกด action ไหน · แล้ว ridge เขียนป้ายลง weight ของ neuron ที่เติมใน LLM</text>
+<text x="40" y="48" class="h" style="font-size:30px">How the teacher teaches the student</text>
+<text x="40" y="78" class="s" style="font-size:17px">The teacher never hands over its weights · it only gives "answer labels" (which action to press in each state) · ridge then writes those labels into the weights of neurons added to the LLM</text>
 
 <!-- ===== Row: student path ===== -->
-<text x="40" y="128" class="h" style="fill:#1F6470">นักเรียน (LLM) เห็นอะไร และตอบยังไง</text>
+<text x="40" y="128" class="h" style="fill:#1F6470">What the student (LLM) sees and how it answers</text>
 
 <!-- game state -->
 <rect x="40" y="150" width="200" height="150" rx="14" class="box"/>
-<text x="140" y="180" text-anchor="middle" class="h">สถานะเกม</text>
+<text x="140" y="180" text-anchor="middle" class="h">Game state</text>
 <path d="M60 280 H220" stroke="#1E2428" stroke-width="3"/><path d="M110 280 H170" stroke="#1F6470" stroke-width="6"/>
 <g transform="translate(140 232)"><path d="M-22 18 L-14 0 H14 L22 18 Z" fill="#1F6470"/><path d="M-14 18 L-24 34 M14 18 L24 34" stroke="#1E2428" stroke-width="3"/></g>
 <path d="M240 225 H285" class="ar"/>
 
 <!-- prompt text -->
 <rect x="290" y="170" width="250" height="110" rx="14" class="box"/>
-<text x="415" y="200" text-anchor="middle" class="h">เป็นข้อความ</text>
+<text x="415" y="200" text-anchor="middle" class="h">As text</text>
 <text x="415" y="232" text-anchor="middle" class="m">x=3 y=28 vx=-5</text>
 <text x="415" y="256" text-anchor="middle" class="m">vy=-12 angle=1 …:</text>
 <path d="M540 225 H585" class="ar"/>
@@ -41,22 +41,22 @@ svg{display:block;margin:0 auto}
  <rect x="590" y="140" width="250" height="300" rx="16" class="box"/>
  <text x="715" y="170" text-anchor="middle" class="h">LLM 135M</text>
  <g id="stack"></g>
- <text x="715" y="430" text-anchor="middle" class="s">30 layer · weight เดิมไม่ถูกแตะ</text>
+ <text x="715" y="430" text-anchor="middle" class="s">30 layers · originals untouched</text>
 </g>
 
 <!-- x vector -->
 <path d="M840 212 H895" class="ar"/>
 <rect x="900" y="180" width="180" height="64" rx="12" class="box"/>
 <text x="990" y="206" text-anchor="middle" class="b" style="font-weight:700">vector x</text>
-<text x="990" y="229" text-anchor="middle" class="s">576 มิติ ที่ layer 30</text>
+<text x="990" y="229" text-anchor="middle" class="s">576 dims at layer 30</text>
 <path d="M1080 212 H1125" class="ar"/>
 
 <!-- new neurons -->
 <rect x="1130" y="140" width="230" height="160" rx="16" class="tbox"/>
-<text x="1245" y="170" text-anchor="middle" class="h">neuron ที่เติม</text>
+<text x="1245" y="170" text-anchor="middle" class="h">Added neurons</text>
 <g id="neu"></g>
-<text x="1245" y="262" text-anchor="middle" class="b">260 ตัว + ประตู (gate)</text>
-<text x="1245" y="286" text-anchor="middle" class="s">รุ่นนี้ไม่ได้รักษาข้อความทั่วไป</text>
+<text x="1245" y="262" text-anchor="middle" class="b">260 neurons + gate</text>
+<text x="1245" y="286" text-anchor="middle" class="s">general text not preserved</text>
 <path d="M1360 220 H1400" class="ar"/>
 
 <!-- logits -->
@@ -65,39 +65,39 @@ svg{display:block;margin:0 auto}
 <g id="lg"></g>
 
 <!-- ===== teacher path ===== -->
-<text x="270" y="520" class="h" style="fill:#E0892B">ครู GA ติดป้าย แล้ว ridge เขียนลง weight</text>
+<text x="270" y="520" class="h" style="fill:#E0892B">GA teacher labels, then ridge writes the weights</text>
 <rect x="40" y="545" width="200" height="150" rx="14" class="tbox"/>
-<text x="140" y="575" text-anchor="middle" class="h">ครู GA</text>
-<text x="140" y="600" text-anchor="middle" class="s">MLP 212 ค่า</text>
+<text x="140" y="575" text-anchor="middle" class="h">GA teacher</text>
+<text x="140" y="600" text-anchor="middle" class="s">MLP, 212 weights</text>
 <g id="mlp"></g>
 <path d="M140 300 V545" class="ao dash"/>
-<text x="150" y="430" class="s">ครูเห็นสถานะเดียวกัน</text>
+<text x="150" y="430" class="s">teacher sees the same state</text>
 
 <path d="M240 620 H330" class="ao"/>
 <rect x="335" y="570" width="300" height="100" rx="14" class="tbox"/>
-<text x="485" y="602" text-anchor="middle" class="h">ป้ายคำตอบ</text>
-<text x="485" y="632" text-anchor="middle" class="m">สถานะ → "2" เครื่องหลัก</text>
-<text x="485" y="656" text-anchor="middle" class="s">10,000 → 95,000 ป้าย</text>
+<text x="485" y="602" text-anchor="middle" class="h">Answer labels</text>
+<text x="485" y="632" text-anchor="middle" class="m">state → "2" main engine</text>
+<text x="485" y="656" text-anchor="middle" class="s">10,000 → 95,000 labels</text>
 
 <path d="M635 620 H730" class="ao"/>
 <path d="M990 244 V580" class="ag dash"/>
-<text x="1000" y="420" class="s">x ของทุกสถานะ</text>
+<text x="1000" y="420" class="s">x for every state</text>
 <rect x="735" y="570" width="340" height="100" rx="14" class="tbox"/>
 <text x="905" y="602" text-anchor="middle" class="h">ridge regression</text>
-<text x="905" y="630" text-anchor="middle" class="b">ป้าย + x → weight ขาออก</text>
-<text x="905" y="654" text-anchor="middle" class="s">คำนวณครั้งเดียว ไม่ใช้ gradient</text>
+<text x="905" y="630" text-anchor="middle" class="b">labels + x → output weights</text>
+<text x="905" y="654" text-anchor="middle" class="s">solved in one shot, no gradient</text>
 <path d="M1075 620 C1200 620 1245 520 1245 305" class="ao"/>
-<text x="1262" y="450" class="b" style="fill:#E0892B;font-weight:700">เขียน weight</text>
+<text x="1262" y="450" class="b" style="fill:#E0892B;font-weight:700">write weights</text>
 
 <!-- ===== DAgger loop ===== -->
-<text x="40" y="770" class="h" style="fill:#1F6470">DAgger: วนซ้ำ 12 รอบ</text>
+<text x="40" y="770" class="h" style="fill:#1F6470">DAgger: 12 rounds</text>
 <g id="loop"></g>
 <rect x="1240" y="790" width="320" height="190" rx="14" class="box"/>
-<text x="1400" y="822" text-anchor="middle" class="h">ทำไมต้องวน</text>
-<text x="1260" y="854" class="b">เรียนแค่ตอนครูขับ → ไม่เคยเห็น</text>
-<text x="1260" y="878" class="b">ตอนตัวเองพลาด</text>
-<text x="1260" y="914" class="b">แก้ครั้งเดียว <tspan style="font-weight:700;fill:#c0392b">0/16</tspan> → หลัง DAgger <tspan style="font-weight:700;fill:#1F6470">16/16</tspan></text>
-<text x="1260" y="950" class="s">(เกม validation ของรอบที่ดีที่สุด)</text>
+<text x="1400" y="822" text-anchor="middle" class="h">Why loop?</text>
+<text x="1260" y="854" class="b">Learning only from teacher flights →</text>
+<text x="1260" y="878" class="b">never sees its own mistakes</text>
+<text x="1260" y="914" class="b">One-shot <tspan style="font-weight:700;fill:#c0392b">0/16</tspan> → DAgger <tspan style="font-weight:700;fill:#1F6470">16/16</tspan></text>
+<text x="1260" y="950" class="s">(validation games, best round)</text>
 </svg>
 <script>
 const NS='http://www.w3.org/2000/svg', el=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
@@ -110,7 +110,7 @@ const nu=document.getElementById('neu');
 for(let i=0;i<9;i++)el(nu,'circle',{cx:1165+i*20,cy:215,r:7,fill:i<2?'#1F6470':'#E0892B',opacity:.85});
 el(nu,'text',{x:1350,y:220,class:'s',"text-anchor":'end'},'');
 // logits bars
-const lg=document.getElementById('lg'), L=[['"0" ว่าง',.25],['"1" ซ้าย',.35],['"2" หลัก',.95],['"3" ขวา',.3]];
+const lg=document.getElementById('lg'), L=[['"0" none',.25],['"1" left',.35],['"2" main',.95],['"3" right',.3]];
 L.forEach(([n,v],i)=>{const y=196+i*24;el(lg,'text',{x:1415,y:y+13,class:'m',style:'font-size:13px'},n);el(lg,'rect',{x:1490,y:y+2,width:60*v,height:14,rx:3,fill:i===2?'#1F6470':'#9ab'})});
 // teacher mlp mini
 const m=document.getElementById('mlp'), xs=[85,140,195], ys=(n,a,b)=>[...Array(n)].map((_,k)=>a+(b-a)*(k+.5)/n);
@@ -119,8 +119,8 @@ for(let l=0;l<2;l++)Y[l].forEach(a=>Y[l+1].forEach(b=>el(m,'line',{x1:xs[l],y1:a
 Y.forEach((c,l)=>c.forEach(y=>el(m,'circle',{cx:xs[l],cy:y,r:l===1?2:3,fill:'#1E2428'})));
 // DAgger loop: 4 steps on a ring
 const lp=document.getElementById('loop'), cx=620, cy=880, steps=[
- ['1','นักเรียนขับเอง','32 เกม/รอบ',-200,0],['2','ครูติดป้ายทุกสถานะ','ที่นักเรียนไปเจอ (ไม่ได้ขับแทน)',0,-62],
- ['3','รวมกับข้อมูลเดิม','10k → 95k สถานะ',200,0],['4','ridge fit ใหม่','เลือกรอบดีสุดจาก val 16 เกม',0,62]];
+ ['1','Student flies','32 games/round',-200,0],['2','Teacher labels every state','the student visited (does not take over)',0,-62],
+ ['3','Merge with existing data','10k → 95k states',200,0],['4','Re-fit ridge','keep best round on 16 val games',0,62]];
 el(lp,'ellipse',{cx,cy,rx:330,ry:66,fill:'none',stroke:'#1F6470','stroke-width':2.5,'stroke-dasharray':'10 8'});
 steps.forEach(([k,a,b,dx,dy])=>{const x=cx+dx*1.65,y=cy+dy;
  el(lp,'rect',{x:x-150,y:y-30,width:300,height:60,rx:12,fill:'#fff',stroke:'#1F6470','stroke-width':2.5});

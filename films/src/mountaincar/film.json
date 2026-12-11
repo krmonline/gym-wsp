@@ -1,40 +1,40 @@
 {
  "order": 2,
- "title": "SmolLM2 ขับ MountainCar: 3 token และข้อห้าม",
+ "title": "SmolLM2 drives MountainCar: 3 tokens and constraints",
  "scenes": [
   {
    "id": "hill",
-   "name": "หุบเขา",
+   "name": "The valley",
    "dur": 4.5
   },
   {
    "id": "stuck",
-   "name": "ก่อนแก้",
+   "name": "Before the edit",
    "dur": 5.5
   },
   {
    "id": "teacher",
-   "name": "ครู",
+   "name": "Teacher",
    "dur": 5
   },
   {
    "id": "data",
-   "name": "เก็บข้อมูล",
+   "name": "Collect data",
    "dur": 6
   },
   {
    "id": "targets",
-   "name": "ตั้งเป้า 3 token",
+   "name": "Targets for 3 tokens",
    "dur": 5.5
   },
   {
    "id": "controls",
-   "name": "ข้อห้าม",
+   "name": "Constraints",
    "dur": 5.5
   },
   {
    "id": "flag",
-   "name": "ถึงธง",
+   "name": "Reach the flag",
    "dur": 5
   }
  ],

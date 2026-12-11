@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LunarLander: เส้นทางการทดลอง</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LunarLander: how the experiments went</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -43,9 +43,9 @@ a { color:#F4F1E8 }
 #stage *, #stage *::before, #stage *::after { box-sizing:border-box }
 
 </style></head><body>
-<div id="stage"><div id="endcard"><h2>LunarLander: เส้นทางการทดลอง</h2><p>แนวคิด Weight-Space Programming</p><p><b>Sparks of Weight-Space Programming</b></p><p class="who">Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab</p><p class="url">https://rikiyat.github.io/blog/weight-space-programming/</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
-<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk" target="_blank" rel="noopener">ต้นฉบับ (Motion)</a><a href="index.html">ทั้งหมด</a></div>
-<div id="credit">แนวคิด Weight-Space Programming: <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) · <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (Chanwit Kaewkasi)</div>
+<div id="stage"><div id="endcard"><h2>LunarLander: how the experiments went</h2><p>Based on the idea of Weight-Space Programming from:</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">by Ajarn Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk" target="_blank" rel="noopener">Original (Motion, Thai)</a><a href="index.html">All</a></div>
+<div id="credit">Idea from <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">“Wisp: a language for Weight Space Programming”</a> by Ajarn Chanwit Kaewkasi</div>
 <script>
 // Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
 // A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
@@ -213,14 +213,14 @@ window.W = {
 const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('game', {
   init(kit) {
-    const names = ['x', 'y', 'vx', 'vy', 'มุม', 'หมุน', 'ขาซ', 'ขาข'];
+    const names = ['x', 'y', 'vx', 'vy', 'angle', 'spin', 'leg L', 'leg R'];
     const vals = ['3', '28', '-5', '-12', '1', '0', '0', '0'];
-    const acts = [['0', 'ไม่ทำอะไร'], ['1', 'เครื่องซ้าย'], ['2', 'เครื่องหลัก'], ['3', 'เครื่องขวา']];
+    const acts = [['0', 'do nothing'], ['1', 'left engine'], ['2', 'main engine'], ['3', 'right engine']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer game-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('game-t', 1380, 900, 3) +
       '<path class="game-trail" d="M1700 60 Q1560 140 1380 470" style="fill:none;stroke:var(--second);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round;opacity:.5"/>' +
       '<g class="game-pos">' + W.lander('game-l', 1.15) + '</g></svg>' +
-      '<div class="words" style="left:110px;top:80px;width:1000px"><h2 class="line">LunarLander</h2><p class="sub game-sub">ค่า 8 ตัว → ข้อความ → ตอบ 1 ใน 4</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1000px"><h2 class="line">LunarLander</h2><p class="sub game-sub">8 values → text → pick 1 of 4</p></div>' +
       names.map((n, i) => '<div class="words game-v" style="left:' + (110 + i * 108) + 'px;top:330px;width:100px;align-items:center;gap:4px"><p class="tag" style="position:relative;font-size:26px;color:var(--ink)">' + n + '</p><p class="mono" style="font-size:44px">' + vals[i] + '</p></div>').join('') +
       '<div class="chip game-p" style="left:110px;top:460px">3 28 -5 -12 1 0 0 0:</div>' +
       '<div class="words game-acts" style="left:110px;top:600px;width:820px;flex-direction:row;flex-wrap:wrap;gap:16px">' +
@@ -269,8 +269,8 @@ kit.scene('oneshot', {
       '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('oneshot-t', 1380, 900, 3) +
       '<path class="oneshot-trail" style="fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round"/>' + dust +
       '<g class="oneshot-pos">' + W.lander('oneshot-l', 1.15) + '</g></svg>' +
-      '<div class="words" style="left:110px;top:80px;width:980px"><h2 class="line">แก้ครั้งเดียว: ตก</h2><p class="sub oneshot-sub">ridge ครั้งเดียวบนข้อมูลครู ตรงครู 91%</p><p class="sub oneshot-sub2">พอขับเอง ไปเจอสถานะที่ครูไม่เคยพาไป ตรงแค่ 7–19%</p></div>' +
-      '<div class="words" style="right:110px;top:90px;align-items:flex-end"><div class="big oneshot-n" style="color:var(--accent)">0/10</div><p class="sub">ลงจอด</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:980px"><h2 class="line">One-shot edit: crashes</h2><p class="sub oneshot-sub">One ridge solve on teacher data: 91% agreement with the teacher</p><p class="sub oneshot-sub2">Flying on its own, it meets states the teacher never visited: only 7–19% agreement</p></div>' +
+      '<div class="words" style="right:110px;top:90px;align-items:flex-end"><div class="big oneshot-n" style="color:var(--accent)">0/10</div><p class="sub">landed</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.oneshot-cam'), pos: q('.oneshot-pos'), main: q('.oneshot-l-main'), left: q('.oneshot-l-left'), right: q('.oneshot-l-right'),
@@ -321,13 +321,13 @@ kit.scene('dagger', {
       '<path class="dagger-arc" style="fill:none;stroke:var(--main);stroke-width:8;stroke-linecap:round"/>' +
       '<g transform="translate(' + cx + ' ' + (cy - r + 40) + ')"><g class="dagger-fly">' + W.lander('dagger-l', 0.62) + '</g></g>' + rows +
       '<circle class="dagger-dot" r="16" style="fill:var(--accent)"/></svg>' +
-      '<div class="chip dagger-s1" style="left:' + (cx - 150) + 'px;top:' + (cy - r - 140) + 'px;font-size:34px">โมเดลขับเอง</div>' +
-      '<div class="chip dagger-s2" style="left:' + (cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">ครูเฉลย</div>' +
-      '<div class="chip dagger-s3" style="left:' + (cx + 110) + 'px;top:' + (cy + r - 10) + 'px;font-size:34px">ต่อท้ายข้อมูล</div>' +
-      '<div class="chip dagger-s4" style="right:' + (1920 - cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">ridge ใหม่</div>' +
-      '<div class="words" style="left:' + (cx - 110) + 'px;top:' + (cy - 70) + 'px;width:220px;align-items:center;gap:0"><p class="tag" style="position:relative">รอบ</p><div class="big dagger-n" style="font-size:110px">8</div></div>' +
-      '<div class="words" style="left:110px;top:80px;width:620px"><h2 class="line">DAgger</h2><p class="sub dagger-sub">ให้โมเดลพาไปเจอสถานะที่พลาดเอง แล้วให้ครูเฉลย</p><p class="sub dagger-sub2">ทุกรอบยังเป็นสมการครั้งเดียว ไม่มี gradient</p></div>' +
-      '<div class="words dagger-res" style="left:110px;bottom:110px;width:620px;gap:4px"><div class="big" style="font-size:130px">11/20</div><p class="sub">ลงจอด หลัง 8 รอบ (เกมใหม่ 30/50)</p></div>' +
+      '<div class="chip dagger-s1" style="left:' + (cx - 150) + 'px;top:' + (cy - r - 140) + 'px;font-size:34px">model flies</div>' +
+      '<div class="chip dagger-s2" style="left:' + (cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">teacher<br>labels</div>' +
+      '<div class="chip dagger-s3" style="left:' + (cx + 110) + 'px;top:' + (cy + r - 10) + 'px;font-size:34px">append data</div>' +
+      '<div class="chip dagger-s4" style="right:' + (1920 - cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">new ridge</div>' +
+      '<div class="words" style="left:' + (cx - 110) + 'px;top:' + (cy - 70) + 'px;width:220px;align-items:center;gap:0"><p class="tag" style="position:relative">round</p><div class="big dagger-n" style="font-size:110px">8</div></div>' +
+      '<div class="words" style="left:110px;top:80px;width:620px"><h2 class="line">DAgger</h2><p class="sub dagger-sub">Let the model fly into its own mistakes, then have the teacher label them</p><p class="sub dagger-sub2">Each round is still one equation solve, no gradient</p></div>' +
+      '<div class="words dagger-res" style="left:110px;bottom:110px;width:620px;gap:4px"><div class="big" style="font-size:130px">11/20</div><p class="sub">landed after 8 rounds (fresh games 30/50)</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.dagger-cam'), arc: q('.dagger-arc'), dot: q('.dagger-dot'), fly: q('.dagger-fly'), rows: [...q('.dagger-rows').children],
@@ -373,11 +373,11 @@ kit.scene('tradeoff', {
       '<rect x="' + (px - 220) + '" y="990" width="440" height="22" rx="6" style="fill:var(--second)"/>' +
       '<g class="tradeoff-beam"><rect x="' + (-L - 20) + '" y="-12" width="' + (2 * L + 40) + '" height="24" rx="10" style="fill:var(--second)"/><circle r="22" style="fill:var(--accent)"/></g>' +
       pan('tradeoff-pl') + pan('tradeoff-pr') + '</svg>' +
-      '<div class="card tradeoff-cl" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">เกม</p><p class="big tradeoff-vl" style="font-size:72px">11/20</p></div>' +
-      '<div class="card tradeoff-cr" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">ข้อความคงเดิม</p><p class="big tradeoff-vr" style="font-size:72px;color:var(--accent)">3.6%</p></div>' +
-      '<div class="words" style="left:110px;top:80px;width:1200px"><h2 class="line">lm_head: ได้เกม หรือได้ข้อความ</h2><p class="sub tradeoff-sub">แก้แบบเส้นตรง ปิดตัวเองตอนเจอข้อความทั่วไปไม่ได้</p></div>' +
-      '<div class="chip tradeoff-m1" style="left:110px;top:340px;font-size:36px">ไม่มีข้อห้าม</div>' +
-      '<div class="chip tradeoff-m2" style="left:110px;top:340px;font-size:36px;border-color:var(--main);color:var(--main)">มีข้อห้าม ×1</div>' +
+      '<div class="card tradeoff-cl" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">game</p><p class="big tradeoff-vl" style="font-size:72px">11/20</p></div>' +
+      '<div class="card tradeoff-cr" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">text kept</p><p class="big tradeoff-vr" style="font-size:72px;color:var(--accent)">3.6%</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1200px"><h2 class="line">lm_head: the game or the text</h2><p class="sub tradeoff-sub">A linear edit cannot switch itself off on ordinary text</p></div>' +
+      '<div class="chip tradeoff-m1" style="left:110px;top:340px;font-size:36px">No constraints</div>' +
+      '<div class="chip tradeoff-m2" style="left:110px;top:340px;font-size:36px;border-color:var(--main);color:var(--main)">Constraints ×1</div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.tradeoff-cam'), beam: q('.tradeoff-beam'), pl: q('.tradeoff-pl'), pr: q('.tradeoff-pr'), cl: q('.tradeoff-cl'), cr: q('.tradeoff-cr'),
@@ -428,10 +428,10 @@ kit.scene('gate', {
       '<div class="chip gate-g" style="left:0;top:604px;font-size:36px">3 28 -5 -12 1 0 0 0:</div>' +
       '<div class="chip gate-a" style="left:1480px;top:604px;font-size:36px;border-color:var(--main);color:var(--main)">→ "2"</div>' +
       '<div class="chip gate-x" style="left:0;top:844px;font-size:36px">The capital of France is</div>' +
-      '<div class="tag gate-xo" style="left:1320px;top:950px;color:var(--ink)">ผ่านไปตามเดิม</div>' +
+      '<div class="tag gate-xo" style="left:1320px;top:950px;color:var(--ink)">passes through unchanged</div>' +
       '<div class="chip gate-f" style="left:' + (gx - 250) + 'px;top:360px;font-size:32px;box-shadow:none;border-style:dashed">SiLU(g·x) × (u·x)</div>' +
-      '<div class="words" style="left:110px;top:80px;width:900px"><h2 class="line">neuron ประตู</h2><p class="sub gate-sub">เพิ่ม 4 neuron ใน layer 30 ประตู g เปิดเฉพาะข้อความเกม</p></div>' +
-      '<div class="words gate-res" style="right:110px;top:80px;align-items:flex-end;gap:6px"><div class="big" style="font-size:120px">14/20</div><p class="sub">ลงจอด (เกมใหม่ 21/50)</p><p class="sub" style="color:var(--main)">ข้อความคงเดิม 99.8%</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:900px"><h2 class="line">Gate neurons</h2><p class="sub gate-sub">Add 4 neurons to layer 30; gate g opens only on game prompts</p></div>' +
+      '<div class="words gate-res" style="right:110px;top:80px;align-items:flex-end;gap:6px"><div class="big" style="font-size:120px">14/20</div><p class="sub">landed (fresh games 21/50)</p><p class="sub" style="color:var(--main)">text unchanged 99.8%</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.gate-cam'), arm: q('.gate-arm'), g: q('.gate-g'), a: q('.gate-a'), x: q('.gate-x'), xo: q('.gate-xo'), f: q('.gate-f'),
@@ -467,8 +467,8 @@ kit.scene('gameonly', {
       '<g class="gameonly-pos">' + W.lander('gameonly-l', 1.3) + '</g></svg>' +
       '<div class="chip gameonly-x" style="left:110px;top:560px;font-size:40px">The capital of France is</div>' +
       '<svg class="art" viewBox="0 0 1920 1080"><path class="gameonly-strike" d="M96 600 L760 596" pathLength="1" style="fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:1 1"/></svg>' +
-      '<div class="words" style="left:110px;top:80px;width:1150px"><h2 class="line">เล่นเกมอย่างเดียวก็ได้</h2><p class="sub gameonly-sub">ไม่ต้องรักษาข้อความทั่วไป เอาเวลาไปหาว่าแก้ layer ไหนดีที่สุด</p></div>' +
-      '<div class="words gameonly-k" style="left:110px;bottom:120px;width:900px"><div class="chip" style="position:relative;align-self:flex-start;font-size:36px">+ neuron สุ่ม 256 ตัว · DAgger 12 รอบ</div></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1150px"><h2 class="line">Game only is fine</h2><p class="sub gameonly-sub">No need to preserve ordinary text: spend the effort finding the best layer to edit</p></div>' +
+      '<div class="words gameonly-k" style="left:110px;bottom:120px;width:1100px"><div class="chip" style="position:relative;align-self:flex-start;font-size:36px">+ 256 random neurons · DAgger 12 rounds</div></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.gameonly-cam'), pos: q('.gameonly-pos'), main: q('.gameonly-l-main'), left: q('.gameonly-l-left'), right: q('.gameonly-l-right'),
@@ -505,11 +505,11 @@ kit.scene('sweep', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer sweep-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.stack('sweep-s', sx, sy, sw, sh) + links + '</svg>' +
       rows.map((r) => '<div class="card sweep-row" style="left:1120px;top:' + (W.slabY(sy, sh, r[0]) - 52).toFixed(0) + 'px;width:640px;flex-direction:row;align-items:center;gap:26px;padding:14px 26px;border-color:' + (r[3] ? 'var(--main)' : 'var(--accent)') + '">' +
-        '<p class="mono" style="font-size:38px;width:150px">layer ' + r[0] + '</p><p class="sub" style="font-size:30px;width:190px">เพี้ยน ' + r[1] + '</p><p class="mono" style="font-size:40px;font-weight:700;color:' + (r[3] ? 'var(--main)' : 'var(--accent)') + '">' + r[2] + '</p></div>').join('') +
-      '<div class="tag sweep-hd" style="left:1440px;top:60px">ลงจอด /50 (2 seed)</div>' +
+        '<p class="mono" style="font-size:32px;width:170px">layer ' + r[0] + '</p><p class="sub" style="font-size:30px;width:190px">error ' + r[1] + '</p><p class="mono" style="font-size:40px;font-weight:700;color:' + (r[3] ? 'var(--main)' : 'var(--accent)') + '">' + r[2] + '</p></div>').join('') +
+      '<div class="tag sweep-hd" style="left:1440px;top:60px">landed /50 (2 seeds)</div>' +
       '<div class="tag" style="left:610px;top:' + (W.slabY(sy, sh, 30) - 18).toFixed(0) + 'px">30</div><div class="tag" style="left:640px;top:' + (W.slabY(sy, sh, 1) - 18).toFixed(0) + 'px">1</div>' +
-      '<div class="words" style="left:110px;top:80px;width:480px"><h2 class="line">แก้ layer ไหนดี</h2><p class="sub sweep-sub">ยิ่งลึก การเขียนแบบเส้นตรงยิ่งเพี้ยน เพราะต้องผ่าน layer ที่เหลือ</p></div>' +
-      '<div class="words sweep-rule" style="left:110px;bottom:90px;width:520px"><p class="sub" style="color:var(--main);font-weight:700">อ่านเกมได้ตั้งแต่ layer 3–5 แต่เขียนได้แค่ layer บน ๆ</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:480px"><h2 class="line">Which layer?</h2><p class="sub sweep-sub">The earlier the layer, the more a linear write drifts: it must pass through all the layers above</p></div>' +
+      '<div class="words sweep-rule" style="left:110px;bottom:90px;width:520px"><p class="sub" style="color:var(--main);font-weight:700">The game is readable from layer 3–5, but writable only near the top</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.sweep-cam'), cards: [...kit.stage.querySelectorAll('.sweep-row')], links: [...kit.stage.querySelectorAll('.sweep-link')],
@@ -539,7 +539,7 @@ const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('twolayer', {
   init(kit) {
     const sx = 760, sy = 140, sw = 300, sh = 860, bx = 1180, bw = 600;
-    const bars = [['L20 ชั้นเดียว', 37, 'var(--mid)'], ['L20 → L30 · seed 1', 37, 'var(--main)'], ['L20 → L30 · seed 2', 35, 'var(--main)']];
+    const bars = [['L20 only', 37, 'var(--mid)'], ['L20 → L30 · seed 1', 37, 'var(--main)'], ['L20 → L30 · seed 2', 35, 'var(--main)']];
     this.bars = bars; this.b = { bx, bw };
     const y20 = W.slabY(sy, sh, 20), y30 = W.slabY(sy, sh, 30);
     const lock = (y) => '<g transform="translate(' + (sx - 46) + ' ' + y.toFixed(1) + ')"><path d="M-12 -6 V-16 A12 12 0 0 1 12 -16 V-6" style="fill:none;stroke:var(--second);stroke-width:5"/><rect x="-18" y="-8" width="36" height="28" rx="5" style="fill:var(--second)"/></g>';
@@ -551,10 +551,10 @@ kit.scene('twolayer', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer twolayer-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
       bars.map((b, i) => '<div class="words twolayer-lab" style="left:' + bx + 'px;top:' + (318 + i * 170) + 'px;width:' + bw + 'px;flex-direction:row;justify-content:space-between"><p class="mono" style="font-size:30px">' + b[0] + '</p><p class="mono" style="font-size:38px;font-weight:700;color:var(--second)">' + b[1] + '/50</p></div>').join('') +
-      '<div class="tag twolayer-reft" style="left:' + (rx - 120) + 'px;top:890px;color:var(--accent)">L30 ชั้นเดียว ≈ 25</div>' +
-      '<div class="tag twolayer-t20" style="left:560px;top:' + (y20 + 30).toFixed(0) + 'px;color:var(--second)">แช่แข็ง</div>' +
-      '<div class="words" style="left:110px;top:80px;width:520px"><h2 class="line">สองชั้น</h2><p class="sub twolayer-sub">แก้ L20 แล้วแช่แข็ง จากนั้น fit L30 ทับด้วย DAgger อีกรอบ · เกมใหม่ seed 9000</p></div>' +
-      '<div class="words twolayer-note" style="left:110px;bottom:90px;width:540px"><p class="sub" style="color:var(--main);font-weight:700">ชั้นที่สองไม่ได้ช่วย: L20 ชั้นเดียวก็ได้ 37 แล้ว</p></div>' +
+      '<div class="tag twolayer-reft" style="left:' + (rx - 120) + 'px;top:890px;color:var(--accent)">L30 only ≈ 25</div>' +
+      '<div class="tag twolayer-t20" style="left:560px;top:' + (y20 + 30).toFixed(0) + 'px;color:var(--second)">frozen</div>' +
+      '<div class="words" style="left:110px;top:80px;width:520px"><h2 class="line">Two layers</h2><p class="sub twolayer-sub">Edit L20 and freeze it, then fit L30 on top with another DAgger run · fresh games, seed 9000</p></div>' +
+      '<div class="words twolayer-note" style="left:110px;bottom:90px;width:540px"><p class="sub" style="color:var(--main);font-weight:700">The second layer does not help: L20 alone already gets 37</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.twolayer-cam'), s20: q('.twolayer-s-L20 rect'), s30: q('.twolayer-s-L30 rect'), lock: q('.twolayer-lock'), arrow: q('.twolayer-arrow'),
@@ -599,12 +599,12 @@ kit.scene('fresh', {
     }).join('') + '</g>';
     kit.stage.append(kit.h('<div class="ground"><div class="layer fresh-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + grid('fresh-m', 330, 470, FRESH_MODEL) + grid('fresh-t', 1130, 470, FRESH_TEACHER) + '</svg>' +
-      '<div class="words" style="left:310px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">โมเดล L20 + L30</p></div>' +
-      '<div class="words" style="left:1110px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">ครู (heuristic)</p></div>' +
+      '<div class="words" style="left:310px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">model L20 + L30</p></div>' +
+      '<div class="words" style="left:1110px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">teacher (heuristic)</p></div>' +
       '<div class="words fresh-nm" style="left:310px;top:740px"><div class="big" style="font-size:120px">37/50</div></div>' +
       '<div class="words fresh-nt" style="left:1110px;top:740px"><div class="big" style="font-size:120px;color:var(--second)">43/50</div></div>' +
-      '<div class="words fresh-leg" style="left:310px;bottom:60px;width:1400px;flex-direction:row;gap:40px"><p class="tag" style="position:relative">● ลงจอด (≥200)</p><p class="tag" style="position:relative;color:var(--ink)">○ ไม่ผ่าน</p><p class="tag" style="position:relative;color:var(--accent)">× ตก (&lt;0)</p></div>' +
-      '<div class="words" style="left:110px;top:80px;width:1600px"><h2 class="line">เกมชุดใหม่ที่ไม่เคยเห็น</h2><p class="sub fresh-sub">seed 9000–9049 เกมเดียวกันทั้งสองฝั่ง · ราว 86% ของครู</p></div>' +
+      '<div class="words fresh-leg" style="left:310px;bottom:60px;width:1400px;flex-direction:row;gap:40px"><p class="tag" style="position:relative">● landed (≥200)</p><p class="tag" style="position:relative;color:var(--ink)">○ not landed</p><p class="tag" style="position:relative;color:var(--accent)">× crashed (&lt;0)</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1600px"><h2 class="line">Fresh, unseen games</h2><p class="sub fresh-sub">seeds 9000–9049, the same games on both sides · about 86% of the teacher</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.fresh-cam'), m: [...q('.fresh-m').children], tt: [...q('.fresh-t').children], nm: q('.fresh-nm'), nt: q('.fresh-nt'), leg: q('.fresh-leg'), line: q('.line'), sub: q('.fresh-sub') });
@@ -635,7 +635,7 @@ kit.scene('next', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer next-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('next-t', 1380, 900, 3) + dust + '</g>' +
       '<g class="next-pos">' + W.lander('next-l', 1.2) + '</g></svg>' +
-      '<div class="words" style="left:110px;top:90px;width:1000px"><p class="tag" style="position:relative;font-size:34px">LunarLander · gym-wsp</p><h2 class="line next-h" style="font-size:150px;line-height:1.1">ต่อไป: RL</h2><p class="sub next-sub">ให้ reward ของเกมสอนแทนครู เพื่อดูว่าเก่งกว่าครูได้ไหม</p><p class="sub next-sub2" style="color:var(--main)">fitted Q-iteration · ยังไม่ต้องใช้ gradient (แผน)</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1000px"><p class="tag" style="position:relative;font-size:34px">LunarLander · gym-wsp</p><h2 class="line next-h" style="font-size:150px;line-height:1.1">Next: RL</h2><p class="sub next-sub">Let the game reward teach instead of the teacher, to see if it can beat the teacher</p><p class="sub next-sub2" style="color:var(--main)">fitted Q-iteration · still no gradient (planned)</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.next-cam'), pos: q('.next-pos'), main: q('.next-l-main'), left: q('.next-l-left'), right: q('.next-l-right'), dust: [...q('.next-dust').children],
@@ -665,5 +665,5 @@ kit.scene('next', {
 });
 
 })();</script>
-<script>startFilm({"order": 3, "title": "LunarLander: เส้นทางการทดลอง", "scenes": [{"id": "game", "name": "ยานลงจอด", "dur": 5}, {"id": "oneshot", "name": "แก้ครั้งเดียว", "dur": 5}, {"id": "dagger", "name": "DAgger", "dur": 6.5}, {"id": "tradeoff", "name": "เกมหรือข้อความ", "dur": 6}, {"id": "gate", "name": "neuron ประตู", "dur": 6}, {"id": "gameonly", "name": "เกมอย่างเดียว", "dur": 4}, {"id": "sweep", "name": "เลือก layer", "dur": 7}, {"id": "twolayer", "name": "สองชั้น", "dur": 6.5}, {"id": "fresh", "name": "เกมชุดใหม่", "dur": 5.5}, {"id": "next", "name": "ต่อไป", "dur": 5.5}], "source": "https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk"});</script>
+<script>startFilm({"order": 3, "title": "LunarLander: how the experiments went", "scenes": [{"id": "game", "name": "The lander", "dur": 5}, {"id": "oneshot", "name": "One-shot edit", "dur": 5}, {"id": "dagger", "name": "DAgger", "dur": 6.5}, {"id": "tradeoff", "name": "Game or text", "dur": 6}, {"id": "gate", "name": "Gate neurons", "dur": 6}, {"id": "gameonly", "name": "Game only", "dur": 4}, {"id": "sweep", "name": "Pick a layer", "dur": 7}, {"id": "twolayer", "name": "Two layers", "dur": 6.5}, {"id": "fresh", "name": "Fresh games", "dur": 5.5}, {"id": "next", "name": "Next", "dur": 5.5}], "source": "https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk"});</script>
 </body></html>

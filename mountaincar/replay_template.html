@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><title>MountainCar: ก่อน vs หลังแก้ lm_head</title>
+<html lang="en"><head><meta charset="utf-8"><title>MountainCar: before vs after the lm_head edit</title>
 <style>
 body{font-family:-apple-system,sans-serif;background:#f6f6f4;color:#222;margin:24px}
 h1{font-size:20px;margin:0 0 4px}p{margin:0 0 16px;color:#555}
@@ -9,13 +9,13 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 16px;color:#555}
 canvas{display:block;border-radius:6px;background:#eef3f5}
 button{margin-top:14px;font-size:14px;padding:6px 14px}
 </style></head><body>
-<h1>SmolLM2-135M ขับ MountainCar</h1>
-<p>ซ้าย: โมเดลเดิม · ขวา: แก้ 3 แถวของ lm_head (token "0" ซ้าย / "1" ปล่อย / "2" ขวา) แบบมีข้อห้ามจากข้อความทั่วไป · episode เดียวกัน (seed __SEED__) · เกมจำกัด 200 step · เล่นที่ 30 step/วินาที</p>
+<h1>SmolLM2-135M drives MountainCar</h1>
+<p>Left: original model · Right: 3 rows of lm_head edited (token "0" left / "1" coast / "2" right), constrained to leave ordinary text alone · same episode (seed __SEED__) · game limit 200 steps · played at 30 steps/second</p>
 <div class="row">
- <div class="card"><h2>ก่อนแก้</h2><canvas id="c0" width="480" height="300"></canvas><div class="stat" id="s0"></div></div>
- <div class="card"><h2>หลังแก้</h2><canvas id="c1" width="480" height="300"></canvas><div class="stat" id="s1"></div></div>
+ <div class="card"><h2>Before edit</h2><canvas id="c0" width="480" height="300"></canvas><div class="stat" id="s0"></div></div>
+ <div class="card"><h2>After edit</h2><canvas id="c1" width="480" height="300"></canvas><div class="stat" id="s1"></div></div>
 </div>
-<button id="r">เล่นใหม่</button>
+<button id="r">Replay</button>
 <script>
 const D=__DATA__, T=[D.before,D.after], X0=-1.2, X1=0.6, GOAL=0.5;
 const hy=x=>Math.sin(3*x)*0.45+0.55;
@@ -38,9 +38,9 @@ function draw(k,i){
   g.restore();
   const done=j>=n;
   if(a>=0&&!done){g.fillStyle='#1f6470';g.font='bold 20px sans-serif';g.fillText(['←','·','→'][a],px(x)-6,py(x)-34)}
-  if(done&&x>=GOAL){g.fillStyle='#2a8';g.font='bold 22px sans-serif';g.fillText('ถึงธง ✓ ('+n+' step)',W/2-70,30)}
-  if(done&&x<GOAL){g.fillStyle='#c33';g.font='bold 22px sans-serif';g.fillText('หมดเวลา 200 step',W/2-80,30)}
-  document.getElementById('s'+k).textContent=`step ${j}/${n}  x=${x.toFixed(2)}  v=${v.toFixed(3)}`+(a>=0?`  action=${a} (${['ซ้าย','ปล่อย','ขวา'][a]})`:'');
+  if(done&&x>=GOAL){g.fillStyle='#2a8';g.font='bold 22px sans-serif';g.fillText('Reached flag ✓ ('+n+' steps)',W/2-150,30)}
+  if(done&&x<GOAL){g.fillStyle='#c33';g.font='bold 22px sans-serif';g.fillText('Out of time (200 steps)',W/2-125,30)}
+  document.getElementById('s'+k).textContent=`step ${j}/${n}  x=${x.toFixed(2)}  v=${v.toFixed(3)}`+(a>=0?`  action=${a} (${['left','coast','right'][a]})`:'');
 }
 let i=0,t;
 function go(){clearInterval(t);i=0;t=setInterval(()=>{draw(0,i);draw(1,i);if(++i>Math.max(T[0].length,T[1].length)+45)clearInterval(t)},1000/30)}

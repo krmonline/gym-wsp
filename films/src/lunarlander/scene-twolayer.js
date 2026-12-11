@@ -2,7 +2,7 @@ const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('twolayer', {
   init(kit) {
     const sx = 760, sy = 140, sw = 300, sh = 860, bx = 1180, bw = 600;
-    const bars = [['L20 ชั้นเดียว', 37, 'var(--mid)'], ['L20 → L30 · seed 1', 37, 'var(--main)'], ['L20 → L30 · seed 2', 35, 'var(--main)']];
+    const bars = [['L20 only', 37, 'var(--mid)'], ['L20 → L30 · seed 1', 37, 'var(--main)'], ['L20 → L30 · seed 2', 35, 'var(--main)']];
     this.bars = bars; this.b = { bx, bw };
     const y20 = W.slabY(sy, sh, 20), y30 = W.slabY(sy, sh, 30);
     const lock = (y) => '<g transform="translate(' + (sx - 46) + ' ' + y.toFixed(1) + ')"><path d="M-12 -6 V-16 A12 12 0 0 1 12 -16 V-6" style="fill:none;stroke:var(--second);stroke-width:5"/><rect x="-18" y="-8" width="36" height="28" rx="5" style="fill:var(--second)"/></g>';
@@ -14,10 +14,10 @@ kit.scene('twolayer', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer twolayer-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
       bars.map((b, i) => '<div class="words twolayer-lab" style="left:' + bx + 'px;top:' + (318 + i * 170) + 'px;width:' + bw + 'px;flex-direction:row;justify-content:space-between"><p class="mono" style="font-size:30px">' + b[0] + '</p><p class="mono" style="font-size:38px;font-weight:700;color:var(--second)">' + b[1] + '/50</p></div>').join('') +
-      '<div class="tag twolayer-reft" style="left:' + (rx - 120) + 'px;top:890px;color:var(--accent)">L30 ชั้นเดียว ≈ 25</div>' +
-      '<div class="tag twolayer-t20" style="left:560px;top:' + (y20 + 30).toFixed(0) + 'px;color:var(--second)">แช่แข็ง</div>' +
-      '<div class="words" style="left:110px;top:80px;width:520px"><h2 class="line">สองชั้น</h2><p class="sub twolayer-sub">แก้ L20 แล้วแช่แข็ง จากนั้น fit L30 ทับด้วย DAgger อีกรอบ · เกมใหม่ seed 9000</p></div>' +
-      '<div class="words twolayer-note" style="left:110px;bottom:90px;width:540px"><p class="sub" style="color:var(--main);font-weight:700">ชั้นที่สองไม่ได้ช่วย: L20 ชั้นเดียวก็ได้ 37 แล้ว</p></div>' +
+      '<div class="tag twolayer-reft" style="left:' + (rx - 120) + 'px;top:890px;color:var(--accent)">L30 only ≈ 25</div>' +
+      '<div class="tag twolayer-t20" style="left:560px;top:' + (y20 + 30).toFixed(0) + 'px;color:var(--second)">frozen</div>' +
+      '<div class="words" style="left:110px;top:80px;width:520px"><h2 class="line">Two layers</h2><p class="sub twolayer-sub">Edit L20 and freeze it, then fit L30 on top with another DAgger run · fresh games, seed 9000</p></div>' +
+      '<div class="words twolayer-note" style="left:110px;bottom:90px;width:540px"><p class="sub" style="color:var(--main);font-weight:700">The second layer does not help: L20 alone already gets 37</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.twolayer-cam'), s20: q('.twolayer-s-L20 rect'), s30: q('.twolayer-s-L30 rect'), lock: q('.twolayer-lock'), arrow: q('.twolayer-arrow'),

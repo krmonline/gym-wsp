@@ -1,6 +1,6 @@
 W.barScene('ladder', {
-  dur: 7, tag: 'LunarLander · 50 เกมใหม่ (seed 9000)', title: 'ผลรวม',
-  sub: 'LLM ขึ้นทีละขั้น',
-  rows: [['ตัวเลขล้วน + ครูเดิม', 25, 'var(--faint)'], ['+ ชื่อกำกับตัวเลข', 35, 'var(--mid)'], ['+ ครู GA', 41, 'var(--main)', '41/50 · ตก 0'], ['เทียบ: ครูเดิมเล่นเอง', 43, 'var(--warm)']],
-  note: 'LLM 135M เกือบเท่าครูที่คนเขียน', y0: 330, gap: 150, step: 0.7,
+  dur: 7, tag: 'LunarLander · 50 games, seed 9000+', title: 'Results',
+  sub: 'The LLM climbs step by step',
+  rows: [['raw numbers + heuristic teacher', 25, 'var(--faint)'], ['+ named values', 35, 'var(--mid)'], ['+ GA teacher', 41, 'var(--main)', '41/50 · 0 crashes'], ['reference: heuristic teacher alone', 43, 'var(--warm)']],
+  note: 'The 135M LLM nearly matches the hand-written teacher', y0: 330, gap: 150, step: 0.7,
 });

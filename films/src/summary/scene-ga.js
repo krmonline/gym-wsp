@@ -1,6 +1,6 @@
 W.barScene('ga', {
-  dur: 6.5, tag: 'ไม่ต้องมีคนเขียนครู', title: 'ให้ GA สร้างครู',
-  sub: 'วิวัฒน์ MLP เล็ก (212 ค่า) จากคะแนนเกมอย่างเดียว · CPU 6 นาที',
-  rows: [['ครูเดิม (heuristic ที่คนเขียน)', 43, 'var(--mid)'], ['ครู GA', 45, 'var(--main)'], ['ครู PSO', 19, 'var(--faint)']],
-  note: 'GA เก่งกว่าครูที่คนเขียน · PSO ไม่ลู่เข้า', y0: 360, gap: 160,
+  dur: 6.5, tag: 'no hand-written teacher', title: 'Let a GA build the teacher',
+  sub: 'Evolve a small MLP (212 values) from the game score alone · 6 CPU minutes',
+  rows: [['hand-written heuristic teacher', 43, 'var(--mid)'], ['GA teacher', 45, 'var(--main)'], ['PSO teacher', 19, 'var(--faint)']],
+  note: 'GA beats the hand-written teacher · PSO did not converge', y0: 360, gap: 160,
 });

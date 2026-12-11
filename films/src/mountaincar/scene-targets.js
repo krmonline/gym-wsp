@@ -6,7 +6,7 @@ kit.scene('targets', {
       { k: '"0"', x: 900, from: 18, to: 26, c: 'var(--main)' },
       { k: '"1"', x: 1110, from: 19, to: 18, c: 'var(--accent)' },
       { k: '"2"', x: 1320, from: 17, to: 18, c: 'var(--accent)' },
-      { k: 'อื่น ๆ', x: 1530, from: 22, to: 22, c: 'var(--faint)' },
+      { k: 'other', x: 1530, from: 22, to: 22, c: 'var(--faint)' },
     ];
     this.y = (v) => 900 - (v - 10) * 36;
     let svg = '<line x1="860" x2="1720" y1="900" y2="900" style="stroke:var(--second);stroke-width:4"/>';
@@ -23,10 +23,10 @@ kit.scene('targets', {
       '<text x="1395" y="' + (this.y(18) - 14) + '" style="font-family:var(--mono);font-size:34px;fill:var(--accent)">M−4</text></g>';
     kit.stage.append(kit.h('<div class="ground"><div class="layer targets-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
-      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">ตั้งเป้าให้ทั้ง 3 token</h2><p class="sub targets-sub">ครูบอกว่าควรตอบ "0" → ดัน "0" ให้ชนะ M ไป 4 · กด "1" "2" ให้ต่ำกว่า M 4</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">Set targets for all 3 tokens</h2><p class="sub targets-sub">Teacher says "0" → lift "0" to 4 above M · push "1" and "2" to 4 below M</p></div>' +
       '<div class="chip targets-p" style="left:110px;top:400px">-60 -12:</div>' +
-      '<div class="tag targets-t" style="left:120px;top:510px;color:var(--accent)">ครู: ความเร็ว &lt; 0 → "0"</div>' +
-      '<div class="words targets-r" style="left:110px;top:660px;width:680px"><div class="chip" style="position:relative;font-size:38px;align-self:flex-start">ridge ครั้งเดียว → C 576×3, e 3</div><p class="sub">ทำซ้ำกับ 3,000 สถานะ แล้วแก้สมการทีเดียว</p></div>' +
+      '<div class="tag targets-t" style="left:120px;top:510px;color:var(--accent)">teacher: velocity &lt; 0 → "0"</div>' +
+      '<div class="words targets-r" style="left:110px;top:660px;width:680px"><div class="chip" style="position:relative;font-size:34px;align-self:flex-start">one ridge solve → C 576×3, e 3</div><p class="sub">Repeat for 3,000 states, then solve once</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.targets-cam'), rects: [...kit.stage.querySelectorAll('.targets-bar')], m: q('.targets-m'), up: q('.targets-up'), dn: q('.targets-dn'),

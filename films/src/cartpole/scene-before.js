@@ -11,11 +11,11 @@ kit.scene('before', {
         '<g class="before-mini" transform="translate(1560 1000) scale(.5)">' + W.track(-260, 260, 0) + W.cart('before-cart') + '</g>' +
       '</svg>' +
       '<div class="chip" style="left:110px;top:388px;border-color:var(--main);color:var(--main)">0 3 2 10:</div>' +
-      '<div class="tag" style="left:590px;top:790px">30 layer</div>' +
-      '<div class="tag" style="left:970px;top:490px">h · 576 ค่า</div>' +
+      '<div class="tag" style="left:590px;top:790px">30 layers</div>' +
+      '<div class="tag" style="left:970px;top:490px">h · 576 values</div>' +
       '<div class="tag" style="left:1404px;top:660px">lm_head</div>' +
       '<div class="chip before-out" style="left:1630px;top:380px;border-color:var(--accent);min-width:150px;text-align:center">The</div>' +
-      '<div class="words before-words" style="left:110px;bottom:70px;width:1200px"><h2 class="line">ก่อนแก้: ตอบมั่ว</h2><p class="sub">เสาล้มเฉลี่ยที่ 27.6 step · 65% ของคำตอบไม่ใช่ 0 หรือ 1 ด้วยซ้ำ</p></div>' +
+      '<div class="words before-words" style="left:110px;bottom:70px;width:1300px"><h2 class="line">Before: random answers</h2><p class="sub">Pole falls after 27.6 steps (avg) · 65% of answers aren’t even 0 or 1</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s), all = (s) => [...kit.stage.querySelectorAll(s)];
     Object.assign(this, { cam: q('.before-cam'), wires: all('.before-wire'), layers: all('.before-model-L'), h: q('.before-h'), head: q('.before-head'),

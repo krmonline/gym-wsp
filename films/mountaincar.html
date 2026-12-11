@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmolLM2 ขับ MountainCar: 3 token และข้อห้าม</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmolLM2 drives MountainCar: 3 tokens and constraints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -43,9 +43,9 @@ a { color:#F4F1E8 }
 #stage *, #stage *::before, #stage *::after { box-sizing:border-box }
 
 </style></head><body>
-<div id="stage"><div id="endcard"><h2>SmolLM2 ขับ MountainCar: 3 token และข้อห้าม</h2><p>แนวคิด Weight-Space Programming</p><p><b>Sparks of Weight-Space Programming</b></p><p class="who">Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab</p><p class="url">https://rikiyat.github.io/blog/weight-space-programming/</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
-<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x" target="_blank" rel="noopener">ต้นฉบับ (Motion)</a><a href="index.html">ทั้งหมด</a></div>
-<div id="credit">แนวคิด Weight-Space Programming: <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) · <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (Chanwit Kaewkasi)</div>
+<div id="stage"><div id="endcard"><h2>SmolLM2 drives MountainCar: 3 tokens and constraints</h2><p>Based on the idea of Weight-Space Programming from:</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">by Ajarn Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x" target="_blank" rel="noopener">Original (Motion, Thai)</a><a href="index.html">All</a></div>
+<div id="credit">Idea from <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">“Wisp: a language for Weight Space Programming”</a> by Ajarn Chanwit Kaewkasi</div>
 <script>
 // Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
 // A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
@@ -207,12 +207,12 @@ const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('hill', {
   init(kit) {
     this.v = W.valley('hill-v', { x: 120, w: 1680, base: 1010, h: 560 });
-    const vals = [['-48', 'ตำแหน่ง ×100'], ['0', 'ความเร็ว ×1000']];
+    const vals = [['-48', 'position ×100'], ['0', 'velocity ×1000']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer hill-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="hill-carpos">' + W.car('hill-car') + '</g></svg>' +
       vals.map((v, i) => '<div class="hill-val" style="position:absolute;left:' + (560 + i * 260) + 'px;top:640px;width:230px;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="chip" style="position:relative">' + v[0] + '</div><div style="font-size:26px;color:var(--ink)">' + v[1] + '</div></div>').join('') +
       '<div class="chip hill-prompt" style="left:640px;top:560px;font-size:60px;border-color:var(--main);color:var(--main)">-48 0:</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h1 class="line">LLM ขับรถขึ้นเขา</h1><p class="sub hill-sub">MountainCar · รถแรงไม่พอ ต้องแกว่งสะสมแรงก่อน</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h1 class="line">An LLM drives up a hill</h1><p class="sub hill-sub">MountainCar · the engine is too weak: it must swing back and forth to build momentum</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.hill-cam'), car: q('.hill-carpos'), pen: q('.hill-v-pennant'), line: q('.line'), sub: q('.hill-sub'),
@@ -244,8 +244,8 @@ kit.scene('stuck', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer stuck-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="stuck-carpos">' + W.car('stuck-car') + '</g></svg>' +
       '<div class="words" style="right:380px;top:110px;width:560px;align-items:flex-end"><div class="big stuck-n" style="color:var(--ink)">0</div><p class="sub">/ 200 step</p></div>' +
-      '<div class="chip stuck-stamp" style="right:390px;top:370px;font-size:44px;border-color:var(--accent);color:var(--accent)">หมดเวลา</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1000px"><h2 class="line">ก่อนแก้: ติดก้นหุบ</h2><p class="sub stuck-sub">โมเดลเดิมขับถึงธง 0 จาก 10 รอบ</p></div>' +
+      '<div class="chip stuck-stamp" style="right:390px;top:370px;font-size:44px;border-color:var(--accent);color:var(--accent)">time out</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1000px"><h2 class="line">Before: stuck in the valley</h2><p class="sub stuck-sub">The original model reaches the flag in 0 of 10 runs</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.stuck-cam'), car: q('.stuck-carpos'), pen: q('.stuck-v-pennant'), n: q('.stuck-n'), stamp: q('.stuck-stamp'), line: q('.line'), sub: q('.stuck-sub') });
@@ -275,8 +275,8 @@ kit.scene('teacher', {
         [3, 2, 1].map((k) => '<g class="teacher-ghost" style="opacity:' + (0.12 * (4 - k)) + '">' + W.car('teacher-g' + k) + '</g>').join('') +
         '<g class="teacher-carpos">' + W.car('teacher-car') + '</g></svg>' +
       '<div class="chip teacher-arrow" style="left:0;top:0;font-size:44px;border-color:var(--accent)">← 0</div>' +
-      '<div class="chip" style="left:110px;top:330px;font-size:34px;border-color:var(--main)">ความเร็ว &gt; 0 ? ขวา "2" : ซ้าย "0"</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">ครู: ดันตามทิศที่รถกำลังไป</h2><p class="sub teacher-sub">แกว่งไปมาสะสมแรง · ครูเล่นเองถึงธง 20/20 รอบ</p></div>' +
+      '<div class="chip" style="left:110px;top:330px;font-size:34px;border-color:var(--main)">velocity &gt; 0 ? right "2" : left "0"</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">Teacher: push the way the car is moving</h2><p class="sub teacher-sub">Swing to build momentum · the teacher alone reaches the flag 20/20 runs</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.teacher-cam'), car: q('.teacher-carpos'), ghosts: [...kit.stage.querySelectorAll('.teacher-ghost')],
@@ -323,13 +323,13 @@ kit.scene('data', {
         (p.rnd ? 'fill:var(--ground);stroke:' + c + ';stroke-width:2.5' : 'fill:' + c) + '"/>';
     });
     this.n = pts.length;
-    const rows = [['-52 3:', '2', '', '2'], ['-49 4:', '1', 'สุ่ม', '2'], ['-47 2:', '2', '', '2'], ['-46 -1:', '0', '', '0'], ['-50 -5:', '2', 'สุ่ม', '0']];
+    const rows = [['-52 3:', '2', '', '2'], ['-49 4:', '1', 'random', '2'], ['-47 2:', '2', '', '2'], ['-46 -1:', '0', '', '0'], ['-50 -5:', '2', 'random', '0']];
     const cell = (s, w, st) => '<span style="display:inline-block;width:' + w + 'px;' + (st || '') + '">' + s + '</span>';
     const col = (l) => l === '2' ? 'var(--main)' : 'var(--accent)';
-    let table = '<div class="tag" style="position:relative;font-size:28px;color:var(--ink)">' + cell('ข้อความ', 210) + cell('h จากโมเดล', 270) + cell('ที่กดจริง', 200) + cell('เฉลยครู', 160) + '</div>';
+    let table = '<div class="tag" style="position:relative;font-size:28px;color:var(--ink)">' + cell('prompt', 210) + cell('h from model', 270) + cell('pressed', 200) + cell('teacher', 160) + '</div>';
     rows.forEach((w) => {
       table += '<div class="mono data-row" style="font-size:36px;line-height:58px;border-top:2px solid var(--soft)">' +
-        cell(w[0], 210) + cell('[576 ค่า]', 270, 'font-size:28px;color:var(--mid)') +
+        cell(w[0], 210) + cell('[576 values]', 270, 'font-size:28px;color:var(--mid)') +
         cell(w[1] + (w[2] ? ' <span style="font-size:26px">' + w[2] + '</span>' : ''), 200, w[2] ? 'color:var(--faint);text-decoration:line-through' : '') +
         cell('"' + w[3] + '"', 160, 'font-weight:700;color:' + col(w[3])) + '</div>';
     });
@@ -338,14 +338,14 @@ kit.scene('data', {
         '<rect x="110" y="330" width="780" height="630" rx="16" style="fill:color-mix(in srgb, var(--ground) 80%, var(--soft));stroke:var(--faint);stroke-width:3"/>' +
         '<line x1="130" x2="870" y1="645" y2="645" style="stroke:var(--second);stroke-width:3;stroke-dasharray:12 10"/>' +
         '<g class="data-dots">' + dots + '</g></svg>' +
-      '<div class="tag data-ax" style="left:130px;top:345px;font-size:28px;color:var(--main)">ความเร็ว &gt; 0 → เฉลย "2"</div>' +
-      '<div class="tag data-ax" style="left:130px;top:905px;font-size:28px;color:var(--accent)">ความเร็ว &lt; 0 → เฉลย "0"</div>' +
-      '<div class="tag data-ax" style="left:700px;top:655px;font-size:26px;color:var(--ink)">ตำแหน่ง →</div>' +
-      '<div class="tag data-leg" style="left:110px;top:985px;font-size:28px;color:var(--ink)">● ครูขับ   ○ สุ่มกด 25%   · สี = เฉลยของครู</div>' +
+      '<div class="tag data-ax" style="left:130px;top:345px;font-size:28px;color:var(--main)">velocity &gt; 0 → answer "2"</div>' +
+      '<div class="tag data-ax" style="left:130px;top:905px;font-size:28px;color:var(--accent)">velocity &lt; 0 → answer "0"</div>' +
+      '<div class="tag data-ax" style="left:700px;top:655px;font-size:26px;color:var(--ink)">position →</div>' +
+      '<div class="tag data-leg" style="left:110px;top:985px;font-size:28px;color:var(--ink)">● teacher  ○ random 25%  · colour = answer</div>' +
       '<div class="words" style="left:960px;top:340px;width:860px;gap:0">' + table + '</div>' +
-      '<p class="sub data-note" style="position:absolute;left:960px;top:720px;width:860px;margin:0;font-size:30px">สุ่มกดก็จริง แต่เฉลยมาจากครูเสมอ</p>' +
-      '<div class="words" style="left:960px;top:800px;width:860px;gap:4px"><div class="big data-n">0</div><p class="sub" style="font-size:30px">สถานะพร้อมเฉลย → ใช้ตั้งเป้าในฉากถัดไป</p></div>' +
-      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">เก็บข้อมูล: ครูขับ แล้วเฉลยทุกสถานะ</h2><p class="sub data-sub">ไม่ใช่การเทรน — แค่ทำตารางคำถามพร้อมเฉลยไว้ก่อน</p></div>' +
+      '<p class="sub data-note" style="position:absolute;left:960px;top:720px;width:860px;margin:0;font-size:30px">Random press, but the teacher’s answer is kept</p>' +
+      '<div class="words" style="left:960px;top:800px;width:860px;gap:4px"><div class="big data-n">0</div><p class="sub" style="font-size:30px">labelled states → used to set targets next</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">Collect data: teacher labels every state</h2><p class="sub data-sub">Not training — just a table of questions with answers</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
     Object.assign(this, { cam: q('.data-cam'), dots: qa('.data-dots circle'), ax: qa('.data-ax'), leg: q('.data-leg'), rows: qa('.data-row'),
@@ -379,7 +379,7 @@ kit.scene('targets', {
       { k: '"0"', x: 900, from: 18, to: 26, c: 'var(--main)' },
       { k: '"1"', x: 1110, from: 19, to: 18, c: 'var(--accent)' },
       { k: '"2"', x: 1320, from: 17, to: 18, c: 'var(--accent)' },
-      { k: 'อื่น ๆ', x: 1530, from: 22, to: 22, c: 'var(--faint)' },
+      { k: 'other', x: 1530, from: 22, to: 22, c: 'var(--faint)' },
     ];
     this.y = (v) => 900 - (v - 10) * 36;
     let svg = '<line x1="860" x2="1720" y1="900" y2="900" style="stroke:var(--second);stroke-width:4"/>';
@@ -396,10 +396,10 @@ kit.scene('targets', {
       '<text x="1395" y="' + (this.y(18) - 14) + '" style="font-family:var(--mono);font-size:34px;fill:var(--accent)">M−4</text></g>';
     kit.stage.append(kit.h('<div class="ground"><div class="layer targets-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
-      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">ตั้งเป้าให้ทั้ง 3 token</h2><p class="sub targets-sub">ครูบอกว่าควรตอบ "0" → ดัน "0" ให้ชนะ M ไป 4 · กด "1" "2" ให้ต่ำกว่า M 4</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">Set targets for all 3 tokens</h2><p class="sub targets-sub">Teacher says "0" → lift "0" to 4 above M · push "1" and "2" to 4 below M</p></div>' +
       '<div class="chip targets-p" style="left:110px;top:400px">-60 -12:</div>' +
-      '<div class="tag targets-t" style="left:120px;top:510px;color:var(--accent)">ครู: ความเร็ว &lt; 0 → "0"</div>' +
-      '<div class="words targets-r" style="left:110px;top:660px;width:680px"><div class="chip" style="position:relative;font-size:38px;align-self:flex-start">ridge ครั้งเดียว → C 576×3, e 3</div><p class="sub">ทำซ้ำกับ 3,000 สถานะ แล้วแก้สมการทีเดียว</p></div>' +
+      '<div class="tag targets-t" style="left:120px;top:510px;color:var(--accent)">teacher: velocity &lt; 0 → "0"</div>' +
+      '<div class="words targets-r" style="left:110px;top:660px;width:680px"><div class="chip" style="position:relative;font-size:34px;align-self:flex-start">one ridge solve → C 576×3, e 3</div><p class="sub">Repeat for 3,000 states, then solve once</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.targets-cam'), rects: [...kit.stage.querySelectorAll('.targets-bar')], m: q('.targets-m'), up: q('.targets-up'), dn: q('.targets-dn'),
@@ -434,14 +434,14 @@ kit.scene('controls', {
       '<div class="card ' + cls + '" style="position:absolute;top:400px;width:740px;border-color:' + col + '">' +
         '<p class="sub" style="margin:0;color:' + col + ';font-weight:700">' + head + '</p>' +
         '<div class="mono" style="font-size:44px">There are 10 <span class="' + cls + '-ans" style="color:' + col + '">' + ans + ' ' + ok + '</span></div>' +
-        '<p class="sub" style="margin:0;font-size:30px">โมเดลเดิมต่อด้วย "0"</p>' +
+        '<p class="sub" style="margin:0;font-size:30px">original model continues with "0"</p>' +
         '<div class="big ' + cls + '-n" style="color:' + col + '">' + num + '%</div>' +
-        '<p class="sub" style="margin:0;font-size:30px">ข้อความทั่วไปทาย token เดิมได้</p></div>';
+        '<p class="sub" style="margin:0;font-size:30px">of ordinary text keeps its original next token</p></div>';
     kit.stage.append(kit.h('<div class="ground"><div class="layer controls-cam">' +
-      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">ข้อห้าม: ข้อความทั่วไปห้ามเปลี่ยน</h2><p class="sub controls-sub">ใส่ 1,795 ตำแหน่งจากข้อความปกติลงใน ridge ด้วยเป้า ส่วนที่แก้ = 0</p></div>' +
-      card('controls-a', 'ไม่มีข้อห้าม', '2', '✗', '41.4', 'var(--accent)').replace('position:absolute;', 'position:absolute;left:150px;') +
-      card('controls-b', 'มีข้อห้าม', '0', '✓', '93.7', 'var(--main)').replace('position:absolute;', 'position:absolute;left:1030px;') +
-      '<div class="tag controls-g" style="left:150px;top:960px;font-size:34px;color:var(--second)">ทั้งสองแบบยังขับถึงธง 10/10 — ต่างกันแค่ผลข้างเคียง</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">Constraints: ordinary text must not change</h2><p class="sub controls-sub">Add 1,795 positions of ordinary text to the ridge fit, with target: edit = 0</p></div>' +
+      card('controls-a', 'No constraints', '2', '✗', '41.4', 'var(--accent)').replace('position:absolute;', 'position:absolute;left:150px;') +
+      card('controls-b', 'With constraints', '0', '✓', '93.7', 'var(--main)').replace('position:absolute;', 'position:absolute;left:1030px;') +
+      '<div class="tag controls-g" style="left:150px;top:960px;font-size:34px;color:var(--second)">Both still reach the flag 10/10 — only the side effects differ</div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.controls-cam'), a: q('.controls-a'), b: q('.controls-b'), an: q('.controls-a-n'), bn: q('.controls-b-n'),
@@ -475,9 +475,9 @@ kit.scene('flag', {
     this.v = W.valley('flag-v', { x: 120, w: 1680, base: 1010, h: 560 });
     kit.stage.append(kit.h('<div class="ground"><div class="layer flag-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="flag-carpos">' + W.car('flag-car') + '</g></svg>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">หลังแก้: ขึ้นถึงธง</h2>' +
-        '<p class="sub flag-sub">แก้ 3 แถวใน lm_head · ไม่เทรน · ข้อความทั่วไปเหมือนเดิม 93.7%</p>' +
-        '<div class="big flag-n" style="margin-top:10px">10/10</div><p class="sub flag-n2">รอบที่ถึงธง</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">After: reaches the flag</h2>' +
+        '<p class="sub flag-sub">3 rows of lm_head changed · no training · ordinary text 93.7% unchanged</p>' +
+        '<div class="big flag-n" style="margin-top:10px">10/10</div><p class="sub flag-n2">runs reach the flag</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.flag-cam'), car: q('.flag-carpos'), pen: q('.flag-v-pennant'), flag: q('.flag-v-flag'),
@@ -500,5 +500,5 @@ kit.scene('flag', {
 });
 
 })();</script>
-<script>startFilm({"order": 2, "title": "SmolLM2 ขับ MountainCar: 3 token และข้อห้าม", "scenes": [{"id": "hill", "name": "หุบเขา", "dur": 4.5}, {"id": "stuck", "name": "ก่อนแก้", "dur": 5.5}, {"id": "teacher", "name": "ครู", "dur": 5}, {"id": "data", "name": "เก็บข้อมูล", "dur": 6}, {"id": "targets", "name": "ตั้งเป้า 3 token", "dur": 5.5}, {"id": "controls", "name": "ข้อห้าม", "dur": 5.5}, {"id": "flag", "name": "ถึงธง", "dur": 5}], "source": "https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x"});</script>
+<script>startFilm({"order": 2, "title": "SmolLM2 drives MountainCar: 3 tokens and constraints", "scenes": [{"id": "hill", "name": "The valley", "dur": 4.5}, {"id": "stuck", "name": "Before the edit", "dur": 5.5}, {"id": "teacher", "name": "Teacher", "dur": 5}, {"id": "data", "name": "Collect data", "dur": 6}, {"id": "targets", "name": "Targets for 3 tokens", "dur": 5.5}, {"id": "controls", "name": "Constraints", "dur": 5.5}, {"id": "flag", "name": "Reach the flag", "dur": 5}], "source": "https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x"});</script>
 </body></html>

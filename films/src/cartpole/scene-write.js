@@ -12,12 +12,12 @@ kit.scene('write', {
       '</svg>' +
       '<div class="tag" style="left:780px;top:208px;color:var(--main)">"1"</div>' +
       '<div class="tag" style="left:780px;top:256px;color:var(--accent)">"0"</div>' +
-      '<div class="tag write-lock" style="left:170px;top:968px;color:var(--ink)">30 layer · ไม่แตะเลย</div>' +
-      '<div class="tag" style="left:860px;top:968px;color:var(--ink)">lm_head · 49,152 แถว</div>' +
+      '<div class="tag write-lock" style="left:170px;top:968px;color:var(--ink)">30 layers · untouched</div>' +
+      '<div class="tag" style="left:860px;top:968px;color:var(--ink)">lm_head · 49,152 rows</div>' +
       '<div class="chip write-c1" style="left:1340px;top:200px;font-size:36px;border-color:var(--main)">+ a × gain/2</div>' +
       '<div class="chip write-c0" style="left:1340px;top:300px;font-size:36px;border-color:var(--accent)">− a × gain/2</div>' +
-      '<div class="words write-eq" style="left:1300px;top:480px;width:560px"><p class="sub mono" style="font-size:36px">คะแนน"1" − คะแนน"0"</p><p class="sub mono" style="font-size:44px;color:var(--main);font-weight:700">= gain × (a·h + b)</p><p class="sub" style="font-size:32px">สูตรบอกขวา → ตอบ "1" · บอกซ้าย → ตอบ "0"</p></div>' +
-      '<div class="words" style="left:110px;top:90px;width:680px"><h2 class="line">เขียนสูตรลง lm_head</h2><p class="sub write-sub">แก้แค่ 2 แถว จาก 49,152</p></div>' +
+      '<div class="words write-eq" style="left:1300px;top:480px;width:560px"><p class="sub mono" style="font-size:36px">score("1") − score("0")</p><p class="sub mono" style="font-size:44px;color:var(--main);font-weight:700">= gain × (a·h + b)</p><p class="sub" style="font-size:32px">formula says right → "1" · left → "0"</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:680px"><h2 class="line">Write it into lm_head</h2><p class="sub write-sub">Only 2 of 49,152 rows change</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.write-cam'), dim: q('.write-dim'), b1: q('.write-b1'), b0: q('.write-b0'), wires: [...kit.stage.querySelectorAll('.write-wire')],

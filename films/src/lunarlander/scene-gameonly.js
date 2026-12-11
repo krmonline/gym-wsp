@@ -6,8 +6,8 @@ kit.scene('gameonly', {
       '<g class="gameonly-pos">' + W.lander('gameonly-l', 1.3) + '</g></svg>' +
       '<div class="chip gameonly-x" style="left:110px;top:560px;font-size:40px">The capital of France is</div>' +
       '<svg class="art" viewBox="0 0 1920 1080"><path class="gameonly-strike" d="M96 600 L760 596" pathLength="1" style="fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:1 1"/></svg>' +
-      '<div class="words" style="left:110px;top:80px;width:1150px"><h2 class="line">เล่นเกมอย่างเดียวก็ได้</h2><p class="sub gameonly-sub">ไม่ต้องรักษาข้อความทั่วไป เอาเวลาไปหาว่าแก้ layer ไหนดีที่สุด</p></div>' +
-      '<div class="words gameonly-k" style="left:110px;bottom:120px;width:900px"><div class="chip" style="position:relative;align-self:flex-start;font-size:36px">+ neuron สุ่ม 256 ตัว · DAgger 12 รอบ</div></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1150px"><h2 class="line">Game only is fine</h2><p class="sub gameonly-sub">No need to preserve ordinary text: spend the effort finding the best layer to edit</p></div>' +
+      '<div class="words gameonly-k" style="left:110px;bottom:120px;width:1100px"><div class="chip" style="position:relative;align-self:flex-start;font-size:36px">+ 256 random neurons · DAgger 12 rounds</div></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.gameonly-cam'), pos: q('.gameonly-pos'), main: q('.gameonly-l-main'), left: q('.gameonly-l-left'), right: q('.gameonly-l-right'),

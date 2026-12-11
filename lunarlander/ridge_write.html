@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><title>ridge เขียนลง weight ยังไง</title>
+<html lang="en"><head><meta charset="utf-8"><title>How ridge writes into the weights</title>
 <style>
-body{margin:0;background:#F4F1E8;font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;color:#1E2428}
+body{margin:0;background:#F4F1E8;font-family:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;color:#1E2428}
 svg{display:block;margin:0 auto}
 .h{font-weight:700;font-size:22px}.b{font-size:17px}.s{font-size:14px;fill:#555}.m{font-family:ui-monospace,monospace;font-size:15px}
 .big{font-family:ui-monospace,monospace;font-size:34px;font-weight:700}
@@ -10,62 +10,62 @@ svg{display:block;margin:0 auto}
 </style></head><body>
 <svg width="1600" height="1040" viewBox="0 0 1600 1040">
 <defs><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E0892B"/></marker></defs>
-<text x="40" y="48" class="h" style="font-size:30px">ridge เขียนลง weight ยังไง</text>
-<text x="40" y="78" class="s" style="font-size:16px">lunarlander_game.py · fit() บรรทัด 199 · build() บรรทัด 205 · append_neurons() บรรทัด 94</text>
+<text x="40" y="48" class="h" style="font-size:30px">How ridge writes into the weights</text>
+<text x="40" y="78" class="s" style="font-size:16px">lunarlander_game.py · fit() line 199 · build() line 205 · append_neurons() line 94</text>
 <g transform="translate(1040 30)">
- <rect width="22" height="22" rx="4" class="old"/><text x="30" y="17" class="b">weight เดิม (ไม่แตะ)</text>
- <rect y="32" width="22" height="22" rx="4" class="lock"/><text x="30" y="49" class="b">เติมใหม่ · ล็อกไว้ ไม่เรียน</text>
- <rect y="64" width="22" height="22" rx="4" class="fit"/><text x="30" y="81" class="b">เติมใหม่ · ค่ามาจาก ridge</text>
+ <rect width="22" height="22" rx="4" class="old"/><text x="30" y="17" class="b">original weights (untouched)</text>
+ <rect y="32" width="22" height="22" rx="4" class="lock"/><text x="30" y="49" class="b">added · fixed, not learned</text>
+ <rect y="64" width="22" height="22" rx="4" class="fit"/><text x="30" y="81" class="b">added · values from ridge</text>
 </g>
 
 <!-- ============ 1. ridge ============ -->
-<text x="40" y="150" class="h" style="fill:#1F6470">1 · ridge: หาตาราง C ที่ทำให้ F · C ≈ D</text>
+<text x="40" y="150" class="h" style="fill:#1F6470">1 · ridge: find the matrix C such that F · C ≈ D</text>
 <!-- F -->
 <rect x="80" y="180" width="330" height="300" rx="6" class="lockl"/>
 <g id="Fgrid"></g>
 <text x="245" y="510" text-anchor="middle" class="h">F</text>
-<text x="245" y="534" text-anchor="middle" class="s">activation ของ neuron ใหม่</text>
-<text x="245" y="554" text-anchor="middle" class="s">95,000 สถานะ × 832</text>
-<text x="70" y="335" text-anchor="end" class="s" transform="rotate(-90 70 335)">สถานะ (1 แถว = 1 จังหวะเกม)</text>
-<text x="245" y="172" text-anchor="middle" class="s">576 (gate g) + 256 (สุ่ม) = 832</text>
+<text x="245" y="534" text-anchor="middle" class="s">activations of new neurons</text>
+<text x="245" y="554" text-anchor="middle" class="s">95,000 states × 832</text>
+<text x="70" y="335" text-anchor="end" class="s" transform="rotate(-90 70 335)">states (1 row = 1 game step)</text>
+<text x="245" y="172" text-anchor="middle" class="s">576 (gate g) + 256 (random) = 832</text>
 <text x="440" y="340" class="big">·</text>
 <!-- C -->
 <rect x="480" y="210" width="60" height="240" rx="6" class="fit"/>
 <text x="510" y="510" text-anchor="middle" class="h" style="fill:#E0892B">C</text>
 <text x="510" y="534" text-anchor="middle" class="s">832 × 4</text>
-<text x="510" y="554" text-anchor="middle" class="s">ตัวที่ไม่รู้</text>
+<text x="510" y="554" text-anchor="middle" class="s">unknowns</text>
 <g id="Cl"></g>
 <text x="570" y="340" class="big">≈</text>
 <!-- D -->
 <rect x="620" y="180" width="60" height="300" rx="6" class="lockl"/>
 <g id="Dgrid"></g>
 <text x="650" y="510" text-anchor="middle" class="h">D</text>
-<text x="650" y="534" text-anchor="middle" class="s">logit ต้องขยับเท่าไร</text>
+<text x="650" y="534" text-anchor="middle" class="s">required logit shift</text>
 <text x="650" y="554" text-anchor="middle" class="s">95,000 × 4</text>
 <text x="650" y="172" text-anchor="middle" class="m" style="font-size:13px">"0" "1" "2" "3"</text>
 
 <!-- explanation of D -->
 <rect x="730" y="180" width="380" height="180" rx="12" fill="#fff" stroke="#1F6470" stroke-width="2"/>
-<text x="750" y="210" class="b" style="font-weight:700">D หนึ่งแถว (ตัวอย่าง · ครูบอก "2")</text>
+<text x="750" y="210" class="b" style="font-weight:700">One row of D (example · teacher says "2")</text>
 <g id="Dex"></g>
-<text x="750" y="340" class="s">ให้ "2" ชนะ token อื่นทุกตัว อย่างน้อย 4</text>
+<text x="750" y="340" class="s">"2" must beat every other token by at least 4</text>
 
 <rect x="730" y="375" width="380" height="105" rx="12" fill="#FBEBD8" stroke="#E0892B" stroke-width="2"/>
 <text x="920" y="412" text-anchor="middle" class="m" style="font-size:22px;font-weight:700">C = (FᵀF + λI)⁻¹ Fᵀ D</text>
-<text x="920" y="444" text-anchor="middle" class="b">แก้สมการครั้งเดียว · numpy ไม่กี่วินาที</text>
-<text x="920" y="466" text-anchor="middle" class="s">λ กันค่ากระโดด · ไม่มี gradient</text>
+<text x="920" y="444" text-anchor="middle" class="b">one linear solve · a few seconds in numpy</text>
+<text x="920" y="466" text-anchor="middle" class="s">λ keeps values from blowing up · no gradient</text>
 
 <!-- C split -->
-<text x="1160" y="200" class="b" style="font-weight:700">C แบ่งเป็น 2 ส่วน</text>
+<text x="1160" y="200" class="b" style="font-weight:700">C splits into 2 parts</text>
 <rect x="1160" y="215" width="60" height="150" rx="6" class="fit"/><text x="1190" y="295" text-anchor="middle" class="m" style="fill:#fff;font-weight:700">U</text>
-<text x="1235" y="285" class="b">U: 576 × 4</text><text x="1235" y="307" class="s">→ up_proj ของ neuron 4 ตัวแรก</text>
+<text x="1235" y="285" class="b">U: 576 × 4</text><text x="1235" y="307" class="s">→ up_proj of the first 4 neurons</text>
 <rect x="1160" y="375" width="60" height="70" rx="6" class="fitl"/><text x="1190" y="416" text-anchor="middle" class="m" style="font-weight:700">V</text>
-<text x="1235" y="405" class="b">V: 256 × 4</text><text x="1235" y="427" class="s">→ down_proj ของ neuron สุ่ม 256 ตัว</text>
+<text x="1235" y="405" class="b">V: 256 × 4</text><text x="1235" y="427" class="s">→ down_proj of the 256 random neurons</text>
 <path d="M545 330 C620 600 1000 600 1150 300" class="ar" style="opacity:0"/>
 
 <!-- ============ 2. MLP ============ -->
-<text x="40" y="640" class="h" style="fill:#1F6470">2 · ใส่ลง MLP ของ layer 30 (ต่อท้าย ไม่แก้ของเดิม)</text>
-<text x="40" y="666" class="s" style="font-size:15px">neuron 1 ตัว = 1 แถวใน gate_proj + 1 แถวใน up_proj + 1 คอลัมน์ใน down_proj · ผลลัพธ์ = down · ( silu(gate·x) × (up·x) )</text>
+<text x="40" y="640" class="h" style="fill:#1F6470">2 · Insert into the layer-30 MLP (appended, originals unchanged)</text>
+<text x="40" y="666" class="s" style="font-size:15px">1 neuron = 1 row in gate_proj + 1 row in up_proj + 1 column in down_proj · output = down · ( silu(gate·x) × (up·x) )</text>
 <g id="mlp"></g>
 </svg>
 <script>
@@ -87,27 +87,27 @@ const M=document.getElementById('mlp'), y0=730, H=270, base=1536, add=260, eh=H*
 function vmat(x,title,sub,parts){ // rows stacked vertically: width 576
  const w=160; let y=y0; el(M,'text',{x:x+w/2,y:y0-12,'text-anchor':'middle',class:'h'},title);
  el(M,'text',{x:x+w/2,y:y0+H+24,'text-anchor':'middle',class:'s'},sub);
- const oh=H-eh; el(M,'rect',{x,y,width:w,height:oh,rx:4,class:'old'}); el(M,'text',{x:x+w/2,y:y+oh/2,'text-anchor':'middle',class:'b'},'1,536 แถวเดิม');
+ const oh=H-eh; el(M,'rect',{x,y,width:w,height:oh,rx:4,class:'old'}); el(M,'text',{x:x+w/2,y:y+oh/2,'text-anchor':'middle',class:'b'},'1,536 original rows');
  y+=oh+2; parts.forEach(([n,lab,cls,note])=>{const h=Math.max(10,eh*n/add)-2;el(M,'rect',{x,y,width:w,height:h,rx:2,class:cls});
   el(M,'text',{x:x+w+10,y:y+h/2+5,class:'b',style:'font-size:15px'},lab); if(note)el(M,'text',{x:x+w+10,y:y+h/2+24,class:'s',style:'font-size:13px'},note); y+=h+2});
 }
-vmat(60,'gate_proj','แถวละ 576 ค่า',[[4,'+4 แถว: g (ประตู)','lock'],[256,'+256 แถว: สุ่ม','lockl']]);
-vmat(480,'up_proj','แถวละ 576 ค่า',[[4,'+4 แถว: U (ridge)','fit'],[256,'+256 แถว: g/8','lockl']]);
+vmat(60,'gate_proj','576 values per row',[[4,'+4 rows: g (gate)','lock'],[256,'+256 rows: random','lockl']]);
+vmat(480,'up_proj','576 values per row',[[4,'+4 rows: U (ridge)','fit'],[256,'+256 rows: g/8','lockl']]);
 // down_proj: columns appended horizontally
 const dx=880, W0=400, Hd=200, ew=W0*add/(base+add), ow=W0-ew;
 el(M,'text',{x:dx+W0/2,y:y0-12,'text-anchor':'middle',class:'h'},'down_proj');
-el(M,'rect',{x:dx,y:y0+20,width:ow,height:Hd,rx:4,class:'old'}); el(M,'text',{x:dx+ow/2,y:y0+20+Hd/2,'text-anchor':'middle',class:'b'},'1,536 คอลัมน์เดิม');
+el(M,'rect',{x:dx,y:y0+20,width:ow,height:Hd,rx:4,class:'old'}); el(M,'text',{x:dx+ow/2,y:y0+20+Hd/2,'text-anchor':'middle',class:'b'},'1,536 original columns');
 el(M,'rect',{x:dx+ow+2,y:y0+20,width:8,height:Hd,rx:2,class:'lock'});
 el(M,'rect',{x:dx+ow+12,y:y0+20,width:ew-12,height:Hd,rx:2,class:'fitl'});
-el(M,'text',{x:dx+W0/2,y:y0+Hd+46,'text-anchor':'middle',class:'s'},'576 แถว (ขนาดของ vector)');
+el(M,'text',{x:dx+W0/2,y:y0+Hd+46,'text-anchor':'middle',class:'s'},'576 rows (vector size)');
 el(M,'path',{d:`M${dx+ow+6} ${y0+Hd+24} V${y0+Hd+70} H${dx+W0+40}`,stroke:'#1F6470','stroke-width':2,fill:'none'});
-el(M,'text',{x:dx+W0+48,y:y0+Hd+75,class:'b',style:'font-size:15px'},'+4 คอลัมน์: W (ทิศของ action)');
+el(M,'text',{x:dx+W0+48,y:y0+Hd+75,class:'b',style:'font-size:15px'},'+4 columns: W (action directions)');
 el(M,'path',{d:`M${dx+ow+12+(ew-12)/2} ${y0+20} V${y0-30} H${dx+W0+40}`,stroke:'#E0892B','stroke-width':2,fill:'none'});
-el(M,'text',{x:dx+W0+48,y:y0-25,class:'b',style:'font-size:15px'},'+256 คอลัมน์: W · Vᵀ (ridge)');
-el(M,'text',{x:dx+W0+48,y:y0+60,class:'s'},'neuron ทุกตัวเขียนผลลงได้');
-el(M,'text',{x:dx+W0+48,y:y0+80,class:'s'},'แค่ 4 ทิศ คือทิศของ action');
-el(M,'text',{x:dx+W0+48,y:y0+120,class:'b',style:'font-weight:700'},'เติม 260 neuron');
-el(M,'text',{x:dx+W0+48,y:y0+144,class:'s'},'= 260 × 576 × 3 ≈ 450,000 ค่า');
-el(M,'text',{x:dx+W0+48,y:y0+164,class:'s'},'แต่ ridge หาแค่ C = 3,328 ค่า');
+el(M,'text',{x:dx+W0+48,y:y0-25,class:'b',style:'font-size:15px'},'+256 columns: W · Vᵀ (ridge)');
+el(M,'text',{x:dx+W0+48,y:y0+60,class:'s'},'every new neuron can only write');
+el(M,'text',{x:dx+W0+48,y:y0+80,class:'s'},'along 4 directions: the action directions');
+el(M,'text',{x:dx+W0+48,y:y0+120,class:'b',style:'font-weight:700'},'260 neurons added');
+el(M,'text',{x:dx+W0+48,y:y0+144,class:'s'},'= 260 × 576 × 3 ≈ 450,000 weights');
+el(M,'text',{x:dx+W0+48,y:y0+164,class:'s'},'but ridge solves only C = 3,328 values');
 </script>
 </body></html>

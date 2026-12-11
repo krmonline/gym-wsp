@@ -4,9 +4,9 @@ kit.scene('flag', {
     this.v = W.valley('flag-v', { x: 120, w: 1680, base: 1010, h: 560 });
     kit.stage.append(kit.h('<div class="ground"><div class="layer flag-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="flag-carpos">' + W.car('flag-car') + '</g></svg>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">หลังแก้: ขึ้นถึงธง</h2>' +
-        '<p class="sub flag-sub">แก้ 3 แถวใน lm_head · ไม่เทรน · ข้อความทั่วไปเหมือนเดิม 93.7%</p>' +
-        '<div class="big flag-n" style="margin-top:10px">10/10</div><p class="sub flag-n2">รอบที่ถึงธง</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">After: reaches the flag</h2>' +
+        '<p class="sub flag-sub">3 rows of lm_head changed · no training · ordinary text 93.7% unchanged</p>' +
+        '<div class="big flag-n" style="margin-top:10px">10/10</div><p class="sub flag-n2">runs reach the flag</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.flag-cam'), car: q('.flag-carpos'), pen: q('.flag-v-pennant'), flag: q('.flag-v-flag'),

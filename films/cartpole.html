@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmolLM2 เล่น CartPole: แก้ lm_head แทนการเทรน</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmolLM2 plays CartPole: edit lm_head instead of training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -44,9 +44,9 @@ a { color:#F4F1E8 }
 #stage .big { font-size:170px }
 
 </style></head><body>
-<div id="stage"><div id="endcard"><h2>SmolLM2 เล่น CartPole: แก้ lm_head แทนการเทรน</h2><p>แนวคิด Weight-Space Programming</p><p><b>Sparks of Weight-Space Programming</b></p><p class="who">Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab</p><p class="url">https://rikiyat.github.io/blog/weight-space-programming/</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
-<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA" target="_blank" rel="noopener">ต้นฉบับ (Motion)</a><a href="index.html">ทั้งหมด</a></div>
-<div id="credit">แนวคิด Weight-Space Programming: <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) · <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (Chanwit Kaewkasi)</div>
+<div id="stage"><div id="endcard"><h2>SmolLM2 plays CartPole: edit lm_head instead of training</h2><p>Based on the idea of Weight-Space Programming from:</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">by Ajarn Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA" target="_blank" rel="noopener">Original (Motion, Thai)</a><a href="index.html">All</a></div>
+<div id="credit">Idea from <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">“Wisp: a language for Weight Space Programming”</a> by Ajarn Chanwit Kaewkasi</div>
 <script>
 // Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
 // A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
@@ -220,12 +220,12 @@ window.W = {
 const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('game', {
   init(kit) {
-    const vals = [['0', 'ตำแหน่งรถ'], ['3', 'ความเร็วรถ'], ['2', 'มุมเสา'], ['10', 'เสาหมุนเร็ว']];
+    const vals = [['0', 'cart position'], ['3', 'cart velocity'], ['2', 'pole angle'], ['10', 'pole spin']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer game-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.track(980, 1800, 826) + '<g class="game-cartpos">' + W.cart('game-cart') + '</g></svg>' +
       vals.map((v, i) => '<div class="game-val" style="position:absolute;left:' + (120 + i * 200) + 'px;top:560px;width:170px;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="chip" style="position:relative">' + v[0] + '</div><div style="font-size:26px;color:var(--ink)">' + v[1] + '</div></div>').join('') +
       '<div class="chip game-prompt" style="left:150px;top:780px;font-size:64px;border-color:var(--main);color:var(--main)">0 3 2 10:</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1060px"><h1 class="line">โมเดลภาษาเล่น CartPole ได้ยังไง</h1><p class="sub game-sub">ไม่เทรนเลย แก้น้ำหนักแค่ 2 แถว</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1060px"><h1 class="line">How a language model plays CartPole</h1><p class="sub game-sub">No training: change just 2 rows of weights</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.game-cam'), pos: q('.game-cartpos'), pole: q('.game-cart-pole'), line: q('.line'), sub: q('.game-sub'),
@@ -264,11 +264,11 @@ kit.scene('before', {
         '<g class="before-mini" transform="translate(1560 1000) scale(.5)">' + W.track(-260, 260, 0) + W.cart('before-cart') + '</g>' +
       '</svg>' +
       '<div class="chip" style="left:110px;top:388px;border-color:var(--main);color:var(--main)">0 3 2 10:</div>' +
-      '<div class="tag" style="left:590px;top:790px">30 layer</div>' +
-      '<div class="tag" style="left:970px;top:490px">h · 576 ค่า</div>' +
+      '<div class="tag" style="left:590px;top:790px">30 layers</div>' +
+      '<div class="tag" style="left:970px;top:490px">h · 576 values</div>' +
       '<div class="tag" style="left:1404px;top:660px">lm_head</div>' +
       '<div class="chip before-out" style="left:1630px;top:380px;border-color:var(--accent);min-width:150px;text-align:center">The</div>' +
-      '<div class="words before-words" style="left:110px;bottom:70px;width:1200px"><h2 class="line">ก่อนแก้: ตอบมั่ว</h2><p class="sub">เสาล้มเฉลี่ยที่ 27.6 step · 65% ของคำตอบไม่ใช่ 0 หรือ 1 ด้วยซ้ำ</p></div>' +
+      '<div class="words before-words" style="left:110px;bottom:70px;width:1300px"><h2 class="line">Before: random answers</h2><p class="sub">Pole falls after 27.6 steps (avg) · 65% of answers aren’t even 0 or 1</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s), all = (s) => [...kit.stage.querySelectorAll(s)];
     Object.assign(this, { cam: q('.before-cam'), wires: all('.before-wire'), layers: all('.before-model-L'), h: q('.before-h'), head: q('.before-head'),
@@ -308,12 +308,12 @@ kit.scene('teacher', {
     }
     kit.stage.append(kit.h('<div class="ground"><div class="layer teacher-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080"><g transform="translate(470 930) scale(.72)">' + W.track(-330, 330, 0) + '<g class="teacher-cartpos">' + W.cart('teacher-cart') + '</g></g></svg>' +
-      '<div class="chip" style="left:110px;top:400px;font-size:32px;border-color:var(--main)">ครู: K·สถานะ &gt; 0 ? ขวา : ซ้าย</div>' +
+      '<div class="chip" style="left:110px;top:400px;font-size:32px;border-color:var(--main)">teacher: K·state &gt; 0 ? right : left</div>' +
       '<div class="chip teacher-push" style="left:430px;top:510px;font-size:40px;border-color:var(--accent)">→</div>' +
       rows.join('') +
       '<div class="calm" style="left:960px;top:236px;width:880px;height:80px"></div>' +
-      '<div class="tag" style="left:1000px;top:250px;font-size:36px"><span class="teacher-n">3,000</span> สถานะ · h กับเฉลย</div>' +
-      '<div class="words" style="left:110px;top:90px;width:820px"><h2 class="line">ให้ครูเล่นให้ดู</h2><p class="sub teacher-sub">เก็บสถานะพร้อมเฉลย ขวา = +1 · ซ้าย = −1</p></div>' +
+      '<div class="tag" style="left:1000px;top:250px;font-size:36px"><span class="teacher-n">3,000</span> states · h and answer</div>' +
+      '<div class="words" style="left:110px;top:90px;width:820px"><h2 class="line">Let a teacher play</h2><p class="sub teacher-sub">States with answers: right = +1 · left = −1</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.teacher-cam'), pos: q('.teacher-cartpos'), pole: q('.teacher-cart-pole'), push: q('.teacher-push'),
@@ -359,11 +359,11 @@ kit.scene('ridge', {
         '<g class="ridge-dots">' + dots + '</g>' +
         '<g class="ridge-sep" transform="translate(1350 600)"><path d="M-520 0 H520" style="stroke:var(--second);stroke-width:7;stroke-linecap:round"/><path d="M-520 0 H520" style="stroke:var(--ground);stroke-width:2;stroke-dasharray:14 18"/></g>' +
       '</svg>' +
-      '<div class="tag ridge-up" style="left:960px;top:290px;font-size:34px;color:var(--main)">ขวา +1</div>' +
-      '<div class="tag ridge-dn" style="left:1590px;top:870px;font-size:34px;color:var(--accent)">ซ้าย −1</div>' +
+      '<div class="tag ridge-up" style="left:960px;top:290px;font-size:34px;color:var(--main)">right +1</div>' +
+      '<div class="tag ridge-dn" style="left:1590px;top:870px;font-size:34px;color:var(--accent)">left −1</div>' +
       '<div class="chip ridge-f" style="left:1440px;top:420px;font-size:40px">a·h + b</div>' +
-      '<div class="words" style="left:110px;top:90px;width:760px"><h2 class="line">หาสูตรอ่านคำตอบจาก h</h2><p class="sub ridge-sub">แก้สมการครั้งเดียว 0.01 วินาที ไม่ต้องวนเทรน</p></div>' +
-      '<div class="words ridge-score" style="left:110px;top:600px;width:760px"><div class="big ridge-n">99.2%</div><p class="sub">ตรงกับครู บนสถานะที่ไม่ได้ใช้หาสูตร</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:760px"><h2 class="line">A formula that reads the answer from h</h2><p class="sub ridge-sub">One equation solve, 0.01 s, no training loop</p></div>' +
+      '<div class="words ridge-score" style="left:110px;top:600px;width:760px"><div class="big ridge-n">99.2%</div><p class="sub">match the teacher on held-out states</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.ridge-cam'), dots: [...kit.stage.querySelectorAll('.ridge-dots circle')], sep: q('.ridge-sep'), f: q('.ridge-f'),
@@ -402,12 +402,12 @@ kit.scene('write', {
       '</svg>' +
       '<div class="tag" style="left:780px;top:208px;color:var(--main)">"1"</div>' +
       '<div class="tag" style="left:780px;top:256px;color:var(--accent)">"0"</div>' +
-      '<div class="tag write-lock" style="left:170px;top:968px;color:var(--ink)">30 layer · ไม่แตะเลย</div>' +
-      '<div class="tag" style="left:860px;top:968px;color:var(--ink)">lm_head · 49,152 แถว</div>' +
+      '<div class="tag write-lock" style="left:170px;top:968px;color:var(--ink)">30 layers · untouched</div>' +
+      '<div class="tag" style="left:860px;top:968px;color:var(--ink)">lm_head · 49,152 rows</div>' +
       '<div class="chip write-c1" style="left:1340px;top:200px;font-size:36px;border-color:var(--main)">+ a × gain/2</div>' +
       '<div class="chip write-c0" style="left:1340px;top:300px;font-size:36px;border-color:var(--accent)">− a × gain/2</div>' +
-      '<div class="words write-eq" style="left:1300px;top:480px;width:560px"><p class="sub mono" style="font-size:36px">คะแนน"1" − คะแนน"0"</p><p class="sub mono" style="font-size:44px;color:var(--main);font-weight:700">= gain × (a·h + b)</p><p class="sub" style="font-size:32px">สูตรบอกขวา → ตอบ "1" · บอกซ้าย → ตอบ "0"</p></div>' +
-      '<div class="words" style="left:110px;top:90px;width:680px"><h2 class="line">เขียนสูตรลง lm_head</h2><p class="sub write-sub">แก้แค่ 2 แถว จาก 49,152</p></div>' +
+      '<div class="words write-eq" style="left:1300px;top:480px;width:560px"><p class="sub mono" style="font-size:36px">score("1") − score("0")</p><p class="sub mono" style="font-size:44px;color:var(--main);font-weight:700">= gain × (a·h + b)</p><p class="sub" style="font-size:32px">formula says right → "1" · left → "0"</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:680px"><h2 class="line">Write it into lm_head</h2><p class="sub write-sub">Only 2 of 49,152 rows change</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.write-cam'), dim: q('.write-dim'), b1: q('.write-b1'), b0: q('.write-b0'), wires: [...kit.stage.querySelectorAll('.write-wire')],
@@ -438,8 +438,8 @@ kit.scene('after', {
       '<div class="after-eps" style="position:absolute;left:1440px;top:420px;display:flex;flex-direction:column;gap:14px">' +
         [1, 2, 3, 4, 5].map((i) => '<div class="after-ep" style="display:flex;align-items:center;gap:16px;font-size:30px"><span class="mono" style="color:var(--ink)">episode ' + i + '</span><span class="mono" style="color:var(--main);font-weight:700">500 ✓</span></div>').join('') +
       '</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">หลังแก้: ประคองได้ครบ</h2><p class="sub after-sub">เจอสถานะใหม่ทุก step ก็ยังตอบถูก</p></div>' +
-      '<div class="words after-end" style="left:110px;top:330px;width:900px"><p class="sub mono" style="font-size:52px;color:var(--main);font-weight:700">27.6 → 500 step</p><p class="sub">ไม่เทรนเลย แก้แค่ 2 แถวใน lm_head</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">After: balances to the end</h2><p class="sub after-sub">New states every step, still the right answer</p></div>' +
+      '<div class="words after-end" style="left:110px;top:330px;width:900px"><p class="sub mono" style="font-size:52px;color:var(--main);font-weight:700">27.6 → 500 step</p><p class="sub">No training, only 2 rows of lm_head changed</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.after-cam'), pos: q('.after-cartpos'), pole: q('.after-cart-pole'), n: q('.after-n'),
@@ -460,5 +460,5 @@ kit.scene('after', {
 });
 
 })();</script>
-<script>startFilm({"order": 1, "title": "SmolLM2 เล่น CartPole: แก้ lm_head แทนการเทรน", "scenes": [{"id": "game", "name": "สถานะเกม", "dur": 4.5}, {"id": "before", "name": "ก่อนแก้", "dur": 6}, {"id": "teacher", "name": "ครูเล่นให้ดู", "dur": 5}, {"id": "ridge", "name": "หาสูตร", "dur": 5}, {"id": "write", "name": "เขียนลง lm_head", "dur": 5}, {"id": "after", "name": "หลังแก้", "dur": 5.5}], "source": "https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA"});</script>
+<script>startFilm({"order": 1, "title": "SmolLM2 plays CartPole: edit lm_head instead of training", "scenes": [{"id": "game", "name": "Game state", "dur": 4.5}, {"id": "before", "name": "Before the edit", "dur": 6}, {"id": "teacher", "name": "Teacher demo", "dur": 5}, {"id": "ridge", "name": "Find the formula", "dur": 5}, {"id": "write", "name": "Write into lm_head", "dur": 5}, {"id": "after", "name": "After the edit", "dur": 5.5}], "source": "https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA"});</script>
 </body></html>

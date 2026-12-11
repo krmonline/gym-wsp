@@ -1,6 +1,6 @@
 # LunarLander: 8 values, 4 actions, a non-linear teacher
 
-**English** · [ภาษาไทย](README.th.md)
+**English** · [ภาษาไทย](../docs/th/lunarlander.md)
 
 Follows [MountainCar](../mountaincar/README.md) with the same model (SmolLM2-135M-Instruct), no training. It starts by editing the 4 action rows of `lm_head`, then moves to neurons added to an MLP.
 
@@ -135,7 +135,7 @@ python lunarlander_game.py --layer 30 --teacher ga_teacher.npz --save game_L30_n
 python draw_mlp.py ga_teacher.npz mlp_weights.html          # see the teacher's weights
 ```
 
-Diagrams (`.html` + `.png`, in Thai): `teacher_student` (teacher and student), `ridge_write` (how ridge writes weights),
+Diagrams (`.html` + `.png`): `teacher_student` (teacher and student), `ridge_write` (how ridge writes weights),
 `layer30_where` (where gate/up/down/x sit), `mlp_weights` (the GA teacher's weights) · overview page: [`../films/index.html`](../films/index.html)
 
 ## Lessons

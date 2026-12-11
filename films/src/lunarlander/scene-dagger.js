@@ -12,13 +12,13 @@ kit.scene('dagger', {
       '<path class="dagger-arc" style="fill:none;stroke:var(--main);stroke-width:8;stroke-linecap:round"/>' +
       '<g transform="translate(' + cx + ' ' + (cy - r + 40) + ')"><g class="dagger-fly">' + W.lander('dagger-l', 0.62) + '</g></g>' + rows +
       '<circle class="dagger-dot" r="16" style="fill:var(--accent)"/></svg>' +
-      '<div class="chip dagger-s1" style="left:' + (cx - 150) + 'px;top:' + (cy - r - 140) + 'px;font-size:34px">โมเดลขับเอง</div>' +
-      '<div class="chip dagger-s2" style="left:' + (cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">ครูเฉลย</div>' +
-      '<div class="chip dagger-s3" style="left:' + (cx + 110) + 'px;top:' + (cy + r - 10) + 'px;font-size:34px">ต่อท้ายข้อมูล</div>' +
-      '<div class="chip dagger-s4" style="right:' + (1920 - cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">ridge ใหม่</div>' +
-      '<div class="words" style="left:' + (cx - 110) + 'px;top:' + (cy - 70) + 'px;width:220px;align-items:center;gap:0"><p class="tag" style="position:relative">รอบ</p><div class="big dagger-n" style="font-size:110px">8</div></div>' +
-      '<div class="words" style="left:110px;top:80px;width:620px"><h2 class="line">DAgger</h2><p class="sub dagger-sub">ให้โมเดลพาไปเจอสถานะที่พลาดเอง แล้วให้ครูเฉลย</p><p class="sub dagger-sub2">ทุกรอบยังเป็นสมการครั้งเดียว ไม่มี gradient</p></div>' +
-      '<div class="words dagger-res" style="left:110px;bottom:110px;width:620px;gap:4px"><div class="big" style="font-size:130px">11/20</div><p class="sub">ลงจอด หลัง 8 รอบ (เกมใหม่ 30/50)</p></div>' +
+      '<div class="chip dagger-s1" style="left:' + (cx - 150) + 'px;top:' + (cy - r - 140) + 'px;font-size:34px">model flies</div>' +
+      '<div class="chip dagger-s2" style="left:' + (cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">teacher<br>labels</div>' +
+      '<div class="chip dagger-s3" style="left:' + (cx + 110) + 'px;top:' + (cy + r - 10) + 'px;font-size:34px">append data</div>' +
+      '<div class="chip dagger-s4" style="right:' + (1920 - cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">new ridge</div>' +
+      '<div class="words" style="left:' + (cx - 110) + 'px;top:' + (cy - 70) + 'px;width:220px;align-items:center;gap:0"><p class="tag" style="position:relative">round</p><div class="big dagger-n" style="font-size:110px">8</div></div>' +
+      '<div class="words" style="left:110px;top:80px;width:620px"><h2 class="line">DAgger</h2><p class="sub dagger-sub">Let the model fly into its own mistakes, then have the teacher label them</p><p class="sub dagger-sub2">Each round is still one equation solve, no gradient</p></div>' +
+      '<div class="words dagger-res" style="left:110px;bottom:110px;width:620px;gap:4px"><div class="big" style="font-size:130px">11/20</div><p class="sub">landed after 8 rounds (fresh games 30/50)</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.dagger-cam'), arc: q('.dagger-arc'), dot: q('.dagger-dot'), fly: q('.dagger-fly'), rows: [...q('.dagger-rows').children],

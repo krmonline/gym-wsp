@@ -10,11 +10,11 @@ kit.scene('tradeoff', {
       '<rect x="' + (px - 220) + '" y="990" width="440" height="22" rx="6" style="fill:var(--second)"/>' +
       '<g class="tradeoff-beam"><rect x="' + (-L - 20) + '" y="-12" width="' + (2 * L + 40) + '" height="24" rx="10" style="fill:var(--second)"/><circle r="22" style="fill:var(--accent)"/></g>' +
       pan('tradeoff-pl') + pan('tradeoff-pr') + '</svg>' +
-      '<div class="card tradeoff-cl" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">เกม</p><p class="big tradeoff-vl" style="font-size:72px">11/20</p></div>' +
-      '<div class="card tradeoff-cr" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">ข้อความคงเดิม</p><p class="big tradeoff-vr" style="font-size:72px;color:var(--accent)">3.6%</p></div>' +
-      '<div class="words" style="left:110px;top:80px;width:1200px"><h2 class="line">lm_head: ได้เกม หรือได้ข้อความ</h2><p class="sub tradeoff-sub">แก้แบบเส้นตรง ปิดตัวเองตอนเจอข้อความทั่วไปไม่ได้</p></div>' +
-      '<div class="chip tradeoff-m1" style="left:110px;top:340px;font-size:36px">ไม่มีข้อห้าม</div>' +
-      '<div class="chip tradeoff-m2" style="left:110px;top:340px;font-size:36px;border-color:var(--main);color:var(--main)">มีข้อห้าม ×1</div>' +
+      '<div class="card tradeoff-cl" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">game</p><p class="big tradeoff-vl" style="font-size:72px">11/20</p></div>' +
+      '<div class="card tradeoff-cr" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">text kept</p><p class="big tradeoff-vr" style="font-size:72px;color:var(--accent)">3.6%</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1200px"><h2 class="line">lm_head: the game or the text</h2><p class="sub tradeoff-sub">A linear edit cannot switch itself off on ordinary text</p></div>' +
+      '<div class="chip tradeoff-m1" style="left:110px;top:340px;font-size:36px">No constraints</div>' +
+      '<div class="chip tradeoff-m2" style="left:110px;top:340px;font-size:36px;border-color:var(--main);color:var(--main)">Constraints ×1</div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.tradeoff-cam'), beam: q('.tradeoff-beam'), pl: q('.tradeoff-pl'), pr: q('.tradeoff-pr'), cl: q('.tradeoff-cl'), cr: q('.tradeoff-cr'),

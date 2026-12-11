@@ -7,8 +7,8 @@ kit.scene('after', {
       '<div class="after-eps" style="position:absolute;left:1440px;top:420px;display:flex;flex-direction:column;gap:14px">' +
         [1, 2, 3, 4, 5].map((i) => '<div class="after-ep" style="display:flex;align-items:center;gap:16px;font-size:30px"><span class="mono" style="color:var(--ink)">episode ' + i + '</span><span class="mono" style="color:var(--main);font-weight:700">500 ✓</span></div>').join('') +
       '</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">หลังแก้: ประคองได้ครบ</h2><p class="sub after-sub">เจอสถานะใหม่ทุก step ก็ยังตอบถูก</p></div>' +
-      '<div class="words after-end" style="left:110px;top:330px;width:900px"><p class="sub mono" style="font-size:52px;color:var(--main);font-weight:700">27.6 → 500 step</p><p class="sub">ไม่เทรนเลย แก้แค่ 2 แถวใน lm_head</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">After: balances to the end</h2><p class="sub after-sub">New states every step, still the right answer</p></div>' +
+      '<div class="words after-end" style="left:110px;top:330px;width:900px"><p class="sub mono" style="font-size:52px;color:var(--main);font-weight:700">27.6 → 500 step</p><p class="sub">No training, only 2 rows of lm_head changed</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.after-cam'), pos: q('.after-cartpos'), pole: q('.after-cart-pole'), n: q('.after-n'),

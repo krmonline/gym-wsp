@@ -1,12 +1,12 @@
 const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('game', {
   init(kit) {
-    const vals = [['0', 'ตำแหน่งรถ'], ['3', 'ความเร็วรถ'], ['2', 'มุมเสา'], ['10', 'เสาหมุนเร็ว']];
+    const vals = [['0', 'cart position'], ['3', 'cart velocity'], ['2', 'pole angle'], ['10', 'pole spin']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer game-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.track(980, 1800, 826) + '<g class="game-cartpos">' + W.cart('game-cart') + '</g></svg>' +
       vals.map((v, i) => '<div class="game-val" style="position:absolute;left:' + (120 + i * 200) + 'px;top:560px;width:170px;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="chip" style="position:relative">' + v[0] + '</div><div style="font-size:26px;color:var(--ink)">' + v[1] + '</div></div>').join('') +
       '<div class="chip game-prompt" style="left:150px;top:780px;font-size:64px;border-color:var(--main);color:var(--main)">0 3 2 10:</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1060px"><h1 class="line">โมเดลภาษาเล่น CartPole ได้ยังไง</h1><p class="sub game-sub">ไม่เทรนเลย แก้น้ำหนักแค่ 2 แถว</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1060px"><h1 class="line">How a language model plays CartPole</h1><p class="sub game-sub">No training: change just 2 rows of weights</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.game-cam'), pos: q('.game-cartpos'), pole: q('.game-cart-pole'), line: q('.line'), sub: q('.game-sub'),

@@ -1,14 +1,14 @@
 const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('game', {
   init(kit) {
-    const names = ['x', 'y', 'vx', 'vy', 'มุม', 'หมุน', 'ขาซ', 'ขาข'];
+    const names = ['x', 'y', 'vx', 'vy', 'angle', 'spin', 'leg L', 'leg R'];
     const vals = ['3', '28', '-5', '-12', '1', '0', '0', '0'];
-    const acts = [['0', 'ไม่ทำอะไร'], ['1', 'เครื่องซ้าย'], ['2', 'เครื่องหลัก'], ['3', 'เครื่องขวา']];
+    const acts = [['0', 'do nothing'], ['1', 'left engine'], ['2', 'main engine'], ['3', 'right engine']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer game-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('game-t', 1380, 900, 3) +
       '<path class="game-trail" d="M1700 60 Q1560 140 1380 470" style="fill:none;stroke:var(--second);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round;opacity:.5"/>' +
       '<g class="game-pos">' + W.lander('game-l', 1.15) + '</g></svg>' +
-      '<div class="words" style="left:110px;top:80px;width:1000px"><h2 class="line">LunarLander</h2><p class="sub game-sub">ค่า 8 ตัว → ข้อความ → ตอบ 1 ใน 4</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1000px"><h2 class="line">LunarLander</h2><p class="sub game-sub">8 values → text → pick 1 of 4</p></div>' +
       names.map((n, i) => '<div class="words game-v" style="left:' + (110 + i * 108) + 'px;top:330px;width:100px;align-items:center;gap:4px"><p class="tag" style="position:relative;font-size:26px;color:var(--ink)">' + n + '</p><p class="mono" style="font-size:44px">' + vals[i] + '</p></div>').join('') +
       '<div class="chip game-p" style="left:110px;top:460px">3 28 -5 -12 1 0 0 0:</div>' +
       '<div class="words game-acts" style="left:110px;top:600px;width:820px;flex-direction:row;flex-wrap:wrap;gap:16px">' +

@@ -5,8 +5,8 @@ kit.scene('stuck', {
     kit.stage.append(kit.h('<div class="ground"><div class="layer stuck-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="stuck-carpos">' + W.car('stuck-car') + '</g></svg>' +
       '<div class="words" style="right:380px;top:110px;width:560px;align-items:flex-end"><div class="big stuck-n" style="color:var(--ink)">0</div><p class="sub">/ 200 step</p></div>' +
-      '<div class="chip stuck-stamp" style="right:390px;top:370px;font-size:44px;border-color:var(--accent);color:var(--accent)">หมดเวลา</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1000px"><h2 class="line">ก่อนแก้: ติดก้นหุบ</h2><p class="sub stuck-sub">โมเดลเดิมขับถึงธง 0 จาก 10 รอบ</p></div>' +
+      '<div class="chip stuck-stamp" style="right:390px;top:370px;font-size:44px;border-color:var(--accent);color:var(--accent)">time out</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1000px"><h2 class="line">Before: stuck in the valley</h2><p class="sub stuck-sub">The original model reaches the flag in 0 of 10 runs</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.stuck-cam'), car: q('.stuck-carpos'), pen: q('.stuck-v-pennant'), n: q('.stuck-n'), stamp: q('.stuck-stamp'), line: q('.line'), sub: q('.stuck-sub') });

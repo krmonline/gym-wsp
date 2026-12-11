@@ -2,12 +2,12 @@ const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('hill', {
   init(kit) {
     this.v = W.valley('hill-v', { x: 120, w: 1680, base: 1010, h: 560 });
-    const vals = [['-48', 'ตำแหน่ง ×100'], ['0', 'ความเร็ว ×1000']];
+    const vals = [['-48', 'position ×100'], ['0', 'velocity ×1000']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer hill-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="hill-carpos">' + W.car('hill-car') + '</g></svg>' +
       vals.map((v, i) => '<div class="hill-val" style="position:absolute;left:' + (560 + i * 260) + 'px;top:640px;width:230px;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="chip" style="position:relative">' + v[0] + '</div><div style="font-size:26px;color:var(--ink)">' + v[1] + '</div></div>').join('') +
       '<div class="chip hill-prompt" style="left:640px;top:560px;font-size:60px;border-color:var(--main);color:var(--main)">-48 0:</div>' +
-      '<div class="words" style="left:110px;top:90px;width:1100px"><h1 class="line">LLM ขับรถขึ้นเขา</h1><p class="sub hill-sub">MountainCar · รถแรงไม่พอ ต้องแกว่งสะสมแรงก่อน</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h1 class="line">An LLM drives up a hill</h1><p class="sub hill-sub">MountainCar · the engine is too weak: it must swing back and forth to build momentum</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.hill-cam'), car: q('.hill-carpos'), pen: q('.hill-v-pennant'), line: q('.line'), sub: q('.hill-sub'),

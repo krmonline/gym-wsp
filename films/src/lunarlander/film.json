@@ -1,15 +1,15 @@
 {
  "order": 3,
- "title": "LunarLander: เส้นทางการทดลอง",
+ "title": "LunarLander: how the experiments went",
  "scenes": [
   {
    "id": "game",
-   "name": "ยานลงจอด",
+   "name": "The lander",
    "dur": 5
   },
   {
    "id": "oneshot",
-   "name": "แก้ครั้งเดียว",
+   "name": "One-shot edit",
    "dur": 5
   },
   {
@@ -19,37 +19,37 @@
   },
   {
    "id": "tradeoff",
-   "name": "เกมหรือข้อความ",
+   "name": "Game or text",
    "dur": 6
   },
   {
    "id": "gate",
-   "name": "neuron ประตู",
+   "name": "Gate neurons",
    "dur": 6
   },
   {
    "id": "gameonly",
-   "name": "เกมอย่างเดียว",
+   "name": "Game only",
    "dur": 4
   },
   {
    "id": "sweep",
-   "name": "เลือก layer",
+   "name": "Pick a layer",
    "dur": 7
   },
   {
    "id": "twolayer",
-   "name": "สองชั้น",
+   "name": "Two layers",
    "dur": 6.5
   },
   {
    "id": "fresh",
-   "name": "เกมชุดใหม่",
+   "name": "Fresh games",
    "dur": 5.5
   },
   {
    "id": "next",
-   "name": "ต่อไป",
+   "name": "Next",
    "dur": 5.5
   }
  ],

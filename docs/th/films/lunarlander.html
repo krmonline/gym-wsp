@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LunarLander: เส้นทางการทดลอง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body { margin:0; height:100%; background:#1E2428; overflow:hidden; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#stage { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#F4F1E8 }
+#stage .scene { position:absolute; inset:0; display:none; overflow:hidden }
+#ctl { position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; gap:14px; padding:0 16px; color:#F4F1E8; background:#1E2428; font-size:15px; user-select:none }
+#play { width:40px; height:36px; border:0; border-radius:8px; background:#1F6470; color:#F4F1E8; font-size:16px; cursor:pointer }
+#bar { position:relative; flex:1; height:10px; border-radius:5px; background:#3a4248; cursor:pointer }
+#fill { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:#E0892B }
+#marks .mark { position:absolute; top:-4px; width:2px; height:18px; background:#F4F1E8; opacity:.5 }
+#endcard { position:absolute; inset:0; z-index:5; opacity:0; pointer-events:none; display:flex; flex-direction:column; justify-content:center; padding:0 160px; gap:18px;
+  background:#F4F1E8; color:#1E2428; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#endcard h2 { margin:0 0 30px; font:700 64px/1.25 'Prompt',system-ui,sans-serif; color:#1F6470 }
+#endcard p { margin:0; font-size:36px; line-height:1.4 } #endcard .who { color:#6b6f68; font-size:30px } #endcard .url { font-family:'DM Mono',monospace; font-size:28px; color:#1F6470 }
+body.render #ctl, body.render #credit { display:none }
+#credit { position:fixed; left:0; right:0; bottom:56px; height:24px; line-height:24px; padding:0 16px; font-size:12px; color:#c9c4b6; background:#1E2428; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#label { min-width:330px; white-space:nowrap; font-variant-numeric:tabular-nums }
+a { color:#F4F1E8 }
+#stage { --ground:#F4F1E8; --main:#1F6470; --second:#1E2428; --accent:#E0892B; color:var(--second); font-family:var(--sans, system-ui, sans-serif);
+  --sans:'IBM Plex Sans Thai', 'Instrument Sans', system-ui, sans-serif; --display:'Prompt', 'Plus Jakarta Sans', system-ui, sans-serif; --mono:'DM Mono', ui-monospace, monospace;
+  --grid:color-mix(in srgb, var(--main) 13%, transparent); --ink:color-mix(in srgb, var(--second) 82%, var(--main)); --soft:color-mix(in srgb, var(--main) 16%, var(--ground)); --mid:color-mix(in srgb, var(--main) 55%, var(--ground));
+  --warm:color-mix(in srgb, var(--accent) 24%, var(--ground)); --deep:color-mix(in srgb, var(--main) 70%, var(--second)); --faint:color-mix(in srgb, var(--second) 30%, var(--ground));
+  --soil:color-mix(in srgb, var(--main) 22%, var(--ground)); --soil-line:color-mix(in srgb, var(--main) 38%, var(--ground)); --flame:color-mix(in srgb, var(--accent) 60%, var(--ground)) }
+.ground { position:absolute; inset:0; background:linear-gradient(var(--grid) 1px, transparent 1px) 0 0/48px 48px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/48px 48px, var(--ground) }
+.layer { position:absolute; inset:0; transform-origin:960px 540px }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:18px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:78px; line-height:1.25; font-weight:700 }
+.sub { font-size:38px; line-height:1.4; color:var(--ink) }
+.mono { font-family:var(--mono, ui-monospace, monospace) }
+.tag { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:32px; color:var(--main); line-height:1.2 }
+.chip { position:absolute; padding:12px 26px; border-radius:12px; background:var(--ground); border:3px solid var(--second); font-family:var(--mono, ui-monospace, monospace); font-size:46px; line-height:1.2; box-shadow:6px 6px 0 var(--soft) }
+.big { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-weight:700; font-size:150px; line-height:1; color:var(--main); font-variant-numeric:tabular-nums }
+.card { position:absolute; padding:28px 34px; border-radius:16px; background:var(--ground); border:3px solid var(--second); box-shadow:8px 8px 0 var(--soft); display:flex; flex-direction:column; gap:14px }
+.calm { position:absolute; background:color-mix(in srgb, var(--ground) 92%, transparent); border-radius:18px }
+.step { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:30px; color:var(--ground); background:var(--main); padding:6px 16px; border-radius:8px }
+.edge { position:absolute; inset:0; pointer-events:none; background:radial-gradient(100% 90% at 50% 50%, transparent 62%, color-mix(in srgb, var(--main) 14%, transparent)) }
+#stage p, #stage h1, #stage h2, #stage h3 { margin:0 }
+#stage *, #stage *::before, #stage *::after { box-sizing:border-box }
+
+</style></head><body>
+<div id="stage"><div id="endcard"><h2>LunarLander: เส้นทางการทดลอง</h2><p>แนวคิด Weight-Space Programming</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">อาจารย์ Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk" target="_blank" rel="noopener">ต้นฉบับ (Motion)</a><a href="../index.html">ทั้งหมด</a></div>
+<div id="credit">แนวคิด Weight-Space Programming: <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (อาจารย์ Chanwit Kaewkasi)</div>
+<script>
+// Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
+// A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
+(function () {
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const eo = (x) => 1 - Math.pow(1 - x, 3);
+  const ei = (x) => x * x * x;
+  const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const eob = (x, s) => { s = s == null ? 1.70158 : s; const c = s + 1, u = x - 1; return x <= 0 ? 0 : 1 + c * u * u * u + s * u * u; };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const TextFx = {
+    fadeFromRight(el, t, t0) {
+      if (!el) return;
+      const u = eo(seg(t, t0, t0 + 0.6));
+      el.style.opacity = u;
+      el.style.transform = 'translateX(' + ((1 - u) * 40).toFixed(1) + 'px)';
+    },
+  };
+  const rng = (seed) => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
+  // Count a number up to the element's own text ("3,000", "99.2%", "500") between t0 and t1.
+  const count = (el, t, t0, t1, opt) => {
+    if (!el) return;
+    if (el.dataset.final == null) el.dataset.final = el.textContent;
+    const m = el.dataset.final.match(/^(\D*?)(-?[\d,]*\.?\d+)(.*)$/);
+    if (!m) return;
+    const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+    const from = opt && opt.from != null ? opt.from : 0, v = lerp(from, end, eio(seg(t, t0, t1)));
+    let s = v.toFixed(dec);
+    if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    el.textContent = m[1] + s + m[3];
+  };
+  const h = (html) => { const tp = document.createElement('template'); tp.innerHTML = html.trim(); return tp.content; };
+  const defs = {};
+  window.kit = { seg, eo, ei, eio, eob, lerp, TextFx, rng, count, h, scene(id, def) { defs[id] = def; }, score() {} };
+
+  window.startFilm = function (film) {
+    const stage = document.getElementById('stage'), scenes = [];
+    let start = 0;
+    film.scenes.forEach((s) => {
+      const def = defs[s.id];
+      if (!def) { console.error('missing scene', s.id); return; }
+      const el = document.createElement('div');
+      el.className = 'scene';
+      stage.appendChild(el);
+      const k = Object.create(window.kit);
+      k.stage = el;
+      const self = Object.create(def);
+      def.init.call(self, k);
+      scenes.push({ ...s, el, k, self, start });
+      start += s.dur;
+    });
+    const total = start;
+    const bar = document.getElementById('bar'), fill = document.getElementById('fill'), label = document.getElementById('label'), btn = document.getElementById('play'), marks = document.getElementById('marks');
+    scenes.forEach((s) => {
+      const m = document.createElement('div');
+      m.className = 'mark'; m.style.left = (s.start / total * 100) + '%'; m.title = s.name;
+      marks.appendChild(m);
+    });
+    let t = 0, playing = true, last = null, shown = null;
+    const fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    const draw = () => {
+      const tt = Math.min(t, total - 1e-6);
+      const s = scenes.find((x) => tt >= x.start && tt < x.start + x.dur) || scenes[scenes.length - 1];
+      if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+      try { s.self.render.call(s.self, tt - s.start, s.k); } catch (e) { console.error(s.id, e); }
+      fill.style.width = (t / total * 100) + '%';
+      label.textContent = (scenes.indexOf(s) + 1) + '/' + scenes.length + ' · ' + s.name + '   ' + fmt(t) + ' / ' + fmt(total);
+      btn.textContent = playing ? '❚❚' : '▶';
+    };
+    const tick = (now) => {
+      if (playing) {
+        if (last != null) t += (now - last) / 1000;
+        if (t >= total) { t = total; playing = false; }
+      }
+      last = now; draw(); requestAnimationFrame(tick);
+    };
+    const seek = (x) => { t = Math.max(0, Math.min(total, x)); last = null; draw(); };
+    btn.onclick = () => { if (t >= total) t = 0; playing = !playing; last = null; };
+    const fromBar = (e) => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * total); };
+    bar.addEventListener('pointerdown', (e) => { fromBar(e); const mv = (ev) => fromBar(ev); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', () => window.removeEventListener('pointermove', mv), { once: true }); });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); btn.onclick(); }
+      else if (e.code === 'ArrowRight') { const n = scenes.find((s) => s.start > t + 0.01); seek(n ? n.start : total); }
+      else if (e.code === 'ArrowLeft') { const p = [...scenes].reverse().find((s) => s.start < t - 0.3); seek(p ? p.start : 0); }
+      else if (e.key === 'f') { document.documentElement.requestFullscreen?.(); }
+    });
+    const fit = () => {
+      const w = window.innerWidth, hgt = window.innerHeight - 80, sc = Math.min(w / 1920, hgt / 1080);
+      stage.style.transform = 'translate(' + ((w - 1920 * sc) / 2) + 'px,0) scale(' + sc + ')';
+    };
+    window.addEventListener('resize', fit); fit();
+    const jump = /[#&]t=([\d.]+)/.exec(location.hash);          // film.html#t=40 opens paused at 40 s
+    if (jump) { t = Math.min(total, parseFloat(jump[1])); playing = false; }
+    // film.html?render: no controls, stage at 1920x1080, frames driven by window.__film.seek(t) (films/render.py).
+    // Past the film's end, the credit card holds the screen.
+    const endcard = document.getElementById('endcard');
+    if (/render/.test(location.search)) {
+      playing = false;
+      document.body.classList.add('render');
+      stage.style.transform = 'none';
+      window.removeEventListener('resize', fit);
+      window.__film = { total, seek(x) { t = x; const tt = Math.min(x, total - 1e-6); const s = scenes.find((c) => tt >= c.start && tt < c.start + c.dur) || scenes[scenes.length - 1];
+        if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+        s.self.render.call(s.self, tt - s.start, s.k);
+        if (endcard) endcard.style.opacity = Math.max(0, Math.min(1, (x - total) / 0.5)); } };
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+})();
+
+</script>
+<script>
+// The notebook's moon: a cross-section of ground with a pad between two flags, the lander, the model's 30-layer stack and a tally of 50 games.
+window.W = {
+  // Ground across the page; the pad sits flat between two flags at padX.
+  terrain(cls, padX, padY, seed) {
+    const pts = [[0, padY + 70], [180, padY + 20], [360, padY + 110], [560, padY + 30], [padX - 150, padY], [padX + 150, padY], [1300, padY + 60], [1480, padY - 10], [1680, padY + 90], [1920, padY + 40]];
+    let top = '';
+    pts.forEach((p, i) => { top += (i ? ' L' : 'M') + p[0] + ' ' + p[1]; });
+    const id = cls + '-hatch';
+    let rocks = '';
+    const r = (s => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; })(seed || 7);
+    for (let i = 0; i < 9; i++) { const x = 60 + r() * 1800, y = padY + 150 + r() * 120, w = 30 + r() * 50; rocks += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + w.toFixed(0) + '" ry="' + (w * 0.35).toFixed(0) + '" style="fill:none;stroke:var(--soil-line);stroke-width:3"/>'; }
+    const flag = (x) => '<g transform="translate(' + x + ' ' + padY + ')"><rect x="-3" y="-110" width="6" height="110" rx="3" style="fill:var(--second)"/><path d="M3 -108 L60 -92 L3 -76 Z" style="fill:var(--accent)"/></g>';
+    return '<g class="' + cls + '"><defs><pattern id="' + id + '" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" style="fill:var(--soil)"/><rect width="3" height="22" style="fill:var(--soil-line)"/></pattern></defs>' +
+      '<path d="' + top + ' L1920 1080 L0 1080 Z" fill="url(#' + id + ')"/>' + rocks +
+      '<path d="' + top + '" style="fill:none;stroke:var(--second);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/>' +
+      '<path d="M' + (padX - 150) + ' ' + (padY + 2) + ' H' + (padX + 150) + '" style="stroke:var(--main);stroke-width:12;stroke-linecap:round"/>' +
+      flag(padX - 150) + flag(padX + 150) + '</g>';
+  },
+  // The lander: feet on y=0, centre at x=0. Flame groups: cls-main (under), cls-left / cls-right (side jets).
+  lander(cls, s) {
+    s = s || 1;
+    return '<g class="' + cls + '"><g transform="scale(' + s + ')">' +
+      '<g class="' + cls + '-main" style="transform-origin:0px -40px"><path d="M-22 -40 Q0 40 22 -40 Z" style="fill:var(--flame)"/><path d="M-11 -40 Q0 10 11 -40 Z" style="fill:var(--accent)"/></g>' +
+      '<g class="' + cls + '-left" style="transform-origin:-66px -86px"><path d="M-66 -94 L-112 -86 L-66 -78 Z" style="fill:var(--accent)"/></g>' +
+      '<g class="' + cls + '-right" style="transform-origin:66px -86px"><path d="M66 -94 L112 -86 L66 -78 Z" style="fill:var(--accent)"/></g>' +
+      '<path d="M-40 -46 L-70 0 M40 -46 L70 0 M-56 -24 L-30 -46 M56 -24 L30 -46" style="stroke:var(--second);stroke-width:7;stroke-linecap:round;fill:none"/>' +
+      '<path d="M-86 0 H-54 M54 0 H86" style="stroke:var(--second);stroke-width:8;stroke-linecap:round"/>' +
+      '<rect x="-30" y="-52" width="60" height="14" rx="4" style="fill:var(--deep)"/>' +
+      '<path d="M-66 -52 L-50 -118 H50 L66 -52 Z" style="fill:var(--main)"/>' +
+      '<path d="M-66 -52 L-50 -118 H-30 L-40 -52 Z" style="fill:var(--soft);opacity:.45"/>' +
+      '<rect x="-66" y="-60" width="132" height="10" rx="4" style="fill:var(--deep)"/>' +
+      '<circle cy="-86" r="18" style="fill:var(--ground);stroke:var(--second);stroke-width:5"/><circle cx="-5" cy="-91" r="6" style="fill:var(--warm)"/>' +
+      '<rect x="-8" y="-134" width="16" height="18" rx="4" style="fill:var(--second)"/>' +
+      '</g></g>';
+  },
+  // The model: 30 thin slabs, bottom = layer 1. Each slab is <g class="cls-L{n}">, n from 1.
+  stack(cls, x, y, w, h) {
+    const gap = 4, sh = (h - gap * 29) / 30;
+    let s = '<g class="' + cls + '">';
+    for (let i = 1; i <= 30; i++) {
+      const top = y + h - i * (sh + gap) + gap;
+      s += '<g class="' + cls + '-L' + i + '"><rect x="' + x + '" y="' + top.toFixed(1) + '" width="' + w + '" height="' + sh.toFixed(1) + '" rx="4" style="fill:var(--soft);stroke:var(--mid);stroke-width:2"/></g>';
+    }
+    return s + '</g>';
+  },
+  slabY(y, h, i) { const gap = 4, sh = (h - gap * 29) / 30; return y + h - i * (sh + gap) + gap + sh / 2; },
+};
+
+</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('game', {
+  init(kit) {
+    const names = ['x', 'y', 'vx', 'vy', 'มุม', 'หมุน', 'ขาซ', 'ขาข'];
+    const vals = ['3', '28', '-5', '-12', '1', '0', '0', '0'];
+    const acts = [['0', 'ไม่ทำอะไร'], ['1', 'เครื่องซ้าย'], ['2', 'เครื่องหลัก'], ['3', 'เครื่องขวา']];
+    kit.stage.append(kit.h('<div class="ground"><div class="layer game-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('game-t', 1380, 900, 3) +
+      '<path class="game-trail" d="M1700 60 Q1560 140 1380 470" style="fill:none;stroke:var(--second);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round;opacity:.5"/>' +
+      '<g class="game-pos">' + W.lander('game-l', 1.15) + '</g></svg>' +
+      '<div class="words" style="left:110px;top:80px;width:1000px"><h2 class="line">LunarLander</h2><p class="sub game-sub">ค่า 8 ตัว → ข้อความ → ตอบ 1 ใน 4</p></div>' +
+      names.map((n, i) => '<div class="words game-v" style="left:' + (110 + i * 108) + 'px;top:330px;width:100px;align-items:center;gap:4px"><p class="tag" style="position:relative;font-size:26px;color:var(--ink)">' + n + '</p><p class="mono" style="font-size:44px">' + vals[i] + '</p></div>').join('') +
+      '<div class="chip game-p" style="left:110px;top:460px">3 28 -5 -12 1 0 0 0:</div>' +
+      '<div class="words game-acts" style="left:110px;top:600px;width:820px;flex-direction:row;flex-wrap:wrap;gap:16px">' +
+      acts.map((a) => '<div class="chip game-a" style="position:relative;font-size:34px;padding:8px 18px">' + a[0] + ' ' + a[1] + '</div>').join('') + '</div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.game-cam'), pos: q('.game-pos'), main: q('.game-l-main'), left: q('.game-l-left'), right: q('.game-l-right'),
+      vs: [...kit.stage.querySelectorAll('.game-v')], p: q('.game-p'), as: [...kit.stage.querySelectorAll('.game-a')], line: q('.line'), sub: q('.game-sub'), trail: q('.game-trail') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 5))) + ')';
+    const d = eio(seg(t, -0.5, 5));
+    const x = lerp(1520, 1380, d), y = lerp(330, 560, d), tilt = lerp(-9, 2, d) + 1.5 * Math.sin(t * 1.7);
+    this.pos.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + tilt.toFixed(2) + ')');
+    this.main.style.transform = 'scaleY(' + (0.8 + 0.18 * Math.sin(t * 9) + 0.1 * Math.sin(t * 5.3)).toFixed(3) + ')';
+    const side = 0.5 + 0.5 * Math.sin(t * 1.7 + 1.2);
+    this.left.style.transform = 'scaleX(' + (side * 0.9).toFixed(3) + ')';
+    this.right.style.transform = 'scaleX(0)';
+    this.trail.style.opacity = 0.5 * eo(seg(t, 0.2, 1));
+    this.vs.forEach((v, i) => {
+      const a = eob(seg(t, 0.7 + i * 0.12, 1.2 + i * 0.12), 1.6), m = eio(seg(t, 2.1, 2.7));
+      v.style.opacity = eo(seg(t, 0.7 + i * 0.12, 1.0 + i * 0.12)) * (1 - 0.55 * m);
+      v.style.transform = 'translateY(' + (lerp(24, 0, a) + 30 * m) + 'px)';
+    });
+    const pin = eob(seg(t, 2.4, 3.0), 1.5);
+    this.p.style.opacity = eo(seg(t, 2.4, 2.7));
+    this.p.style.transform = 'scale(' + lerp(0.85, 1, pin) + ')';
+    this.as.forEach((a, i) => {
+      a.style.opacity = eo(seg(t, 3.2 + i * 0.2, 3.5 + i * 0.2));
+      a.style.transform = 'translateY(' + lerp(20, 0, eo(seg(t, 3.2 + i * 0.2, 3.7 + i * 0.2))) + 'px)';
+    });
+    TextFx.fadeFromRight(this.line, t, -0.5);
+    this.sub.style.opacity = eo(seg(t, 0.3, 0.8));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, ei, eio, eob, lerp, TextFx } = kit;
+kit.scene('oneshot', {
+  init(kit) {
+    let dust = '<g class="oneshot-dust">';
+    for (let i = 0; i < 7; i++) dust += '<circle style="fill:var(--soil-line)"/>';
+    dust += '</g>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer oneshot-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('oneshot-t', 1380, 900, 3) +
+      '<path class="oneshot-trail" style="fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round"/>' + dust +
+      '<g class="oneshot-pos">' + W.lander('oneshot-l', 1.15) + '</g></svg>' +
+      '<div class="words" style="left:110px;top:80px;width:980px"><h2 class="line">แก้ครั้งเดียว: ตก</h2><p class="sub oneshot-sub">ridge ครั้งเดียวบนข้อมูลครู ตรงครู 91%</p><p class="sub oneshot-sub2">พอขับเอง ไปเจอสถานะที่ครูไม่เคยพาไป ตรงแค่ 7–19%</p></div>' +
+      '<div class="words" style="right:110px;top:90px;align-items:flex-end"><div class="big oneshot-n" style="color:var(--accent)">0/10</div><p class="sub">ลงจอด</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.oneshot-cam'), pos: q('.oneshot-pos'), main: q('.oneshot-l-main'), left: q('.oneshot-l-left'), right: q('.oneshot-l-right'),
+      trail: q('.oneshot-trail'), dust: [...q('.oneshot-dust').children], n: q('.oneshot-n'), line: q('.line'), sub: q('.oneshot-sub'), sub2: q('.oneshot-sub2') });
+    this.path = (f) => { const u = 1 - f; return [u * u * 1560 + 2 * u * f * 1500 + f * f * 1010, u * u * 250 + 2 * u * f * 520 + f * f * 905]; };
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.03, eio(seg(t, 0, 5))) + ')';
+    const f = ei(seg(t, 0.2, 3.4)), hit = seg(t, 3.4, 3.9);
+    const [x, y] = this.path(f);
+    const tilt = lerp(-4, 64, f * f) + 14 * eob(hit, 1.8) * (hit > 0 ? 1 : 0);
+    this.pos.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + tilt.toFixed(2) + ')');
+    const on = t < 3.4 ? 1 : 0;
+    this.main.style.transform = 'scaleY(' + (on * (0.5 + 0.15 * Math.sin(t * 8))).toFixed(3) + ')';
+    this.right.style.transform = 'scaleX(' + (on * (0.6 + 0.3 * Math.sin(t * 2.2))).toFixed(3) + ')';
+    this.left.style.transform = 'scaleX(0)';
+    let d = '';
+    for (let i = 0; i <= 30; i++) { const p = this.path(f * i / 30); d += (i ? ' L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    this.trail.setAttribute('d', d);
+    this.dust.forEach((c, i) => {
+      const q = seg(t, 3.4 + i * 0.03, 4.6 + i * 0.05), a = (i / 6 - 0.5) * 2.4;
+      c.setAttribute('cx', (1010 + Math.sin(a) * 140 * eo(q)).toFixed(1));
+      c.setAttribute('cy', (905 - 60 * Math.sin(Math.PI * q) - 10 * Math.cos(a)).toFixed(1));
+      c.setAttribute('r', (8 + 26 * eo(q)).toFixed(1));
+      c.style.opacity = q > 0 ? (1 - q) * 0.8 : 0;
+    });
+    this.n.style.opacity = eo(seg(t, 3.6, 3.9));
+    this.n.style.transform = 'scale(' + lerp(1.3, 1, eob(seg(t, 3.6, 4.1), 1.6)) + ')';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.7, 1.2));
+    this.sub2.style.opacity = eo(seg(t, 1.9, 2.4));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('dagger', {
+  init(kit) {
+    const cx = 1300, cy = 590, r = 300;
+    this.c = { cx, cy, r };
+    let rows = '<g class="dagger-rows">';
+    for (let i = 0; i < 16; i++) rows += '<rect x="' + (cx - 70) + '" y="' + (cy + r + 60 - i * 12) + '" width="140" height="8" rx="3" style="fill:' + (i % 3 ? 'var(--mid)' : 'var(--accent)') + '"/>';
+    rows += '</g>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer dagger-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:none;stroke:var(--mid);stroke-width:5;stroke-dasharray:2 16;stroke-linecap:round"/>' +
+      '<path class="dagger-arc" style="fill:none;stroke:var(--main);stroke-width:8;stroke-linecap:round"/>' +
+      '<g transform="translate(' + cx + ' ' + (cy - r + 40) + ')"><g class="dagger-fly">' + W.lander('dagger-l', 0.62) + '</g></g>' + rows +
+      '<circle class="dagger-dot" r="16" style="fill:var(--accent)"/></svg>' +
+      '<div class="chip dagger-s1" style="left:' + (cx - 150) + 'px;top:' + (cy - r - 140) + 'px;font-size:34px">โมเดลขับเอง</div>' +
+      '<div class="chip dagger-s2" style="left:' + (cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">ครูเฉลย</div>' +
+      '<div class="chip dagger-s3" style="left:' + (cx + 110) + 'px;top:' + (cy + r - 10) + 'px;font-size:34px">ต่อท้ายข้อมูล</div>' +
+      '<div class="chip dagger-s4" style="right:' + (1920 - cx + r + 30) + 'px;top:' + (cy - 40) + 'px;font-size:34px">ridge ใหม่</div>' +
+      '<div class="words" style="left:' + (cx - 110) + 'px;top:' + (cy - 70) + 'px;width:220px;align-items:center;gap:0"><p class="tag" style="position:relative">รอบ</p><div class="big dagger-n" style="font-size:110px">8</div></div>' +
+      '<div class="words" style="left:110px;top:80px;width:620px"><h2 class="line">DAgger</h2><p class="sub dagger-sub">ให้โมเดลพาไปเจอสถานะที่พลาดเอง แล้วให้ครูเฉลย</p><p class="sub dagger-sub2">ทุกรอบยังเป็นสมการครั้งเดียว ไม่มี gradient</p></div>' +
+      '<div class="words dagger-res" style="left:110px;bottom:110px;width:620px;gap:4px"><div class="big" style="font-size:130px">11/20</div><p class="sub">ลงจอด หลัง 8 รอบ (เกมใหม่ 30/50)</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.dagger-cam'), arc: q('.dagger-arc'), dot: q('.dagger-dot'), fly: q('.dagger-fly'), rows: [...q('.dagger-rows').children],
+      st: [1, 2, 3, 4].map((i) => q('.dagger-s' + i)), n: q('.dagger-n'), res: q('.dagger-res'), line: q('.line'), sub: q('.dagger-sub'), sub2: q('.dagger-sub2') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 6.5))) + ')';
+    const { cx, cy, r } = this.c;
+    this.st.forEach((s, i) => { s.style.opacity = eo(seg(t, 0.4 + i * 0.3, 0.7 + i * 0.3)); s.style.transform = 'translateY(' + lerp(16, 0, eo(seg(t, 0.4 + i * 0.3, 0.9 + i * 0.3))) + 'px)'; });
+    const laps = 8 * eio(seg(t, 1.6, 5.4));
+    const round = Math.min(8, Math.floor(laps) + 1);
+    this.n.textContent = String(round);
+    const a = -Math.PI / 2 + (laps % 1) * Math.PI * 2;
+    this.dot.setAttribute('cx', (cx + r * Math.cos(a)).toFixed(1));
+    this.dot.setAttribute('cy', (cy + r * Math.sin(a)).toFixed(1));
+    this.dot.style.opacity = eo(seg(t, 1.4, 1.7)) * (1 - eo(seg(t, 5.4, 5.7)));
+    const a0 = -Math.PI / 2, a1 = a0 + Math.max(0.001, Math.min(laps, 0.999) * Math.PI * 2);
+    const big = a1 - a0 > Math.PI ? 1 : 0;
+    this.arc.setAttribute('d', 'M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1));
+    this.arc.style.opacity = laps > 0 ? 0.35 : 0;
+    const shown = Math.min(16, Math.floor(laps * 2));
+    this.rows.forEach((rw, i) => { rw.style.opacity = i < shown ? 1 : 0; });
+    this.fly.setAttribute('transform', 'rotate(' + (6 * Math.sin(t * 2.2)).toFixed(2) + ')');
+    this.res.style.opacity = eo(seg(t, 5.3, 5.7));
+    this.res.style.transform = 'translateY(' + lerp(24, 0, eob(seg(t, 5.3, 5.9), 1.5)) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+    this.sub2.style.opacity = eo(seg(t, 2.2, 2.7));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('tradeoff', {
+  init(kit) {
+    const px = 1240, py = 560, L = 440;
+    this.g = { px, py, L };
+    const pan = (c) => '<g class="' + c + '"><path d="M-120 0 L0 -150 L120 0" style="fill:none;stroke:var(--mid);stroke-width:3"/><path d="M-150 0 H150 Q130 46 0 50 Q-130 46 -150 0 Z" style="fill:var(--soft);stroke:var(--second);stroke-width:5"/></g>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer tradeoff-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' +
+      '<path d="M' + (px - 130) + ' 1000 L' + (px - 30) + ' ' + py + ' H' + (px + 30) + ' L' + (px + 130) + ' 1000 Z" style="fill:var(--main)"/>' +
+      '<rect x="' + (px - 220) + '" y="990" width="440" height="22" rx="6" style="fill:var(--second)"/>' +
+      '<g class="tradeoff-beam"><rect x="' + (-L - 20) + '" y="-12" width="' + (2 * L + 40) + '" height="24" rx="10" style="fill:var(--second)"/><circle r="22" style="fill:var(--accent)"/></g>' +
+      pan('tradeoff-pl') + pan('tradeoff-pr') + '</svg>' +
+      '<div class="card tradeoff-cl" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">เกม</p><p class="big tradeoff-vl" style="font-size:72px">11/20</p></div>' +
+      '<div class="card tradeoff-cr" style="left:0;top:0;width:260px;align-items:center;gap:0;padding:14px 20px"><p class="tag" style="position:relative">ข้อความคงเดิม</p><p class="big tradeoff-vr" style="font-size:72px;color:var(--accent)">3.6%</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1200px"><h2 class="line">lm_head: ได้เกม หรือได้ข้อความ</h2><p class="sub tradeoff-sub">แก้แบบเส้นตรง ปิดตัวเองตอนเจอข้อความทั่วไปไม่ได้</p></div>' +
+      '<div class="chip tradeoff-m1" style="left:110px;top:340px;font-size:36px">ไม่มีข้อห้าม</div>' +
+      '<div class="chip tradeoff-m2" style="left:110px;top:340px;font-size:36px;border-color:var(--main);color:var(--main)">มีข้อห้าม ×1</div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.tradeoff-cam'), beam: q('.tradeoff-beam'), pl: q('.tradeoff-pl'), pr: q('.tradeoff-pr'), cl: q('.tradeoff-cl'), cr: q('.tradeoff-cr'),
+      vl: q('.tradeoff-vl'), vr: q('.tradeoff-vr'), m1: q('.tradeoff-m1'), m2: q('.tradeoff-m2'), line: q('.line'), sub: q('.tradeoff-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 6))) + ')';
+    const { px, py, L } = this.g;
+    const flip = eob(seg(t, 3.0, 4.0), 1.5);
+    const th = (lerp(-11 * eob(seg(t, 0.4, 1.4), 1.6), 11, flip) + 0.6 * Math.sin(t * 2.1)) * Math.PI / 180;
+    this.beam.setAttribute('transform', 'translate(' + px + ' ' + py + ') rotate(' + (th * 180 / Math.PI).toFixed(2) + ')');
+    const ends = [-1, 1].map((s) => [px + s * L * Math.cos(th), py + s * L * Math.sin(th)]);
+    [[this.pl, this.cl], [this.pr, this.cr]].forEach(([p, c], i) => {
+      const [x, y] = ends[i];
+      p.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + (y + 160).toFixed(1) + ')');
+      c.style.transform = 'translate(' + (x - 150).toFixed(1) + 'px,' + (y + 160 - 175).toFixed(1) + 'px)';
+    });
+    const swap = t >= 3.25;
+    this.vl.textContent = swap ? '5/20' : '11/20';
+    this.vr.textContent = swap ? '77.8%' : '3.6%';
+    this.vl.style.color = swap ? 'var(--accent)' : 'var(--main)';
+    this.vr.style.color = swap ? 'var(--main)' : 'var(--accent)';
+    const dip = 1 - 0.85 * Math.sin(Math.PI * seg(t, 3.0, 3.5));
+    this.vl.style.opacity = this.vr.style.opacity = dip;
+    this.m1.style.opacity = eo(seg(t, 0.5, 0.8)) * (1 - eo(seg(t, 2.9, 3.2)));
+    this.m2.style.opacity = eo(seg(t, 3.2, 3.5));
+    this.m2.style.transform = 'translateY(' + lerp(16, 0, eo(seg(t, 3.2, 3.7))) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, ei, eio, eob, lerp, TextFx } = kit;
+kit.scene('gate', {
+  init(kit) {
+    const gx = 1040;
+    kit.stage.append(kit.h('<div class="ground"><div class="layer gate-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' +
+      '<path d="M120 640 H1800" style="stroke:var(--mid);stroke-width:4;stroke-dasharray:3 14;stroke-linecap:round"/>' +
+      '<path d="M120 880 H1800" style="stroke:var(--mid);stroke-width:4;stroke-dasharray:3 14;stroke-linecap:round"/>' +
+      '<rect x="' + (gx - 26) + '" y="470" width="52" height="290" rx="8" style="fill:var(--deep)"/>' +
+      '<rect x="' + (gx - 44) + '" y="750" width="88" height="22" rx="6" style="fill:var(--second)"/>' +
+      '<g class="gate-arm" transform="translate(' + gx + ' 500)"><rect x="-14" y="-14" width="330" height="28" rx="12" style="fill:var(--accent)"/>' +
+      [60, 140, 220].map((x) => '<rect x="' + x + '" y="-14" width="36" height="28" style="fill:var(--ground)"/>').join('') + '<circle r="20" style="fill:var(--second)"/></g>' +
+      '</svg>' +
+      '<div class="chip gate-g" style="left:0;top:604px;font-size:36px">3 28 -5 -12 1 0 0 0:</div>' +
+      '<div class="chip gate-a" style="left:1480px;top:604px;font-size:36px;border-color:var(--main);color:var(--main)">→ "2"</div>' +
+      '<div class="chip gate-x" style="left:0;top:844px;font-size:36px">The capital of France is</div>' +
+      '<div class="tag gate-xo" style="left:1320px;top:950px;color:var(--ink)">ผ่านไปตามเดิม</div>' +
+      '<div class="chip gate-f" style="left:' + (gx - 250) + 'px;top:360px;font-size:32px;box-shadow:none;border-style:dashed">SiLU(g·x) × (u·x)</div>' +
+      '<div class="words" style="left:110px;top:80px;width:900px"><h2 class="line">neuron ประตู</h2><p class="sub gate-sub">เพิ่ม 4 neuron ใน layer 30 ประตู g เปิดเฉพาะข้อความเกม</p></div>' +
+      '<div class="words gate-res" style="right:110px;top:80px;align-items:flex-end;gap:6px"><div class="big" style="font-size:120px">14/20</div><p class="sub">ลงจอด (เกมใหม่ 21/50)</p><p class="sub" style="color:var(--main)">ข้อความคงเดิม 99.8%</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.gate-cam'), arm: q('.gate-arm'), g: q('.gate-g'), a: q('.gate-a'), x: q('.gate-x'), xo: q('.gate-xo'), f: q('.gate-f'),
+      res: q('.gate-res'), line: q('.line'), sub: q('.gate-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 6))) + ')';
+    const up = eob(seg(t, 1.3, 1.9), 1.5) * (1 - eio(seg(t, 2.8, 3.3)));
+    this.arm.setAttribute('transform', 'translate(1040 500) rotate(' + lerp(0, -72, up).toFixed(2) + ')');
+    const gm = seg(t, 0.4, 2.6);
+    this.g.style.transform = 'translateX(' + lerp(120, 1300, eio(gm)).toFixed(1) + 'px)';
+    this.g.style.opacity = eo(seg(t, 0.4, 0.7)) * (1 - eo(seg(t, 2.3, 2.6)));
+    this.a.style.opacity = eo(seg(t, 2.4, 2.7));
+    this.a.style.transform = 'scale(' + lerp(0.8, 1, eob(seg(t, 2.4, 2.9), 1.6)) + ')';
+    this.x.style.transform = 'translateX(' + lerp(120, 1200, eio(seg(t, 2.6, 4.6))).toFixed(1) + 'px)';
+    this.x.style.opacity = eo(seg(t, 2.6, 2.9));
+    this.xo.style.opacity = eo(seg(t, 4.4, 4.8));
+    this.f.style.opacity = eo(seg(t, 0.9, 1.3));
+    this.res.style.opacity = eo(seg(t, 4.6, 5.0));
+    this.res.style.transform = 'translateY(' + lerp(24, 0, eob(seg(t, 4.6, 5.2), 1.5)) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, ei, eio, eob, lerp, TextFx } = kit;
+kit.scene('gameonly', {
+  init(kit) {
+    kit.stage.append(kit.h('<div class="ground"><div class="layer gameonly-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('gameonly-t', 1440, 930, 5) +
+      '<g class="gameonly-pos">' + W.lander('gameonly-l', 1.3) + '</g></svg>' +
+      '<div class="chip gameonly-x" style="left:110px;top:560px;font-size:40px">The capital of France is</div>' +
+      '<svg class="art" viewBox="0 0 1920 1080"><path class="gameonly-strike" d="M96 600 L760 596" pathLength="1" style="fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:1 1"/></svg>' +
+      '<div class="words" style="left:110px;top:80px;width:1150px"><h2 class="line">เล่นเกมอย่างเดียวก็ได้</h2><p class="sub gameonly-sub">ไม่ต้องรักษาข้อความทั่วไป เอาเวลาไปหาว่าแก้ layer ไหนดีที่สุด</p></div>' +
+      '<div class="words gameonly-k" style="left:110px;bottom:120px;width:900px"><div class="chip" style="position:relative;align-self:flex-start;font-size:36px">+ neuron สุ่ม 256 ตัว · DAgger 12 รอบ</div></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.gameonly-cam'), pos: q('.gameonly-pos'), main: q('.gameonly-l-main'), left: q('.gameonly-l-left'), right: q('.gameonly-l-right'),
+      x: q('.gameonly-x'), strike: q('.gameonly-strike'), k: q('.gameonly-k'), line: q('.line'), sub: q('.gameonly-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.03, eio(seg(t, 0, 4))) + ')';
+    const y = 560 + 18 * Math.sin(t * 1.4);
+    this.pos.setAttribute('transform', 'translate(1440 ' + y.toFixed(1) + ') rotate(' + (2 * Math.sin(t * 1.1)).toFixed(2) + ')');
+    this.main.style.transform = 'scaleY(' + (0.75 + 0.15 * Math.sin(t * 8.5)).toFixed(3) + ')';
+    this.left.style.transform = this.right.style.transform = 'scaleX(0)';
+    this.x.style.opacity = eo(seg(t, -0.5, 0)) * (1 - 0.7 * ei(seg(t, 1.7, 2.4)));
+    this.x.style.transform = 'translateY(' + (60 * ei(seg(t, 1.7, 2.4))).toFixed(1) + 'px)';
+    this.strike.style.strokeDashoffset = (1 - eio(seg(t, 0.9, 1.5))).toFixed(3);
+    this.strike.style.opacity = 1 - 0.7 * ei(seg(t, 1.7, 2.4));
+    this.strike.setAttribute('transform', 'translate(0 ' + (60 * ei(seg(t, 1.7, 2.4))).toFixed(1) + ')');
+    this.k.style.opacity = eo(seg(t, 2.4, 2.8));
+    this.k.style.transform = 'translateY(' + lerp(20, 0, eo(seg(t, 2.4, 2.9))) + 'px)';
+    TextFx.fadeFromRight(this.line, t, -0.4);
+    this.sub.style.opacity = eo(seg(t, 0.3, 0.8));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('sweep', {
+  init(kit) {
+    const sx = 760, sy = 140, sw = 300, sh = 860;
+    const rows = [[5, '123%', '0 · 0', false], [10, '53%', '0 · 1', false], [20, '21%', '33 · 19', true], [30, '0.1%', '30 · 24', true]];
+    this.rows = rows;
+    let links = '';
+    rows.forEach((r) => { const y = W.slabY(sy, sh, r[0]); links += '<path class="sweep-link" d="M' + (sx + sw) + ' ' + y.toFixed(1) + ' H1120" style="stroke:' + (r[3] ? 'var(--main)' : 'var(--accent)') + ';stroke-width:5;stroke-linecap:round"/>'; });
+    kit.stage.append(kit.h('<div class="ground"><div class="layer sweep-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.stack('sweep-s', sx, sy, sw, sh) + links + '</svg>' +
+      rows.map((r) => '<div class="card sweep-row" style="left:1120px;top:' + (W.slabY(sy, sh, r[0]) - 52).toFixed(0) + 'px;width:640px;flex-direction:row;align-items:center;gap:26px;padding:14px 26px;border-color:' + (r[3] ? 'var(--main)' : 'var(--accent)') + '">' +
+        '<p class="mono" style="font-size:38px;width:150px">layer ' + r[0] + '</p><p class="sub" style="font-size:30px;width:190px">เพี้ยน ' + r[1] + '</p><p class="mono" style="font-size:40px;font-weight:700;color:' + (r[3] ? 'var(--main)' : 'var(--accent)') + '">' + r[2] + '</p></div>').join('') +
+      '<div class="tag sweep-hd" style="left:1440px;top:60px">ลงจอด /50 (2 seed)</div>' +
+      '<div class="tag" style="left:610px;top:' + (W.slabY(sy, sh, 30) - 18).toFixed(0) + 'px">30</div><div class="tag" style="left:640px;top:' + (W.slabY(sy, sh, 1) - 18).toFixed(0) + 'px">1</div>' +
+      '<div class="words" style="left:110px;top:80px;width:480px"><h2 class="line">แก้ layer ไหนดี</h2><p class="sub sweep-sub">ยิ่งลึก การเขียนแบบเส้นตรงยิ่งเพี้ยน เพราะต้องผ่าน layer ที่เหลือ</p></div>' +
+      '<div class="words sweep-rule" style="left:110px;bottom:90px;width:520px"><p class="sub" style="color:var(--main);font-weight:700">อ่านเกมได้ตั้งแต่ layer 3–5 แต่เขียนได้แค่ layer บน ๆ</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.sweep-cam'), cards: [...kit.stage.querySelectorAll('.sweep-row')], links: [...kit.stage.querySelectorAll('.sweep-link')],
+      slabs: rows.map((r) => q('.sweep-s-L' + r[0] + ' rect')), all: [...kit.stage.querySelectorAll('.sweep-s rect')], hd: q('.sweep-hd'), rule: q('.sweep-rule'), line: q('.line'), sub: q('.sweep-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 7))) + ')';
+    this.all.forEach((r, i) => { r.style.opacity = eo(seg(t, -0.5 + i * 0.02, -0.2 + i * 0.02)); });
+    this.rows.forEach((r, i) => {
+      const t0 = 1.0 + i * 0.9, on = eo(seg(t, t0, t0 + 0.35));
+      this.slabs[i].style.fill = on > 0.5 ? (r[3] ? 'var(--main)' : 'var(--accent)') : 'var(--soft)';
+      this.links[i].style.opacity = on;
+      this.cards[i].style.opacity = on;
+      this.cards[i].style.transform = 'translateX(' + lerp(40, 0, eob(seg(t, t0, t0 + 0.6), 1.5)) + 'px)';
+    });
+    this.hd.style.opacity = eo(seg(t, 0.8, 1.1));
+    this.rule.style.opacity = eo(seg(t, 4.9, 5.3));
+    this.rule.style.transform = 'translateY(' + lerp(20, 0, eo(seg(t, 4.9, 5.4))) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('twolayer', {
+  init(kit) {
+    const sx = 760, sy = 140, sw = 300, sh = 860, bx = 1180, bw = 600;
+    const bars = [['L20 ชั้นเดียว', 37, 'var(--mid)'], ['L20 → L30 · seed 1', 37, 'var(--main)'], ['L20 → L30 · seed 2', 35, 'var(--main)']];
+    this.bars = bars; this.b = { bx, bw };
+    const y20 = W.slabY(sy, sh, 20), y30 = W.slabY(sy, sh, 30);
+    const lock = (y) => '<g transform="translate(' + (sx - 46) + ' ' + y.toFixed(1) + ')"><path d="M-12 -6 V-16 A12 12 0 0 1 12 -16 V-6" style="fill:none;stroke:var(--second);stroke-width:5"/><rect x="-18" y="-8" width="36" height="28" rx="5" style="fill:var(--second)"/></g>';
+    let svg = W.stack('twolayer-s', sx, sy, sw, sh) + '<g class="twolayer-lock">' + lock(y20) + '</g>' +
+      '<path class="twolayer-arrow" d="M' + (sx + sw + 40) + ' ' + (y20 - 20) + ' C' + (sx + sw + 110) + ' ' + (y20 - 140) + ' ' + (sx + sw + 110) + ' ' + (y30 + 120) + ' ' + (sx + sw + 40) + ' ' + (y30 + 14) + '" pathLength="1" style="fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 1"/>';
+    bars.forEach((b, i) => { const y = 380 + i * 170; svg += '<rect x="' + bx + '" y="' + y + '" width="' + bw + '" height="48" rx="10" style="fill:var(--soft)"/><rect class="twolayer-bar" x="' + bx + '" y="' + y + '" height="48" rx="10" style="fill:' + b[2] + '"/>'; });
+    const rx = bx + bw * 25 / 50;
+    svg += '<path class="twolayer-ref" d="M' + rx + ' 330 V880" style="stroke:var(--accent);stroke-width:4;stroke-dasharray:10 10"/>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer twolayer-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
+      bars.map((b, i) => '<div class="words twolayer-lab" style="left:' + bx + 'px;top:' + (318 + i * 170) + 'px;width:' + bw + 'px;flex-direction:row;justify-content:space-between"><p class="mono" style="font-size:30px">' + b[0] + '</p><p class="mono" style="font-size:38px;font-weight:700;color:var(--second)">' + b[1] + '/50</p></div>').join('') +
+      '<div class="tag twolayer-reft" style="left:' + (rx - 120) + 'px;top:890px;color:var(--accent)">L30 ชั้นเดียว ≈ 25</div>' +
+      '<div class="tag twolayer-t20" style="left:560px;top:' + (y20 + 30).toFixed(0) + 'px;color:var(--second)">แช่แข็ง</div>' +
+      '<div class="words" style="left:110px;top:80px;width:520px"><h2 class="line">สองชั้น</h2><p class="sub twolayer-sub">แก้ L20 แล้วแช่แข็ง จากนั้น fit L30 ทับด้วย DAgger อีกรอบ · เกมใหม่ seed 9000</p></div>' +
+      '<div class="words twolayer-note" style="left:110px;bottom:90px;width:540px"><p class="sub" style="color:var(--main);font-weight:700">ชั้นที่สองไม่ได้ช่วย: L20 ชั้นเดียวก็ได้ 37 แล้ว</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.twolayer-cam'), s20: q('.twolayer-s-L20 rect'), s30: q('.twolayer-s-L30 rect'), lock: q('.twolayer-lock'), arrow: q('.twolayer-arrow'),
+      bs: [...kit.stage.querySelectorAll('.twolayer-bar')], labs: [...kit.stage.querySelectorAll('.twolayer-lab')], ref: q('.twolayer-ref'), reft: q('.twolayer-reft'), t20: q('.twolayer-t20'),
+      note: q('.twolayer-note'), line: q('.line'), sub: q('.twolayer-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 6.5))) + ')';
+    this.s20.style.fill = 'var(--main)';
+    this.s30.style.fill = t > 1.6 ? 'var(--accent)' : 'var(--soft)';
+    this.lock.style.opacity = eo(seg(t, 0.5, 0.8));
+    this.lock.setAttribute('transform', 'translate(0 ' + lerp(-20, 0, eob(seg(t, 0.5, 1.0), 1.6)).toFixed(1) + ')');
+    this.t20.style.opacity = eo(seg(t, 0.7, 1.0));
+    this.arrow.style.strokeDashoffset = (1 - eio(seg(t, 1.0, 1.7))).toFixed(3);
+    const { bx, bw } = this.b;
+    this.bars.forEach((b, i) => {
+      const t0 = 2.0 + i * 0.5, g = eob(seg(t, t0, t0 + 0.8), 1.3);
+      this.bs[i].setAttribute('width', Math.max(0, bw * b[1] / 50 * g).toFixed(1));
+      this.labs[i].style.opacity = eo(seg(t, t0, t0 + 0.3));
+    });
+    this.ref.style.opacity = this.reft.style.opacity = eo(seg(t, 3.8, 4.2));
+    this.note.style.opacity = eo(seg(t, 4.5, 4.9));
+    this.note.style.transform = 'translateY(' + lerp(20, 0, eo(seg(t, 4.5, 5.0))) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+// Real scores, seeds 9000-9049, in seed order (try_edit.py).
+const FRESH_MODEL = [262,249,267,-42,227,266,251,281,264,280,19,26,285,301,14,25,254,-29,281,273,-232,293,302,289,255,247,254,279,31,254,294,275,263,26,271,266,236,304,-221,268,-158,220,253,272,268,285,44,296,42,240];
+const FRESH_TEACHER = [252,306,283,191,-23,299,274,269,261,283,241,266,43,239,258,188,262,46,279,273,295,307,312,302,257,269,-257,277,215,252,294,307,258,270,293,274,222,227,316,267,-173,250,249,298,254,287,258,231,302,248];
+kit.scene('fresh', {
+  init(kit) {
+    const grid = (cls, x, y, sc) => '<g class="' + cls + '">' + sc.map((s, i) => {
+      const cx = x + (i % 10) * 50, cy = y + Math.floor(i / 10) * 50;
+      if (s >= 200) return '<circle cx="' + cx + '" cy="' + cy + '" r="17" style="fill:var(--main)"/>';
+      if (s < 0) return '<path d="M' + (cx - 12) + ' ' + (cy - 12) + ' l24 24 m0 -24 l-24 24" style="stroke:var(--accent);stroke-width:7;stroke-linecap:round"/>';
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="14" style="fill:none;stroke:var(--mid);stroke-width:5"/>';
+    }).join('') + '</g>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer fresh-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + grid('fresh-m', 330, 470, FRESH_MODEL) + grid('fresh-t', 1130, 470, FRESH_TEACHER) + '</svg>' +
+      '<div class="words" style="left:310px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">โมเดล L20 + L30</p></div>' +
+      '<div class="words" style="left:1110px;top:360px;width:520px"><p class="sub" style="font-weight:700;color:var(--second)">ครู (heuristic)</p></div>' +
+      '<div class="words fresh-nm" style="left:310px;top:740px"><div class="big" style="font-size:120px">37/50</div></div>' +
+      '<div class="words fresh-nt" style="left:1110px;top:740px"><div class="big" style="font-size:120px;color:var(--second)">43/50</div></div>' +
+      '<div class="words fresh-leg" style="left:310px;bottom:60px;width:1400px;flex-direction:row;gap:40px"><p class="tag" style="position:relative">● ลงจอด (≥200)</p><p class="tag" style="position:relative;color:var(--ink)">○ ไม่ผ่าน</p><p class="tag" style="position:relative;color:var(--accent)">× ตก (&lt;0)</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:1600px"><h2 class="line">เกมชุดใหม่ที่ไม่เคยเห็น</h2><p class="sub fresh-sub">seed 9000–9049 เกมเดียวกันทั้งสองฝั่ง · ราว 86% ของครู</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.fresh-cam'), m: [...q('.fresh-m').children], tt: [...q('.fresh-t').children], nm: q('.fresh-nm'), nt: q('.fresh-nt'), leg: q('.fresh-leg'), line: q('.line'), sub: q('.fresh-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 5.5))) + ')';
+    [this.m, this.tt].forEach((list) => list.forEach((el, i) => {
+      const t0 = 0.8 + i * 0.045;
+      el.style.opacity = eo(seg(t, t0, t0 + 0.2));
+    }));
+    [this.nm, this.nt].forEach((el, i) => {
+      el.style.opacity = eo(seg(t, 3.2 + i * 0.25, 3.5 + i * 0.25));
+      el.style.transform = 'translateY(' + lerp(20, 0, eob(seg(t, 3.2 + i * 0.25, 3.8 + i * 0.25), 1.5)) + 'px)';
+    });
+    this.leg.style.opacity = eo(seg(t, 1.2, 1.6));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('next', {
+  init(kit) {
+    let dust = '<g class="next-dust">';
+    for (let i = 0; i < 6; i++) dust += '<circle style="fill:var(--soil-line)"/>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer next-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('next-t', 1380, 900, 3) + dust + '</g>' +
+      '<g class="next-pos">' + W.lander('next-l', 1.2) + '</g></svg>' +
+      '<div class="words" style="left:110px;top:90px;width:1000px"><p class="tag" style="position:relative;font-size:34px">LunarLander · gym-wsp</p><h2 class="line next-h" style="font-size:150px;line-height:1.1">ต่อไป: RL</h2><p class="sub next-sub">ให้ reward ของเกมสอนแทนครู เพื่อดูว่าเก่งกว่าครูได้ไหม</p><p class="sub next-sub2" style="color:var(--main)">fitted Q-iteration · ยังไม่ต้องใช้ gradient (แผน)</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.next-cam'), pos: q('.next-pos'), main: q('.next-l-main'), left: q('.next-l-left'), right: q('.next-l-right'), dust: [...q('.next-dust').children],
+      flags: [...kit.stage.querySelectorAll('.next-t path[d^="M3"]')], h: q('.next-h'), sub: q('.next-sub'), sub2: q('.next-sub2') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 5))) + ')';
+    const d = eio(seg(t, -0.6, 2.0)), land = seg(t, 2.0, 2.4);
+    const y = lerp(520, 900, d), sq = t > 2.0 ? 1 - 0.08 * Math.sin(Math.PI * land) : 1;
+    this.pos.setAttribute('transform', 'translate(1380 ' + y.toFixed(1) + ') rotate(' + (lerp(3, 0, d) * Math.cos(t * 1.4)).toFixed(2) + ') scale(' + (2 - sq).toFixed(3) + ' ' + sq.toFixed(3) + ')');
+    const thrust = t < 2.0 ? lerp(1, 0.55, d) + 0.12 * Math.sin(t * 8.5) : Math.max(0, 0.4 - 2 * (t - 2.0));
+    this.main.style.transform = 'scaleY(' + thrust.toFixed(3) + ')';
+    this.left.style.transform = this.right.style.transform = 'scaleX(0)';
+    this.dust.forEach((c, i) => {
+      const q = seg(t, 1.8 + i * 0.03, 3.0), s = i % 2 ? 1 : -1, k = Math.floor(i / 2) + 1;
+      c.setAttribute('cx', (1380 + s * (40 + 70 * k * eo(q))).toFixed(1));
+      c.setAttribute('cy', (895 - 26 * Math.sin(Math.PI * q) * k / 2).toFixed(1));
+      c.setAttribute('r', (6 + 14 * eo(q)).toFixed(1));
+      c.style.opacity = q > 0 ? (1 - q) * 0.7 : 0;
+    });
+    this.flags.forEach((f, i) => f.setAttribute('transform', 'skewY(' + (4 * Math.sin(t * 2.4 + i)).toFixed(2) + ')'));
+    this.h.style.opacity = eo(seg(t, 2.2, 2.6));
+    this.h.style.transform = 'translateY(' + lerp(30, 0, eob(seg(t, 2.2, 2.9), 1.5)) + 'px)';
+    this.sub.style.opacity = eo(seg(t, 2.6, 3.0));
+    this.sub2.style.opacity = eo(seg(t, 2.9, 3.3));
+  },
+});
+
+})();</script>
+<script>startFilm({"order": 3, "title": "LunarLander: เส้นทางการทดลอง", "scenes": [{"id": "game", "name": "ยานลงจอด", "dur": 5}, {"id": "oneshot", "name": "แก้ครั้งเดียว", "dur": 5}, {"id": "dagger", "name": "DAgger", "dur": 6.5}, {"id": "tradeoff", "name": "เกมหรือข้อความ", "dur": 6}, {"id": "gate", "name": "neuron ประตู", "dur": 6}, {"id": "gameonly", "name": "เกมอย่างเดียว", "dur": 4}, {"id": "sweep", "name": "เลือก layer", "dur": 7}, {"id": "twolayer", "name": "สองชั้น", "dur": 6.5}, {"id": "fresh", "name": "เกมชุดใหม่", "dur": 5.5}, {"id": "next", "name": "ต่อไป", "dur": 5.5}], "source": "https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk"});</script>
+</body></html>

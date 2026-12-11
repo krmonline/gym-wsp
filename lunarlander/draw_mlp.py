@@ -10,10 +10,10 @@ import numpy as np
 
 from ga_teacher import unpack
 
-IN = ["x", "y", "vx", "vy", "angle", "spin", "ขาซ้าย", "ขาขวา"]
-OUT = ["ไม่ทำอะไร", "เครื่องซ้าย", "เครื่องหลัก", "เครื่องขวา"]
-IN_S = ["x", "y", "vx", "vy", "ang", "spin", "ขาL", "ขาR"]
-OUT_S = ["ว่าง", "ซ้าย", "หลัก", "ขวา"]
+IN = ["x", "y", "vx", "vy", "angle", "spin", "left leg", "right leg"]
+OUT = ["nothing", "left engine", "main engine", "right engine"]
+IN_S = ["x", "y", "vx", "vy", "ang", "spin", "legL", "legR"]
+OUT_S = ["none", "left", "main", "right"]
 POS, NEG = (31, 100, 112), (224, 137, 43)
 
 
@@ -41,7 +41,7 @@ def heat(M, rows, cols, m, cell=46, title=""):
 
 
 def net(W1, b1, W2, b2, m):
-    Wd, Hd = 760, 760
+    Wd, Hd = 830, 760
     xs = [120, 380, 640]
     ys = lambda n: [60 + (Hd - 120) * (k + 0.5) / n for k in range(n)]  # noqa: E731
     yi, yh, yo = ys(8), ys(16), ys(4)
@@ -58,7 +58,7 @@ def net(W1, b1, W2, b2, m):
         s += f'<circle cx="{xs[1]}" cy="{y:.1f}" r="12" class="nd" style="fill:{col(b1[k], m)}"><title>h{k + 1} bias {b1[k]:+.2f}</title></circle>'
     for k, y in enumerate(yo):
         s += f'<circle cx="{xs[2]}" cy="{y:.1f}" r="18" class="nd" style="fill:{col(b2[k], m)}"/><text x="{xs[2] + 28}" y="{y + 6:.1f}" class="s">{OUT[k]}</text>'
-    for x, t in zip(xs, ["input 8", "ชั้นซ่อน 16 (tanh)", "action 4"]):
+    for x, t in zip(xs, ["input 8", "hidden 16 (tanh)", "action 4"]):
         s += f'<text x="{x}" y="30" text-anchor="middle" class="t">{t}</text>'
     return s + "</svg>"
 
@@ -69,17 +69,17 @@ def main():
     W1, b1, W2, b2 = unpack(w)
     m = float(np.abs(w).max())
     hid = [f"h{k + 1}" for k in range(16)]
-    html = f"""<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>Weight ของ MLP ครู GA</title>
-<style>body{{font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;background:#F4F1E8;color:#1E2428;margin:28px}}
+    html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GA teacher MLP weights</title>
+<style>body{{font-family:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;background:#F4F1E8;color:#1E2428;margin:28px}}
 h1{{font-size:26px;margin:0 0 4px}}p{{margin:0 0 18px;color:#555}}.row{{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}}
 .t{{font:700 16px sans-serif;fill:#1E2428}}.s{{font:14px ui-monospace,monospace;fill:#333}}.n{{font:11px ui-monospace,monospace}}
 .nd{{fill:#fff;stroke:#1E2428;stroke-width:2}}.k{{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 12px}}</style></head><body>
-<h1>Weight ของ MLP ครู GA ({w.size} ค่า)</h1>
-<p>8 → 16 → 4 · วิวัฒน์จากคะแนนเกมอย่างเดียว · ลงจอด 45/50 เกมทดสอบ
-<span class="k" style="background:{col(1, 1)}"></span>บวก<span class="k" style="background:{col(-1, 1)}"></span>ลบ · ยิ่งเข้ม/หนา ยิ่ง |w| มาก (สูงสุด {m:.1f}) · สีของวงกลม = bias</p>
+<h1>GA teacher MLP weights ({w.size} values)</h1>
+<p>8 → 16 → 4 · evolved from game score alone · landed 45/50 test games
+<span class="k" style="background:{col(1, 1)}"></span>positive<span class="k" style="background:{col(-1, 1)}"></span>negative · darker/thicker = larger |w| (max {m:.1f}) · circle colour = bias</p>
 <div class="row"><div>{net(W1, b1, W2, b2, m)}</div>
-<div>{heat(W1.T, hid, IN_S, m, 42, "W1: input → ชั้นซ่อน (128)")}</div>
-<div>{heat(W2, hid, OUT_S, m, 42, "W2: ชั้นซ่อน → action (64)")}</div></div></body></html>"""
+<div>{heat(W1.T, hid, IN_S, m, 42, "W1: input → hidden (128)")}</div>
+<div>{heat(W2, hid, OUT_S, m, 42, "W2: hidden → action (64)")}</div></div></body></html>"""
     open(out, "w").write(html)
     print("wrote", out)
 

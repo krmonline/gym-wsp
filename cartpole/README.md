@@ -1,10 +1,10 @@
 # CartPole with Weight-Space Programming
 
-**English** · [ภาษาไทย](README.th.md)
+**English** · [ภาษาไทย](../docs/th/cartpole.md)
 
 A small LLM (SmolLM2-135M-Instruct) plays CartPole **without training**: only 2 rows of `lm_head` (tokens `"0"` and `"1"`) are edited, with a closed-form formula.
 
-Inspired by: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) and [wisp](https://github.com/centillex-labs/wisp)
+Inspired by: [wisp](https://github.com/centillex-labs/wisp) by Ajarn Chanwit Kaewkasi (see [Credits](../README.md#credits)).
 
 ## Run
 
@@ -72,7 +72,7 @@ Other notes
 cartpole_wsp.py                 main script
 ask.py                          ask the model (a game state or any text)
 cartpole_replay.html            before/after animation (episode seed 1000: 44 → 500 steps)
-motion/                         source of the explainer animation (see motion/README.md)
+                                explainer animation: ../films/cartpole.html (source ../films/src/cartpole/)
 experiments/                    run from cartpole/, e.g. python experiments/gain.py
   common.py                     load model, collect 3,000 states, H
   teacher_baselines.py          teacher vs pole-angle only vs random vs always right

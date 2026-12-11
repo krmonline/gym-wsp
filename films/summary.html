@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>สรุป: LLM 135M เล่นเกมด้วยการแก้ weight</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summary: a 135M LLM plays games by editing weights</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -43,9 +43,9 @@ a { color:#F4F1E8 }
 #stage *, #stage *::before, #stage *::after { box-sizing:border-box }
 
 </style></head><body>
-<div id="stage"><div id="endcard"><h2>สรุป: LLM 135M เล่นเกมด้วยการแก้ weight</h2><p>แนวคิด Weight-Space Programming</p><p><b>Sparks of Weight-Space Programming</b></p><p class="who">Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab</p><p class="url">https://rikiyat.github.io/blog/weight-space-programming/</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
-<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="index.html">ทั้งหมด</a></div>
-<div id="credit">แนวคิด Weight-Space Programming: <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) · <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (Chanwit Kaewkasi)</div>
+<div id="stage"><div id="endcard"><h2>Summary: a 135M LLM plays games by editing weights</h2><p>Based on the idea of Weight-Space Programming from:</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">by Ajarn Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="index.html">All</a></div>
+<div id="credit">Idea from <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">“Wisp: a language for Weight Space Programming”</a> by Ajarn Chanwit Kaewkasi</div>
 <script>
 // Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
 // A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
@@ -265,10 +265,10 @@ kit.scene('title', {
   init(kit) {
     kit.stage.append(kit.h('<div class="ground"><div class="layer title-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080">' + W.stack('title-s', 1420, 150, 300, 800) + '</svg>' +
-      '<div class="tag title-pin" style="left:1290px;top:' + (W.slabY(150, 800, 30) - 20).toFixed(0) + 'px;color:var(--accent)">แก้ตรงนี้ →</div>' +
-      '<div class="words" style="left:110px;top:230px;width:1150px"><p class="tag" style="position:relative;font-size:34px">gym-wsp · สรุป</p>' +
-      '<h2 class="line title-h" style="font-size:104px;line-height:1.15">LLM 135M เล่นเกม<br>ด้วยการแก้ weight</h2>' +
-      '<p class="sub title-sub">SmolLM2-135M · เติม neuron ใน MLP · fit ด้วย ridge ไม่ใช้ gradient</p></div>' +
+      '<div class="tag title-pin" style="right:530px;top:' + (W.slabY(150, 800, 30) - 20).toFixed(0) + 'px;color:var(--accent)">edit here →</div>' +
+      '<div class="words" style="left:110px;top:230px;width:1150px"><p class="tag" style="position:relative;font-size:34px">gym-wsp · summary</p>' +
+      '<h2 class="line title-h" style="font-size:88px;line-height:1.15">A 135M LLM plays games<br>by editing weights</h2>' +
+      '<p class="sub title-sub">SmolLM2-135M · new MLP neurons · fit with ridge, no gradient</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.title-cam'), slabs: [...kit.stage.querySelectorAll('.title-s rect')], pin: q('.title-pin'), h: q('.title-h'), sub: q('.title-sub') });
@@ -290,15 +290,15 @@ const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('games', {
   init(kit) {
     const cards = [
-      ['CartPole', 'แก้ lm_head 2 แถว', 'ทรงตัวครบ 500 step', '<path d="M-120 60 H120" style="stroke:var(--second);stroke-width:6"/><rect x="-50" y="20" width="100" height="40" rx="6" style="fill:var(--main)"/><path class="games-pole" d="M0 20 V-130" style="stroke:var(--accent);stroke-width:14;stroke-linecap:round"/>'],
-      ['MountainCar', 'แก้ lm_head 3 แถว', 'ขึ้นถึงธง', '<path d="M-150 60 Q-60 80 0 30 T150 -80" style="fill:none;stroke:var(--second);stroke-width:6"/><path d="M140 -80 V-150 L180 -136 L140 -122" style="fill:var(--accent);stroke:var(--second);stroke-width:4"/><rect class="games-car" x="-30" y="-20" width="60" height="28" rx="6" style="fill:var(--main)"/>'],
-      ['LunarLander', 'neuron ที่ layer 30 + DAgger', 'ลงจอด 41/50 เกม', '<path d="M-160 70 H160" style="stroke:var(--second);stroke-width:6"/><g class="games-lander">' + W.lander('games-l', 0.6) + '</g>'],
+      ['CartPole', 'edit 2 rows of lm_head', 'balances all 500 steps', '<path d="M-120 60 H120" style="stroke:var(--second);stroke-width:6"/><rect x="-50" y="20" width="100" height="40" rx="6" style="fill:var(--main)"/><path class="games-pole" d="M0 20 V-130" style="stroke:var(--accent);stroke-width:14;stroke-linecap:round"/>'],
+      ['MountainCar', 'edit 3 rows of lm_head', 'reaches the flag', '<path d="M-150 60 Q-60 80 0 30 T150 -80" style="fill:none;stroke:var(--second);stroke-width:6"/><path d="M140 -80 V-150 L180 -136 L140 -122" style="fill:var(--accent);stroke:var(--second);stroke-width:4"/><rect class="games-car" x="-30" y="-20" width="60" height="28" rx="6" style="fill:var(--main)"/>'],
+      ['LunarLander', 'layer-30 neurons + DAgger', 'lands 41/50 games', '<path d="M-160 70 H160" style="stroke:var(--second);stroke-width:6"/><g class="games-lander">' + W.lander('games-l', 0.6) + '</g>'],
     ];
     kit.stage.append(kit.h('<div class="ground"><div class="layer games-cam">' +
       cards.map((c, i) => '<div class="games-card" style="position:absolute;left:' + (110 + i * 580) + 'px;top:300px;width:520px;height:620px;background:var(--ground);border:4px solid var(--main);border-radius:24px">' +
         '<svg viewBox="-260 -200 520 320" style="width:520px;height:320px">' + c[3] + '</svg>' +
         '<div class="words" style="left:36px;top:330px;width:450px;gap:10px"><p class="line" style="font-size:56px">' + c[0] + '</p><p class="sub" style="font-size:30px">' + c[1] + '</p><p class="sub" style="font-size:36px;color:var(--main);font-weight:700">' + c[2] + ' ✓</p></div></div>').join('') +
-      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">สามเกม ทำได้ทั้งหมด</h2><p class="sub games-sub">ยิ่งเกมยาก ยิ่งต้องแก้ลึกขึ้น และต้องมีครูช่วย</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">Three games, all solved</h2><p class="sub games-sub">The harder the game, the deeper the edit, and the more a teacher is needed</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.games-cam'), cards: [...kit.stage.querySelectorAll('.games-card')], pole: q('.games-pole'), car: q('.games-car'), lander: q('.games-lander'), line: q('.line'), sub: q('.games-sub') });
@@ -322,46 +322,46 @@ kit.scene('games', {
 })();</script>
 <script>(function () {
 W.barScene('digits', {
-  dur: 6.5, tag: 'คอขวด', title: 'LLM อ่านตัวเลข<br>ไม่เก่ง',
-  sub: 'tokenizer หั่นตัวเลขเป็นทีละหลัก: <span class="mono" style="white-space:nowrap">-12 → - 1 2</span><br>ผู้เรียนแบบเดียวกัน แต่ป้อนตัวเลขตรง ๆ เก่งกว่า',
-  rows: [['LLM อ่านข้อความ (ครูเดิม · L20)', 37, 'var(--mid)'], ['ป้อนตัวเลขตรง ๆ (ไม่มี LLM)', 46, 'var(--main)']],
-  note: 'ปัญหาอยู่ที่ "การอ่าน" ไม่ใช่วิธีแก้ weight', y0: 420, gap: 180,
+  dur: 6.5, tag: 'bottleneck', title: 'The LLM reads<br>numbers poorly',
+  sub: 'The tokenizer splits numbers into digits: <span class="mono" style="white-space:nowrap">-12 → - 1 2</span><br>The same learner fed raw numbers does better',
+  rows: [['LLM reads text (heuristic teacher · L20)', 37, 'var(--mid)'], ['raw numbers in (no LLM)', 46, 'var(--main)']],
+  note: 'The problem is the "reading", not the weight edit', y0: 420, gap: 180,
 });
 
 })();</script>
 <script>(function () {
 W.barScene('named', {
-  dur: 6, tag: 'prompt', title: 'ใส่ชื่อกำกับ<br>ตัวเลข',
+  dur: 6, tag: 'prompt', title: 'Name the<br>numbers',
   sub: '<span class="mono" style="font-size:30px">3 28 -5 -12 1 0 0 0:</span><br>↓<br><span class="mono" style="font-size:30px;color:var(--main)">x=3 y=28 vx=-5 vy=-12 …:</span>',
-  rows: [['ตัวเลขล้วน · L30', 25, 'var(--mid)'], ['มีชื่อกำกับ · L30', 35, 'var(--main)']],
-  note: 'แก้แค่รูปแบบ input ได้เพิ่ม 10 เกม', y0: 420, gap: 180,
+  rows: [['raw numbers · L30', 25, 'var(--mid)'], ['named values · L30', 35, 'var(--main)']],
+  note: 'Changing only the input format: +10 games', y0: 420, gap: 180,
 });
 
 })();</script>
 <script>(function () {
 W.barScene('rl', {
-  dur: 6, tag: 'reinforcement learning', title: 'RL จาก<br>คะแนนเกม',
-  sub: 'เริ่มจาก edit ที่ครูสอน แล้วให้คะแนนเกมสอนต่อ 6 รอบ',
-  rows: [['ก่อน RL', 35, 'var(--main)'], ['หลัง RL', 31, 'var(--mid)']],
-  note: 'ไม่ช่วย: ข้อมูลน้อย (48 เกม/รอบ) สัญญาณได้แค่ตอนจบเกม', y0: 420, gap: 180,
+  dur: 6, tag: 'reinforcement learning', title: 'RL from the<br>game score',
+  sub: 'Start from the teacher-taught edit, then let the game score teach for 6 more rounds',
+  rows: [['before RL', 35, 'var(--main)'], ['after RL', 31, 'var(--mid)']],
+  note: 'No help: little data (48 games/round), and a signal only at the end of a game', y0: 420, gap: 180,
 });
 
 })();</script>
 <script>(function () {
 W.barScene('ga', {
-  dur: 6.5, tag: 'ไม่ต้องมีคนเขียนครู', title: 'ให้ GA สร้างครู',
-  sub: 'วิวัฒน์ MLP เล็ก (212 ค่า) จากคะแนนเกมอย่างเดียว · CPU 6 นาที',
-  rows: [['ครูเดิม (heuristic ที่คนเขียน)', 43, 'var(--mid)'], ['ครู GA', 45, 'var(--main)'], ['ครู PSO', 19, 'var(--faint)']],
-  note: 'GA เก่งกว่าครูที่คนเขียน · PSO ไม่ลู่เข้า', y0: 360, gap: 160,
+  dur: 6.5, tag: 'no hand-written teacher', title: 'Let a GA build the teacher',
+  sub: 'Evolve a small MLP (212 values) from the game score alone · 6 CPU minutes',
+  rows: [['hand-written heuristic teacher', 43, 'var(--mid)'], ['GA teacher', 45, 'var(--main)'], ['PSO teacher', 19, 'var(--faint)']],
+  note: 'GA beats the hand-written teacher · PSO did not converge', y0: 360, gap: 160,
 });
 
 })();</script>
 <script>(function () {
 W.barScene('ladder', {
-  dur: 7, tag: 'LunarLander · 50 เกมใหม่ (seed 9000)', title: 'ผลรวม',
-  sub: 'LLM ขึ้นทีละขั้น',
-  rows: [['ตัวเลขล้วน + ครูเดิม', 25, 'var(--faint)'], ['+ ชื่อกำกับตัวเลข', 35, 'var(--mid)'], ['+ ครู GA', 41, 'var(--main)', '41/50 · ตก 0'], ['เทียบ: ครูเดิมเล่นเอง', 43, 'var(--warm)']],
-  note: 'LLM 135M เกือบเท่าครูที่คนเขียน', y0: 330, gap: 150, step: 0.7,
+  dur: 7, tag: 'LunarLander · 50 games, seed 9000+', title: 'Results',
+  sub: 'The LLM climbs step by step',
+  rows: [['raw numbers + heuristic teacher', 25, 'var(--faint)'], ['+ named values', 35, 'var(--mid)'], ['+ GA teacher', 41, 'var(--main)', '41/50 · 0 crashes'], ['reference: heuristic teacher alone', 43, 'var(--warm)']],
+  note: 'The 135M LLM nearly matches the hand-written teacher', y0: 330, gap: 150, step: 0.7,
 });
 
 })();</script>
@@ -369,9 +369,9 @@ W.barScene('ladder', {
 const { seg, eo, eio, eob, lerp, TextFx } = kit;
 kit.scene('lessons', {
   init(kit) {
-    const items = [['1', 'ครูที่ดี + DAgger ได้ผลกว่า RL ที่ข้อมูลน้อย'], ['2', 'ใส่ชื่อกำกับตัวเลข ช่วยให้ LLM อ่านค่าได้'], ['3', 'GA สร้างครูได้เองจากคะแนนเกม'], ['4', 'คอขวดคือการอ่านตัวเลข ไม่ใช่การแก้ weight']];
+    const items = [['1', 'A good teacher + DAgger beats RL with little data'], ['2', 'Naming the numbers helps the LLM read the values'], ['3', 'A GA can build the teacher from the game score alone'], ['4', 'The bottleneck is reading numbers, not editing weights']];
     kit.stage.append(kit.h('<div class="ground"><div class="layer lessons-cam">' +
-      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">บทเรียน</h2></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">Lessons</h2></div>' +
       items.map((it, i) => '<div class="words lessons-i" style="left:110px;top:' + (300 + i * 165) + 'px;width:1700px;flex-direction:row;align-items:center;gap:36px">' +
         '<p class="big" style="font-size:96px;width:90px">' + it[0] + '</p><p class="sub" style="font-size:46px;color:var(--second)">' + it[1] + '</p></div>').join('') +
       '</div><div class="edge"></div></div>'));
@@ -390,5 +390,5 @@ kit.scene('lessons', {
 });
 
 })();</script>
-<script>startFilm({"order": 4, "title": "สรุป: LLM 135M เล่นเกมด้วยการแก้ weight", "scenes": [{"id": "title", "name": "เริ่ม", "dur": 4.5}, {"id": "games", "name": "สามเกม", "dur": 6}, {"id": "digits", "name": "ตัวเลข", "dur": 6.5}, {"id": "named", "name": "ใส่ชื่อ", "dur": 6}, {"id": "rl", "name": "RL", "dur": 6}, {"id": "ga", "name": "ครู GA", "dur": 6.5}, {"id": "ladder", "name": "ผลรวม", "dur": 7}, {"id": "lessons", "name": "บทเรียน", "dur": 7}]});</script>
+<script>startFilm({"order": 4, "title": "Summary: a 135M LLM plays games by editing weights", "scenes": [{"id": "title", "name": "Start", "dur": 4.5}, {"id": "games", "name": "Three games", "dur": 6}, {"id": "digits", "name": "Numbers", "dur": 6.5}, {"id": "named", "name": "Named values", "dur": 6}, {"id": "rl", "name": "RL", "dur": 6}, {"id": "ga", "name": "GA teacher", "dur": 6.5}, {"id": "ladder", "name": "Results", "dur": 7}, {"id": "lessons", "name": "Lessons", "dur": 7}]});</script>
 </body></html>

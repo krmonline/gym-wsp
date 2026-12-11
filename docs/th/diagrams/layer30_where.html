@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>แก้ตรงไหนของ layer 30</title>
+<style>
+body{margin:0;background:#F4F1E8;font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;color:#1E2428}
+svg{display:block;margin:0 auto}
+.h{font-weight:700;font-size:21px}.b{font-size:17px}.s{font-size:14px;fill:#555}.m{font-family:ui-monospace,monospace;font-size:15px}
+.blk{fill:#fff;stroke:#1E2428;stroke-width:2}.old{fill:#e6e7e4;stroke:#9a9d98;stroke-width:2}
+.ar{fill:none;stroke:#1E2428;stroke-width:2.5;marker-end:url(#a)}.ao{fill:none;stroke:#E0892B;stroke-width:3;marker-end:url(#ao)}
+.ag{fill:none;stroke:#1F6470;stroke-width:2.5;stroke-dasharray:7 6;marker-end:url(#ag)}
+</style></head><body>
+<svg width="1500" height="1220" viewBox="0 0 1500 1220">
+<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1E2428"/></marker>
+ <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E0892B"/></marker>
+ <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F6470"/></marker>
+</defs>
+<text x="40" y="46" class="h" style="font-size:30px">แก้ตรงไหน: ใน MLP ของ layer 30 · ไม่ได้แตะ lm_head</text>
+<text x="40" y="76" class="s" style="font-size:16px">ซ้าย = ข้างในโมเดล (ตอนใช้งานจริง) · ขวา = ตารางคำนวณข้างนอก (ตอน fit เท่านั้น ไม่ได้อยู่ในโมเดล)</text>
+
+<!-- ===== model column ===== -->
+<g transform="translate(60 100)">
+ <rect x="0" y="0" width="360" height="56" rx="10" class="old"/><text x="180" y="35" text-anchor="middle" class="b">ข้อความ "x=3 y=28 … :" → token</text>
+ <path d="M180 56 V86" class="ar"/>
+ <rect x="0" y="90" width="360" height="56" rx="10" class="old"/><text x="180" y="125" text-anchor="middle" class="b">layer 1 … 29 (ไม่แตะ)</text>
+ <path d="M180 146 V180" class="ar"/>
+
+ <!-- layer 30 frame -->
+ <rect x="-30" y="184" width="760" height="640" rx="18" fill="none" stroke="#1F6470" stroke-width="3"/>
+ <text x="-10" y="214" class="h" style="fill:#1F6470">layer 30</text>
+ <!-- residual line -->
+ <path d="M180 184 V800" stroke="#1E2428" stroke-width="5"/>
+ <text x="190" y="250" class="s">เส้นหลัก (residual) 576 มิติ</text>
+ <!-- attention -->
+ <rect x="250" y="270" width="250" height="60" rx="10" class="old"/><text x="375" y="306" text-anchor="middle" class="b">norm → attention (ไม่แตะ)</text>
+ <path d="M180 285 H250" class="ar"/><path d="M250 318 H184" class="ar"/>
+ <circle cx="180" cy="318" r="11" fill="#fff" stroke="#1E2428" stroke-width="2.5"/><text x="180" y="323" text-anchor="middle" class="b">+</text>
+ <!-- norm before mlp -->
+ <rect x="250" y="370" width="190" height="46" rx="10" class="old"/><text x="345" y="399" text-anchor="middle" class="b">norm</text>
+ <path d="M180 393 H250" class="ar"/>
+ <!-- x -->
+ <circle cx="470" cy="393" r="7" fill="#1F6470"/>
+ <text x="482" y="426" class="b" style="font-weight:700;fill:#1F6470">x</text><text x="500" y="426" class="s">(576) ← อ่านค่านี้</text>
+ <path d="M440 393 H463" stroke="#1E2428" stroke-width="2.5"/>
+ <!-- MLP box -->
+ <rect x="250" y="440" width="460" height="300" rx="14" fill="#FBEBD8" stroke="#E0892B" stroke-width="3"/>
+ <text x="270" y="468" class="h" style="fill:#E0892B">MLP ← แก้ตรงนี้</text>
+ <path d="M470 400 V437" class="ar"/>
+ <!-- gate & up -->
+ <rect x="275" y="490" width="190" height="62" rx="8" class="blk"/><text x="370" y="516" text-anchor="middle" class="b" style="font-weight:700">gate_proj</text><text x="370" y="539" text-anchor="middle" class="s">1,536 เดิม + 260 ใหม่</text>
+ <rect x="495" y="490" width="190" height="62" rx="8" class="blk"/><text x="590" y="516" text-anchor="middle" class="b" style="font-weight:700">up_proj</text><text x="590" y="539" text-anchor="middle" class="s">1,536 เดิม + 260 ใหม่</text>
+ <path d="M370 552 V585" class="ar"/><path d="M590 552 V585" class="ar"/>
+ <rect x="275" y="588" width="410" height="44" rx="8" class="blk"/><text x="480" y="616" text-anchor="middle" class="m">silu(gate·x) × (up·x)   (1,796 ค่า)</text>
+ <path d="M480 632 V660" class="ar"/>
+ <rect x="350" y="662" width="260" height="62" rx="8" class="blk"/><text x="480" y="688" text-anchor="middle" class="b" style="font-weight:700">down_proj</text><text x="480" y="711" text-anchor="middle" class="s">1,536 เดิม + 260 ใหม่ → 576</text>
+ <path d="M350 693 H300 V770 H192" class="ar"/>
+ <circle cx="180" cy="770" r="11" fill="#fff" stroke="#1E2428" stroke-width="2.5"/><text x="180" y="775" text-anchor="middle" class="b">+</text>
+ <text x="210" y="800" class="s">neuron ใหม่ดันเส้นหลักไปทิศ W</text>
+
+ <path d="M180 824 V862" class="ar"/>
+ <rect x="0" y="866" width="360" height="52" rx="10" class="old"/><text x="180" y="898" text-anchor="middle" class="b">norm สุดท้าย (ไม่แตะ)</text>
+ <path d="M180 918 V948" class="ar"/>
+ <rect x="0" y="952" width="360" height="56" rx="10" class="old"/><text x="180" y="980" text-anchor="middle" class="b" style="font-weight:700">lm_head (ไม่แตะ)</text><text x="180" y="1000" text-anchor="middle" class="s">ใช้ weight ร่วมกับ embedding</text>
+ <path d="M180 1008 V1036" class="ar"/>
+ <rect x="0" y="1040" width="360" height="52" rx="10" class="blk"/><text x="180" y="1072" text-anchor="middle" class="b">logit ของ "0" "1" "2" "3" → action</text>
+</g>
+
+<!-- ===== outside: F C D ===== -->
+<g transform="translate(900 130)">
+ <rect x="0" y="0" width="560" height="820" rx="18" fill="#fff" stroke="#1F6470" stroke-width="2" stroke-dasharray="10 7"/>
+ <text x="24" y="38" class="h" style="fill:#1F6470">ข้างนอกโมเดล: ตอน fit (numpy)</text>
+ <text x="24" y="64" class="s">F, C, D เป็นตารางชั่วคราว ไม่ได้เป็นชิ้นส่วนของ layer 30</text>
+
+ <rect x="24" y="96" width="512" height="128" rx="12" fill="#e7eff0"/>
+ <text x="44" y="128" class="h">F = เอา x ทุกสถานะมาผ่าน neuron ใหม่</text>
+ <text x="44" y="156" class="b">ใช้ gate และ up ส่วนที่ล็อกไว้</text>
+ <text x="44" y="182" class="b">ได้ activation ของ 832 ตัว ต่อสถานะ</text>
+ <text x="44" y="206" class="s">95,000 สถานะ × 832</text>
+
+ <rect x="24" y="246" width="512" height="128" rx="12" fill="#e7eff0"/>
+ <text x="44" y="278" class="h">D = เป้าหมาย จากป้ายของครู</text>
+ <text x="44" y="306" class="b">logit "0"–"3" ต้องขยับเท่าไร</text>
+ <text x="44" y="332" class="b">ให้ action ของครูชนะอย่างน้อย 4</text>
+ <text x="44" y="356" class="s">95,000 สถานะ × 4</text>
+
+ <rect x="24" y="396" width="512" height="128" rx="12" fill="#FBEBD8"/>
+ <text x="44" y="428" class="h" style="fill:#E0892B">C = ridge แก้สมการ F · C ≈ D</text>
+ <text x="44" y="458" class="m">C = (FᵀF + λI)⁻¹ Fᵀ D</text>
+ <text x="44" y="486" class="b">ได้ตัวเลข 832 × 4 = 3,328 ค่า</text>
+ <text x="44" y="508" class="s">แบ่งเป็น U (576×4) กับ V (256×4)</text>
+
+ <rect x="24" y="546" width="512" height="250" rx="12" fill="#fff" stroke="#E0892B" stroke-width="2"/>
+ <text x="44" y="578" class="h">แล้ว C เข้าไปอยู่ในโมเดลตรงไหน</text>
+ <text x="44" y="612" class="b">• U → แถวใหม่ 4 แถวใน <tspan style="font-weight:700">up_proj</tspan></text>
+ <text x="44" y="642" class="b">• V → คอลัมน์ใหม่ 256 คอลัมน์ใน <tspan style="font-weight:700">down_proj</tspan></text>
+ <text x="64" y="666" class="s">(คูณกับทิศ W ก่อน: W · Vᵀ)</text>
+ <text x="44" y="700" class="b">• gate_proj ใหม่ = g และค่าสุ่ม (ล็อก)</text>
+ <text x="44" y="730" class="b">• down_proj 4 คอลัมน์แรก = W (ล็อก)</text>
+ <text x="44" y="768" class="s">หลังจากนี้ F, C, D ทิ้งได้ เหลือแค่ weight ใน MLP</text>
+</g>
+<!-- arrows between -->
+<path d="M545 493 C700 493 760 300 895 290" class="ag"/>
+<text x="650" y="330" class="s" style="fill:#1F6470">x ของทุกสถานะ</text>
+<path d="M900 800 C820 820 820 660 770 650" class="ao"/>
+<text x="905" y="985" class="b" style="fill:#E0892B;font-weight:700">↖ C ใส่กลับเข้า up / down</text>
+</svg></body></html>

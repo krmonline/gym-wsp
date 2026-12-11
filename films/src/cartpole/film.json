@@ -1,35 +1,35 @@
 {
  "order": 1,
- "title": "SmolLM2 เล่น CartPole: แก้ lm_head แทนการเทรน",
+ "title": "SmolLM2 plays CartPole: edit lm_head instead of training",
  "scenes": [
   {
    "id": "game",
-   "name": "สถานะเกม",
+   "name": "Game state",
    "dur": 4.5
   },
   {
    "id": "before",
-   "name": "ก่อนแก้",
+   "name": "Before the edit",
    "dur": 6
   },
   {
    "id": "teacher",
-   "name": "ครูเล่นให้ดู",
+   "name": "Teacher demo",
    "dur": 5
   },
   {
    "id": "ridge",
-   "name": "หาสูตร",
+   "name": "Find the formula",
    "dur": 5
   },
   {
    "id": "write",
-   "name": "เขียนลง lm_head",
+   "name": "Write into lm_head",
    "dur": 5
   },
   {
    "id": "after",
-   "name": "หลังแก้",
+   "name": "After the edit",
    "dur": 5.5
   }
  ],

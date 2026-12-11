@@ -5,14 +5,14 @@ kit.scene('controls', {
       '<div class="card ' + cls + '" style="position:absolute;top:400px;width:740px;border-color:' + col + '">' +
         '<p class="sub" style="margin:0;color:' + col + ';font-weight:700">' + head + '</p>' +
         '<div class="mono" style="font-size:44px">There are 10 <span class="' + cls + '-ans" style="color:' + col + '">' + ans + ' ' + ok + '</span></div>' +
-        '<p class="sub" style="margin:0;font-size:30px">โมเดลเดิมต่อด้วย "0"</p>' +
+        '<p class="sub" style="margin:0;font-size:30px">original model continues with "0"</p>' +
         '<div class="big ' + cls + '-n" style="color:' + col + '">' + num + '%</div>' +
-        '<p class="sub" style="margin:0;font-size:30px">ข้อความทั่วไปทาย token เดิมได้</p></div>';
+        '<p class="sub" style="margin:0;font-size:30px">of ordinary text keeps its original next token</p></div>';
     kit.stage.append(kit.h('<div class="ground"><div class="layer controls-cam">' +
-      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">ข้อห้าม: ข้อความทั่วไปห้ามเปลี่ยน</h2><p class="sub controls-sub">ใส่ 1,795 ตำแหน่งจากข้อความปกติลงใน ridge ด้วยเป้า ส่วนที่แก้ = 0</p></div>' +
-      card('controls-a', 'ไม่มีข้อห้าม', '2', '✗', '41.4', 'var(--accent)').replace('position:absolute;', 'position:absolute;left:150px;') +
-      card('controls-b', 'มีข้อห้าม', '0', '✓', '93.7', 'var(--main)').replace('position:absolute;', 'position:absolute;left:1030px;') +
-      '<div class="tag controls-g" style="left:150px;top:960px;font-size:34px;color:var(--second)">ทั้งสองแบบยังขับถึงธง 10/10 — ต่างกันแค่ผลข้างเคียง</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">Constraints: ordinary text must not change</h2><p class="sub controls-sub">Add 1,795 positions of ordinary text to the ridge fit, with target: edit = 0</p></div>' +
+      card('controls-a', 'No constraints', '2', '✗', '41.4', 'var(--accent)').replace('position:absolute;', 'position:absolute;left:150px;') +
+      card('controls-b', 'With constraints', '0', '✓', '93.7', 'var(--main)').replace('position:absolute;', 'position:absolute;left:1030px;') +
+      '<div class="tag controls-g" style="left:150px;top:960px;font-size:34px;color:var(--second)">Both still reach the flag 10/10 — only the side effects differ</div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.controls-cam'), a: q('.controls-a'), b: q('.controls-b'), an: q('.controls-a-n'), bn: q('.controls-b-n'),

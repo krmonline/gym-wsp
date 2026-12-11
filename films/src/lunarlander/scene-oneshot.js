@@ -8,8 +8,8 @@ kit.scene('oneshot', {
       '<svg class="art" viewBox="0 0 1920 1080">' + W.terrain('oneshot-t', 1380, 900, 3) +
       '<path class="oneshot-trail" style="fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round"/>' + dust +
       '<g class="oneshot-pos">' + W.lander('oneshot-l', 1.15) + '</g></svg>' +
-      '<div class="words" style="left:110px;top:80px;width:980px"><h2 class="line">แก้ครั้งเดียว: ตก</h2><p class="sub oneshot-sub">ridge ครั้งเดียวบนข้อมูลครู ตรงครู 91%</p><p class="sub oneshot-sub2">พอขับเอง ไปเจอสถานะที่ครูไม่เคยพาไป ตรงแค่ 7–19%</p></div>' +
-      '<div class="words" style="right:110px;top:90px;align-items:flex-end"><div class="big oneshot-n" style="color:var(--accent)">0/10</div><p class="sub">ลงจอด</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:980px"><h2 class="line">One-shot edit: crashes</h2><p class="sub oneshot-sub">One ridge solve on teacher data: 91% agreement with the teacher</p><p class="sub oneshot-sub2">Flying on its own, it meets states the teacher never visited: only 7–19% agreement</p></div>' +
+      '<div class="words" style="right:110px;top:90px;align-items:flex-end"><div class="big oneshot-n" style="color:var(--accent)">0/10</div><p class="sub">landed</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.oneshot-cam'), pos: q('.oneshot-pos'), main: q('.oneshot-l-main'), left: q('.oneshot-l-left'), right: q('.oneshot-l-right'),

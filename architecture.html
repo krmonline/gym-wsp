@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmolLM2-135M: สถาปัตยกรรมและจุดที่แก้</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmolLM2-135M: architecture and edit points</title>
 <meta name="claude:search" content="Annotated architecture diagram of the SmolLM2-135M language model: tokenizer, embedding, 30 decoder layers with attention and MLP, final norm and output head. Highlights where weight-space edits were made for game-playing experiments and where layer probes found the game state.">
 <style>
 /* VOICE: engineer's notebook, plain and exact
    IDEA: a datasheet block diagram with the modified parts marked in orange
    PICTURE: the full stack on the left, one decoder layer opened up on the right
-   COLOUR/TYPE: paper ground, teal ink, one orange accent for edits; IBM Plex Sans Thai
+   COLOUR/TYPE: paper ground, teal ink, one orange accent for edits; IBM Plex Sans
    LAYOUT: one wide figure, caption and a short parts table below */
 :root{color-scheme:light dark;--bg:light-dark(#F4F1E8,#14191c);--ink:light-dark(#1E2428,#e6e2d6);--main:light-dark(#1F6470,#6fb3bf);--acc:#E0892B;--box:light-dark(#ffffff,#1d2428);--soft:light-dark(#dfe8e7,#24343a);--mute:light-dark(#5b6366,#9aa3a6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
 .band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1280px;margin:0 auto}
 h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
 p{margin:0 0 10px;max-width:72ch}
 figure{margin:18px 0 0}svg{width:100%;height:auto;display:block}
 figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:90ch}
-svg text{fill:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:13px}
+svg text{fill:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:13px}
 svg .m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
 svg .s{font-size:11.5px;fill:var(--mute)}
 svg .b{font-weight:700}
@@ -30,11 +30,11 @@ td,th{border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);padd
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
 </head><body>
 <div class="band">
-<h1>SmolLM2-135M: ข้อความไหลผ่าน 30 layer แล้วออกมาเป็นคะแนนของทุก token</h1>
-<p>ซ้ายคือทั้งโมเดลตั้งแต่ข้อความจนถึงคำตอบ ขวาคือ decoder layer หนึ่งชั้นที่ขยายให้เห็นข้างใน ทุกชั้นหน้าตาเหมือนกัน สีส้มคือจุดที่เราแก้ weight สีเขียวอมฟ้าคือจุดที่วัดแล้วเจอข้อมูลของเกม</p>
+<h1>SmolLM2-135M: text flows through 30 layers and comes out as a score for every token</h1>
+<p>Left: the whole model, from input text to answer. Right: one decoder layer opened up; every layer looks the same. Orange marks where we edit weights; teal marks where probes found the game state.</p>
 <figure>
 <svg viewBox="0 0 1240 900" role="img" aria-label="SmolLM2-135M: tokenizer, embedding 49,152 by 576, 30 decoder layers each with attention and an MLP of 1,536 neurons, final RMSNorm and lm_head. Edits: four rows of lm_head and four gate neurons appended to the MLP of the last layer, layer 30.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
@@ -43,20 +43,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <!-- ===== left: the whole stack ===== -->
 <rect class="box" x="270" y="16" width="290" height="40" rx="8"/>
 <text class="m" x="415" y="41" text-anchor="middle">"3 28 -5 -12 1 0 0 0:"</text>
-<text class="s" x="250" y="41" text-anchor="end">ข้อความสถานะเกม</text>
+<text class="s" x="250" y="41" text-anchor="end">game-state text</text>
 <line class="ln" x1="415" y1="56" x2="415" y2="78" marker-end="url(#ar)"/>
 
 <rect class="box" x="270" y="80" width="290" height="40" rx="8"/>
-<text x="415" y="105" text-anchor="middle">tokenizer → 18 token</text>
+<text x="415" y="105" text-anchor="middle">tokenizer → 18 tokens</text>
 <text class="s m" x="250" y="98" text-anchor="end">'3' ' ' '2' '8' ' -' '5' …</text>
-<text class="s" x="250" y="114" text-anchor="end">ตัวเลขถูกตัดทีละหลัก</text>
+<text class="s" x="250" y="114" text-anchor="end">numbers split digit by digit</text>
 <line class="ln" x1="415" y1="120" x2="415" y2="142" marker-end="url(#ar)"/>
 
 <rect class="box" x="270" y="144" width="290" height="46" rx="8"/>
 <text class="b" x="415" y="164" text-anchor="middle">embedding</text>
 <text class="m" x="415" y="181" text-anchor="middle">49,152 × 576</text>
-<text class="s" x="250" y="164" text-anchor="end">แต่ละ token → เวกเตอร์ 576 ค่า</text>
-<text class="s" x="250" y="180" text-anchor="end">(ใช้ตารางเดียวกับ lm_head)</text>
+<text class="s" x="250" y="164" text-anchor="end">each token → 576-value vector</text>
+<text class="s" x="250" y="180" text-anchor="end">(same table as lm_head)</text>
 <line class="ln" x1="415" y1="190" x2="415" y2="212" marker-end="url(#ar)"/>
 
 <!-- 30 layers, 14px each from y=214 -->
@@ -64,24 +64,24 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <text class="s" x="250" y="229" text-anchor="end">decoder layer 1</text>
 <!-- probe peak: layers 3-5 -->
 <path class="ln" style="stroke:var(--main)" d="M262 244 h-8 v40 h8"/>
-<text class="b tmain" x="246" y="260" text-anchor="end">อ่านตัวเลขเสร็จที่ layer 3–5</text>
-<text class="s" x="246" y="277" text-anchor="end">มุม R² 0.92 · ความเร็วหมุน 0.86</text>
-<text class="s" x="246" y="340" text-anchor="end">layer 6–30: ข้อมูลเกมค่อย ๆ จางลง</text>
-<text class="s" x="246" y="356" text-anchor="end">(มุม 0.86, ความเร็วหมุน 0.70 ที่ layer 30)</text>
+<text class="b tmain" x="246" y="260" text-anchor="end">numbers decoded by layers 3–5</text>
+<text class="s" x="246" y="277" text-anchor="end">angle R² 0.92 · spin 0.86</text>
+<text class="s" x="246" y="340" text-anchor="end">layers 6–30: game info slowly fades</text>
+<text class="s" x="246" y="356" text-anchor="end">(angle 0.86, spin 0.70 at layer 30)</text>
 <!-- gate: the last layer, layer 30 (index 29 in code), y = 214 + 29*14 -->
-<text class="b tacc" x="246" y="624" text-anchor="end">layer 30: +4 neuron ประตูใน MLP</text>
-<text class="s" x="246" y="640" text-anchor="end">(ในโค้ดคือ layers[29] เพราะนับจาก 0)</text>
+<text class="b tacc" x="246" y="624" text-anchor="end">layer 30: +4 gate neurons in MLP</text>
+<text class="s" x="246" y="640" text-anchor="end">(layers[29] in code, 0-indexed)</text>
 <line class="ln acc" x1="250" y1="626" x2="266" y2="626"/>
 
 <line class="ln" x1="415" y1="634" x2="415" y2="656" marker-end="url(#ar)"/>
 <rect class="box" x="270" y="658" width="290" height="36" rx="8"/>
-<text x="415" y="681" text-anchor="middle">final RMSNorm → h (576 ค่า)</text>
+<text x="415" y="681" text-anchor="middle">final RMSNorm → h (576 values)</text>
 <line class="ln" x1="415" y1="694" x2="415" y2="716" marker-end="url(#ar)"/>
 
 <rect class="box" x="270" y="718" width="290" height="70" rx="8"/>
 <text class="b" x="300" y="740">lm_head</text>
 <text class="m" x="300" y="758">576 → 49,152</text>
-<text class="s" x="300" y="776">1 แถวต่อ 1 token</text>
+<text class="s" x="300" y="776">1 row per token</text>
 <g>
  <rect x="430" y="728" width="110" height="7" class="soft"/>
  <rect x="430" y="738" width="110" height="7" class="soft"/>
@@ -90,20 +90,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  <rect x="430" y="766" width="110" height="7" style="fill:var(--acc)"/>
  <rect x="430" y="775" width="110" height="7" style="fill:var(--acc)"/>
 </g>
-<text class="b tacc" x="250" y="748" text-anchor="end">แก้ 4 แถว "0" "1" "2" "3"</text>
+<text class="b tacc" x="250" y="748" text-anchor="end">edit 4 rows "0" "1" "2" "3"</text>
 <text class="s" x="250" y="764" text-anchor="end">CartPole / MountainCar / LunarLander</text>
 <text class="s" x="250" y="780" text-anchor="end">(ridge + DAgger)</text>
 <line class="ln" x1="415" y1="788" x2="415" y2="810" marker-end="url(#ar)"/>
 
 <rect class="box" x="270" y="812" width="290" height="46" rx="8"/>
-<text x="415" y="832" text-anchor="middle">คะแนน 49,152 token</text>
-<text class="m" x="415" y="849" text-anchor="middle">เลือกสูงสุดใน "0" "1" "2" "3"</text>
-<text class="s" x="250" y="840" text-anchor="end">→ action ของเกม</text>
+<text x="415" y="832" text-anchor="middle">scores for 49,152 tokens</text>
+<text class="m" x="415" y="849" text-anchor="middle">argmax over "0" "1" "2" "3"</text>
+<text class="s" x="250" y="840" text-anchor="end">→ game action</text>
 
 <!-- ===== right: one decoder layer opened up ===== -->
 <path class="ln" style="stroke-dasharray:5 5;stroke:var(--mute)" d="M560 632 L640 650 M560 620 L640 120"/>
 <rect x="640" y="90" width="580" height="800" rx="14" style="fill:none;stroke:var(--mute);stroke-dasharray:6 6"/>
-<text class="b" x="660" y="116">ข้างใน decoder layer หนึ่งชั้น (ทุกชั้นเหมือนกัน · ราว 3.54 ล้าน weight)</text>
+<text class="b" x="660" y="116">Inside one decoder layer (all layers identical · about 3.54 million weights)</text>
 
 <!-- residual stream -->
 <line class="ln" x1="700" y1="140" x2="700" y2="866" marker-end="url(#ar)" style="stroke-width:3"/>
@@ -116,9 +116,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <rect class="box" x="898" y="152" width="300" height="116" rx="8"/>
 <text class="b" x="914" y="176">self-attention</text>
 <text class="m" x="914" y="198">Q 576→576 · 9 head × 64</text>
-<text class="m" x="914" y="216">K,V 576→192 · 3 head (แชร์)</text>
+<text class="m" x="914" y="216">K,V 576→192 · 3 heads (shared)</text>
 <text class="m" x="914" y="234">RoPE · O 576→576</text>
-<text class="s" x="914" y="256">ดึงข้อมูลจาก token ก่อนหน้า (เช่น ตัวเลข → ':')</text>
+<text class="s" x="914" y="256">pulls info from earlier tokens (e.g. digits → ':')</text>
 <path class="ln" d="M1048 268 V300 H720" marker-end="url(#ar)"/>
 <circle cx="700" cy="300" r="14" class="box"/><text x="700" y="305" text-anchor="middle" class="b">+</text>
 
@@ -128,7 +128,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <text class="m s" x="809" y="404" text-anchor="middle">= x</text>
 <line class="ln" x1="864" y1="370" x2="896" y2="370" marker-end="url(#ar)"/>
 <rect class="box" x="898" y="330" width="300" height="420" rx="8"/>
-<text class="b" x="914" y="354">MLP (1,536 neuron)</text>
+<text class="b" x="914" y="354">MLP (1,536 neurons)</text>
 
 <rect class="soft" x="914" y="370" width="126" height="54" rx="6"/>
 <text class="m" x="977" y="392" text-anchor="middle">gate_proj</text><text class="m s" x="977" y="410" text-anchor="middle">576→1536</text>
@@ -146,29 +146,29 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- gate neurons -->
 <rect x="914" y="636" width="268" height="102" rx="8" style="fill:none;stroke:var(--acc);stroke-width:2.2"/>
-<text class="b tacc" x="928" y="658">+4 neuron ประตู (layer 30 เท่านั้น)</text>
+<text class="b tacc" x="928" y="658">+4 gate neurons (layer 30 only)</text>
 <text class="m" x="928" y="678">1536 → 1540</text>
-<text class="s" x="928" y="697">gate = "นี่คือข้อความเกมไหม" (ridge)</text>
-<text class="s" x="928" y="714">up = สูตรอ่านคำตอบ (ridge + DAgger)</text>
-<text class="s" x="928" y="731">down = ทิศที่ lm_head อ่านเป็น "0"–"3"</text>
+<text class="s" x="928" y="697">gate = "is this game text?" (ridge)</text>
+<text class="s" x="928" y="714">up = answer read-out (ridge + DAgger)</text>
+<text class="s" x="928" y="731">down = directions lm_head reads as "0"–"3"</text>
 
 <path class="ln" d="M1048 750 V790 H720" marker-end="url(#ar)"/>
 <circle cx="700" cy="790" r="14" class="box"/><text x="700" y="795" text-anchor="middle" class="b">+</text>
-<text class="s" x="720" y="850">ออกไป layer ถัดไป (หรือ final RMSNorm หลัง layer 30)</text>
+<text class="s" x="720" y="850">to the next layer (or final RMSNorm after layer 30)</text>
 </g>
 </svg>
-<figcaption>SmolLM2-135M เป็นโครงแบบ Llama: hidden 576, 30 layer, attention 9 head (K/V แชร์ 3 head), MLP 1,536 neuron ต่อชั้น, คลังคำ 49,152 token, embedding กับ lm_head ใช้ตารางเดียวกัน (สคริปต์แยกออกก่อนแก้ lm_head) ค่าทั้งหมดมาจาก config.json ของโมเดล</figcaption>
+<figcaption>SmolLM2-135M is a Llama-style model: hidden size 576, 30 layers, 9 attention heads (K/V shared across 3 heads), 1,536 MLP neurons per layer, a 49,152-token vocabulary, and tied embedding / lm_head weights (the scripts untie them before editing lm_head). All values come from the model's config.json.</figcaption>
 </figure>
 
 <div class="scroll"><table>
-<thead><tr><th>ส่วน</th><th>ขนาด</th><th>จำนวน weight</th><th>ที่เราทำกับมัน</th></tr></thead>
+<thead><tr><th>Part</th><th>Shape</th><th>Weights</th><th>What we do with it</th></tr></thead>
 <tbody>
-<tr><td>embedding</td><td>49,152 × 576</td><td class="n">28.3 ล้าน</td><td>ไม่แตะ</td></tr>
-<tr><td>attention ต่อชั้น</td><td>Q, O 576×576 · K, V 576×192</td><td class="n">0.88 ล้าน</td><td>ไม่แตะ</td></tr>
-<tr><td>MLP ต่อชั้น</td><td>3 × 576×1536</td><td class="n">2.65 ล้าน</td><td>layer 30 (ชั้นสุดท้าย): เพิ่ม 4 neuron (6,912 weight)</td></tr>
-<tr><td>30 ชั้นรวม</td><td></td><td class="n">106.2 ล้าน</td><td>วัด R² ทุกชั้น · กำลังลองปิด neuron ทีละครึ่ง</td></tr>
-<tr><td>lm_head</td><td>576 → 49,152</td><td class="n">(ใช้ตาราง embedding)</td><td>แก้ 4 แถว + bias (2,308 ค่า)</td></tr>
-<tr><td><b>ทั้งโมเดล</b></td><td></td><td class="n"><b>≈ 134.5 ล้าน</b></td><td></td></tr>
+<tr><td>embedding</td><td>49,152 × 576</td><td class="n">28.3 M</td><td>untouched</td></tr>
+<tr><td>attention per layer</td><td>Q, O 576×576 · K, V 576×192</td><td class="n">0.88 M</td><td>untouched</td></tr>
+<tr><td>MLP per layer</td><td>3 × 576×1536</td><td class="n">2.65 M</td><td>layer 30 (last layer): add 4 neurons (6,912 weights)</td></tr>
+<tr><td>all 30 layers</td><td></td><td class="n">106.2 M</td><td>R² probed at every layer · trying to switch off neurons half at a time</td></tr>
+<tr><td>lm_head</td><td>576 → 49,152</td><td class="n">(shares embedding table)</td><td>edit 4 rows + bias (2,308 values)</td></tr>
+<tr><td><b>Whole model</b></td><td></td><td class="n"><b>≈ 134.5 M</b></td><td></td></tr>
 </tbody></table></div>
 </div>
 <script>

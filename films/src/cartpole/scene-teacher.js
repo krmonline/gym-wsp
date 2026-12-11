@@ -9,12 +9,12 @@ kit.scene('teacher', {
     }
     kit.stage.append(kit.h('<div class="ground"><div class="layer teacher-cam">' +
       '<svg class="art" viewBox="0 0 1920 1080"><g transform="translate(470 930) scale(.72)">' + W.track(-330, 330, 0) + '<g class="teacher-cartpos">' + W.cart('teacher-cart') + '</g></g></svg>' +
-      '<div class="chip" style="left:110px;top:400px;font-size:32px;border-color:var(--main)">ครู: K·สถานะ &gt; 0 ? ขวา : ซ้าย</div>' +
+      '<div class="chip" style="left:110px;top:400px;font-size:32px;border-color:var(--main)">teacher: K·state &gt; 0 ? right : left</div>' +
       '<div class="chip teacher-push" style="left:430px;top:510px;font-size:40px;border-color:var(--accent)">→</div>' +
       rows.join('') +
       '<div class="calm" style="left:960px;top:236px;width:880px;height:80px"></div>' +
-      '<div class="tag" style="left:1000px;top:250px;font-size:36px"><span class="teacher-n">3,000</span> สถานะ · h กับเฉลย</div>' +
-      '<div class="words" style="left:110px;top:90px;width:820px"><h2 class="line">ให้ครูเล่นให้ดู</h2><p class="sub teacher-sub">เก็บสถานะพร้อมเฉลย ขวา = +1 · ซ้าย = −1</p></div>' +
+      '<div class="tag" style="left:1000px;top:250px;font-size:36px"><span class="teacher-n">3,000</span> states · h and answer</div>' +
+      '<div class="words" style="left:110px;top:90px;width:820px"><h2 class="line">Let a teacher play</h2><p class="sub teacher-sub">States with answers: right = +1 · left = −1</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.teacher-cam'), pos: q('.teacher-cartpos'), pole: q('.teacher-cart-pole'), push: q('.teacher-push'),

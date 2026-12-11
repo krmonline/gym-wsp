@@ -20,13 +20,13 @@ kit.scene('data', {
         (p.rnd ? 'fill:var(--ground);stroke:' + c + ';stroke-width:2.5' : 'fill:' + c) + '"/>';
     });
     this.n = pts.length;
-    const rows = [['-52 3:', '2', '', '2'], ['-49 4:', '1', 'สุ่ม', '2'], ['-47 2:', '2', '', '2'], ['-46 -1:', '0', '', '0'], ['-50 -5:', '2', 'สุ่ม', '0']];
+    const rows = [['-52 3:', '2', '', '2'], ['-49 4:', '1', 'random', '2'], ['-47 2:', '2', '', '2'], ['-46 -1:', '0', '', '0'], ['-50 -5:', '2', 'random', '0']];
     const cell = (s, w, st) => '<span style="display:inline-block;width:' + w + 'px;' + (st || '') + '">' + s + '</span>';
     const col = (l) => l === '2' ? 'var(--main)' : 'var(--accent)';
-    let table = '<div class="tag" style="position:relative;font-size:28px;color:var(--ink)">' + cell('ข้อความ', 210) + cell('h จากโมเดล', 270) + cell('ที่กดจริง', 200) + cell('เฉลยครู', 160) + '</div>';
+    let table = '<div class="tag" style="position:relative;font-size:28px;color:var(--ink)">' + cell('prompt', 210) + cell('h from model', 270) + cell('pressed', 200) + cell('teacher', 160) + '</div>';
     rows.forEach((w) => {
       table += '<div class="mono data-row" style="font-size:36px;line-height:58px;border-top:2px solid var(--soft)">' +
-        cell(w[0], 210) + cell('[576 ค่า]', 270, 'font-size:28px;color:var(--mid)') +
+        cell(w[0], 210) + cell('[576 values]', 270, 'font-size:28px;color:var(--mid)') +
         cell(w[1] + (w[2] ? ' <span style="font-size:26px">' + w[2] + '</span>' : ''), 200, w[2] ? 'color:var(--faint);text-decoration:line-through' : '') +
         cell('"' + w[3] + '"', 160, 'font-weight:700;color:' + col(w[3])) + '</div>';
     });
@@ -35,14 +35,14 @@ kit.scene('data', {
         '<rect x="110" y="330" width="780" height="630" rx="16" style="fill:color-mix(in srgb, var(--ground) 80%, var(--soft));stroke:var(--faint);stroke-width:3"/>' +
         '<line x1="130" x2="870" y1="645" y2="645" style="stroke:var(--second);stroke-width:3;stroke-dasharray:12 10"/>' +
         '<g class="data-dots">' + dots + '</g></svg>' +
-      '<div class="tag data-ax" style="left:130px;top:345px;font-size:28px;color:var(--main)">ความเร็ว &gt; 0 → เฉลย "2"</div>' +
-      '<div class="tag data-ax" style="left:130px;top:905px;font-size:28px;color:var(--accent)">ความเร็ว &lt; 0 → เฉลย "0"</div>' +
-      '<div class="tag data-ax" style="left:700px;top:655px;font-size:26px;color:var(--ink)">ตำแหน่ง →</div>' +
-      '<div class="tag data-leg" style="left:110px;top:985px;font-size:28px;color:var(--ink)">● ครูขับ   ○ สุ่มกด 25%   · สี = เฉลยของครู</div>' +
+      '<div class="tag data-ax" style="left:130px;top:345px;font-size:28px;color:var(--main)">velocity &gt; 0 → answer "2"</div>' +
+      '<div class="tag data-ax" style="left:130px;top:905px;font-size:28px;color:var(--accent)">velocity &lt; 0 → answer "0"</div>' +
+      '<div class="tag data-ax" style="left:700px;top:655px;font-size:26px;color:var(--ink)">position →</div>' +
+      '<div class="tag data-leg" style="left:110px;top:985px;font-size:28px;color:var(--ink)">● teacher  ○ random 25%  · colour = answer</div>' +
       '<div class="words" style="left:960px;top:340px;width:860px;gap:0">' + table + '</div>' +
-      '<p class="sub data-note" style="position:absolute;left:960px;top:720px;width:860px;margin:0;font-size:30px">สุ่มกดก็จริง แต่เฉลยมาจากครูเสมอ</p>' +
-      '<div class="words" style="left:960px;top:800px;width:860px;gap:4px"><div class="big data-n">0</div><p class="sub" style="font-size:30px">สถานะพร้อมเฉลย → ใช้ตั้งเป้าในฉากถัดไป</p></div>' +
-      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">เก็บข้อมูล: ครูขับ แล้วเฉลยทุกสถานะ</h2><p class="sub data-sub">ไม่ใช่การเทรน — แค่ทำตารางคำถามพร้อมเฉลยไว้ก่อน</p></div>' +
+      '<p class="sub data-note" style="position:absolute;left:960px;top:720px;width:860px;margin:0;font-size:30px">Random press, but the teacher’s answer is kept</p>' +
+      '<div class="words" style="left:960px;top:800px;width:860px;gap:4px"><div class="big data-n">0</div><p class="sub" style="font-size:30px">labelled states → used to set targets next</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">Collect data: teacher labels every state</h2><p class="sub data-sub">Not training — just a table of questions with answers</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
     Object.assign(this, { cam: q('.data-cam'), dots: qa('.data-dots circle'), ax: qa('.data-ax'), leg: q('.data-leg'), rows: qa('.data-row'),

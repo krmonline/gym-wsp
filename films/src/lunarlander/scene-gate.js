@@ -14,10 +14,10 @@ kit.scene('gate', {
       '<div class="chip gate-g" style="left:0;top:604px;font-size:36px">3 28 -5 -12 1 0 0 0:</div>' +
       '<div class="chip gate-a" style="left:1480px;top:604px;font-size:36px;border-color:var(--main);color:var(--main)">→ "2"</div>' +
       '<div class="chip gate-x" style="left:0;top:844px;font-size:36px">The capital of France is</div>' +
-      '<div class="tag gate-xo" style="left:1320px;top:950px;color:var(--ink)">ผ่านไปตามเดิม</div>' +
+      '<div class="tag gate-xo" style="left:1320px;top:950px;color:var(--ink)">passes through unchanged</div>' +
       '<div class="chip gate-f" style="left:' + (gx - 250) + 'px;top:360px;font-size:32px;box-shadow:none;border-style:dashed">SiLU(g·x) × (u·x)</div>' +
-      '<div class="words" style="left:110px;top:80px;width:900px"><h2 class="line">neuron ประตู</h2><p class="sub gate-sub">เพิ่ม 4 neuron ใน layer 30 ประตู g เปิดเฉพาะข้อความเกม</p></div>' +
-      '<div class="words gate-res" style="right:110px;top:80px;align-items:flex-end;gap:6px"><div class="big" style="font-size:120px">14/20</div><p class="sub">ลงจอด (เกมใหม่ 21/50)</p><p class="sub" style="color:var(--main)">ข้อความคงเดิม 99.8%</p></div>' +
+      '<div class="words" style="left:110px;top:80px;width:900px"><h2 class="line">Gate neurons</h2><p class="sub gate-sub">Add 4 neurons to layer 30; gate g opens only on game prompts</p></div>' +
+      '<div class="words gate-res" style="right:110px;top:80px;align-items:flex-end;gap:6px"><div class="big" style="font-size:120px">14/20</div><p class="sub">landed (fresh games 21/50)</p><p class="sub" style="color:var(--main)">text unchanged 99.8%</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.gate-cam'), arm: q('.gate-arm'), g: q('.gate-g'), a: q('.gate-a'), x: q('.gate-x'), xo: q('.gate-xo'), f: q('.gate-f'),

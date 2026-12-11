@@ -1,10 +1,10 @@
 # gym-wsp: an LLM plays Gymnasium games through Weight-Space Programming
 
-**English** · [ภาษาไทย](README.th.md)
+**English** · [ภาษาไทย](docs/th/README.md)
 
 A small LLM (SmolLM2-135M-Instruct) plays [Gymnasium](https://gymnasium.farama.org/) games **without gradient training**. Weights are written with a closed-form formula (ridge regression) so that the model imitates a "teacher": for the easy games a few rows of `lm_head` are edited; for LunarLander **neurons are added** to the MLP of layer 30 (the original weights are not touched).
 
-Inspired by: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) and [wisp](https://github.com/centillex-labs/wisp)
+Inspired by: [wisp](https://github.com/centillex-labs/wisp) by Ajarn Chanwit Kaewkasi (see [Credits](#credits)).
 
 ## Games so far
 
@@ -16,10 +16,22 @@ Inspired by: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog
 | LunarLander-v3 (game only) | 4 | layer-30 MLP +260 neurons, named-value prompt, DAgger with a GA teacher | 0/50 | **41/50**, no crashes (GA teacher 45/50) | ❌ 6.8% | [lunarlander/](lunarlander/README.md#named-prompt-rl-and-a-ga-teacher) |
 
 **Everything in one page: [`films/index.html`](films/index.html)** — open it in a browser. It links the slide deck, 4 explainer animations (with MP4),
-5 replay pages from real games (with MP4), 4 explanatory diagrams and the main results table. (The animations, deck and diagrams are in Thai.)
+5 replay pages from real games (with MP4), 4 explanatory diagrams and the main results table. The slide deck is in Thai; Thai copies of everything are in [`docs/th/`](docs/th/index.html).
 
 - Animations: source in `films/src/<film>/`, rebuild with `python films/build.py` (also writes the index page)
 - Animation MP4: `python films/render.py <film>` · replay MP4: `python films/render_replay.py <game or .html>` (needs playwright + ffmpeg)
+
+## Repository layout
+
+```
+cartpole/        CartPole: script, experiments/, replay page
+mountaincar/     MountainCar: script, replay page
+lunarlander/     LunarLander: scripts, saved edits (*.npz) and logs, replay pages, diagrams
+moe/             per-game router probe (mixture-of-experts idea)
+films/           overview page (index.html), animations and MP4s; films/src = animation source
+architecture.html  SmolLM2-135M architecture and where the edits sit
+docs/th/         Thai versions of the READMEs, animations, replays and diagrams
+```
 
 ## Install
 
@@ -58,3 +70,8 @@ lunar margin +4.58, CartPole +0.49, MountainCar −2.30 (fooled by a text about 
 - MoE: routers must first separate from ordinary text, then build a CartPole expert that coexists with the lunar one
 - LunarLander: combine text preservation (the gate approach) with the game-only recipe
 - Find where to edit with gradient attribution or by switching off half the neurons at a time (group testing)
+
+## Credits
+
+- **Ajarn Chanwit Kaewkasi** — [Wisp: a language for Weight Space Programming](https://github.com/centillex-labs/wisp). The approach in this repo (closed-form weight edits, control prompts as in `strawberry.wisp`) follows Ajarn Chanwit's work and teaching.
+- Model: [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Hugging Face) · games: [Gymnasium](https://gymnasium.farama.org/) (Farama Foundation)

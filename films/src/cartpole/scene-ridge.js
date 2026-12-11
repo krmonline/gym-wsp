@@ -17,11 +17,11 @@ kit.scene('ridge', {
         '<g class="ridge-dots">' + dots + '</g>' +
         '<g class="ridge-sep" transform="translate(1350 600)"><path d="M-520 0 H520" style="stroke:var(--second);stroke-width:7;stroke-linecap:round"/><path d="M-520 0 H520" style="stroke:var(--ground);stroke-width:2;stroke-dasharray:14 18"/></g>' +
       '</svg>' +
-      '<div class="tag ridge-up" style="left:960px;top:290px;font-size:34px;color:var(--main)">ขวา +1</div>' +
-      '<div class="tag ridge-dn" style="left:1590px;top:870px;font-size:34px;color:var(--accent)">ซ้าย −1</div>' +
+      '<div class="tag ridge-up" style="left:960px;top:290px;font-size:34px;color:var(--main)">right +1</div>' +
+      '<div class="tag ridge-dn" style="left:1590px;top:870px;font-size:34px;color:var(--accent)">left −1</div>' +
       '<div class="chip ridge-f" style="left:1440px;top:420px;font-size:40px">a·h + b</div>' +
-      '<div class="words" style="left:110px;top:90px;width:760px"><h2 class="line">หาสูตรอ่านคำตอบจาก h</h2><p class="sub ridge-sub">แก้สมการครั้งเดียว 0.01 วินาที ไม่ต้องวนเทรน</p></div>' +
-      '<div class="words ridge-score" style="left:110px;top:600px;width:760px"><div class="big ridge-n">99.2%</div><p class="sub">ตรงกับครู บนสถานะที่ไม่ได้ใช้หาสูตร</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:760px"><h2 class="line">A formula that reads the answer from h</h2><p class="sub ridge-sub">One equation solve, 0.01 s, no training loop</p></div>' +
+      '<div class="words ridge-score" style="left:110px;top:600px;width:760px"><div class="big ridge-n">99.2%</div><p class="sub">match the teacher on held-out states</p></div>' +
       '</div><div class="edge"></div></div>'));
     const q = (s) => kit.stage.querySelector(s);
     Object.assign(this, { cam: q('.ridge-cam'), dots: [...kit.stage.querySelectorAll('.ridge-dots circle')], sep: q('.ridge-sep'), f: q('.ridge-f'),

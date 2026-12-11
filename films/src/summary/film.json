@@ -1,14 +1,14 @@
 {
  "order": 4,
- "title": "สรุป: LLM 135M เล่นเกมด้วยการแก้ weight",
+ "title": "Summary: a 135M LLM plays games by editing weights",
  "scenes": [
-  {"id": "title", "name": "เริ่ม", "dur": 4.5},
-  {"id": "games", "name": "สามเกม", "dur": 6},
-  {"id": "digits", "name": "ตัวเลข", "dur": 6.5},
-  {"id": "named", "name": "ใส่ชื่อ", "dur": 6},
+  {"id": "title", "name": "Start", "dur": 4.5},
+  {"id": "games", "name": "Three games", "dur": 6},
+  {"id": "digits", "name": "Numbers", "dur": 6.5},
+  {"id": "named", "name": "Named values", "dur": 6},
   {"id": "rl", "name": "RL", "dur": 6},
-  {"id": "ga", "name": "ครู GA", "dur": 6.5},
-  {"id": "ladder", "name": "ผลรวม", "dur": 7},
-  {"id": "lessons", "name": "บทเรียน", "dur": 7}
+  {"id": "ga", "name": "GA teacher", "dur": 6.5},
+  {"id": "ladder", "name": "Results", "dur": 7},
+  {"id": "lessons", "name": "Lessons", "dur": 7}
  ]
 }

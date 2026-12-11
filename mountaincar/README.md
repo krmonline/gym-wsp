@@ -1,6 +1,6 @@
 # MountainCar: 3 actions, and ordinary text kept intact
 
-**English** · [ภาษาไทย](README.th.md)
+**English** · [ภาษาไทย](../docs/th/mountaincar.md)
 
 Follows [CartPole](../cartpole/README.md) with the same model (SmolLM2-135M-Instruct), again editing only rows of `lm_head`.
 
@@ -38,5 +38,5 @@ mountaincar_wsp.py              main script
 mountaincar_replay.html         before/after animation (seed 1001: times out at 200 steps → flag at step 105)
 record_replay.py                rebuild the animation page (any seed)
 replay_template.html            template of the animation page
-motion/                         source of the explainer animation (see motion/README.md)
+                                explainer animation: ../films/mountaincar.html (source ../films/src/mountaincar/)
 ```
