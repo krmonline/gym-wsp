@@ -1,17 +1,19 @@
-# แอนิเมชันอธิบาย CartPole (31 วินาที)
+# CartPole explainer animation (31 s)
 
-ดูได้ที่ https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA (ตอนนี้เป็น private ของเจ้าของ แชร์ได้จากหน้านั้น)
+**English** · [ภาษาไทย](README.th.md)
 
-โฟลเดอร์นี้คือ source ของแอนิเมชัน เขียนเป็น HTML/CSS/JS สำหรับตัวเล่น Motion (ใช้ `kit.scene`, `kit.score`) เปิดตรงจากไฟล์ไม่ได้ ถ้าต้องการไฟล์วิดีโอ ให้กด Export บนหน้า artifact (MP4 หรือ GIF) แล้วนำไฟล์มาใส่ไว้ที่นี่
+View at https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA (currently private to its owner; it can be shared from that page). A standalone copy is `films/cartpole.html` / `films/cartpole.mp4`.
 
-| ไฟล์ | เนื้อหา |
+This folder is the animation's source, written in HTML/CSS/JS for the Motion player (using `kit.scene`, `kit.score`); it cannot be opened directly as a file.
+
+| File | Contents |
 |---|---|
-| `scenes.json` | ลำดับฉาก ความยาว ฟอนต์ และคำอธิบายแต่ละฉาก |
-| `base.css` | สี (4 สีหลัก) และสไตล์ตัวอักษร |
-| `shared.js` | ภาพที่ใช้ซ้ำ: รถกับเสา, ราง, โมเดล 30 layer, เวกเตอร์ h, lm_head |
-| `scene-*.js` | 6 ฉาก: game → before → teacher → ridge → write → after |
-| `score.js` | ดนตรีและเสียงประกอบ |
+| `scenes.json` | scene order, durations, fonts and a description of each scene |
+| `base.css` | colours (4 main colours) and type styles |
+| `shared.js` | reused drawings: cart and pole, track, 30-layer model, vector h, lm_head |
+| `scene-*.js` | 6 scenes: game → before → teacher → ridge → write → after |
+| `score.js` | music and sound effects |
 
-ตัวเลขในแอนิเมชันมาจากการรันจริง (27.6 step, 99.2%, 576, 30 layer, 49,152, 500/500) ส่วนภาพวาดขึ้นใหม่เพื่ออธิบาย
+The numbers in the animation come from real runs (27.6 steps, 99.2%, 576, 30 layers, 49,152, 500/500); the drawings are made for explanation.
 
-**ข้อควรรู้:** ในฉาก `write` สมการเขียนว่า `คะแนน"1" − คะแนน"0" = gain × (a·h + b)` สมการเต็มมีส่วนต่างเดิมของโมเดล `(W₁ − W₀)·h` บวกอยู่ด้วย ซึ่งมีค่าเล็กเมื่อเทียบกับ gain × (a·h + b) ดู `experiments/gain.py`
+**Note:** the `write` scene shows `score"1" − score"0" = gain × (a·h + b)`. The full equation also adds the model's own difference `(W₁ − W₀)·h`, which is small compared with gain × (a·h + b); see `experiments/gain.py`.

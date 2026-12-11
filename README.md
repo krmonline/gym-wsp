@@ -1,61 +1,60 @@
-# gym-wsp: ให้ LLM เล่นเกม Gymnasium ด้วย Weight-Space Programming
+# gym-wsp: an LLM plays Gymnasium games through Weight-Space Programming
 
-ให้ LLM ขนาดเล็ก (SmolLM2-135M-Instruct) เล่นเกมใน [Gymnasium](https://gymnasium.farama.org/) โดย**ไม่เทรนด้วย gradient** เขียน weight ด้วยสูตร closed-form (ridge regression) ให้โมเดลเลียนแบบ "ครู": เกมง่ายแก้ไม่กี่แถวของ `lm_head` ส่วน LunarLander **เพิ่ม neuron** เข้า MLP ของ layer 30 (weight เดิมไม่ถูกแตะ)
+**English** · [ภาษาไทย](README.th.md)
 
-แนวคิดอ้างอิง: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) และ [wisp](https://github.com/centillex-labs/wisp)
+A small LLM (SmolLM2-135M-Instruct) plays [Gymnasium](https://gymnasium.farama.org/) games **without gradient training**. Weights are written with a closed-form formula (ridge regression) so that the model imitates a "teacher": for the easy games a few rows of `lm_head` are edited; for LunarLander **neurons are added** to the MLP of layer 30 (the original weights are not touched).
 
-## เกมที่ทำแล้ว
+Inspired by: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) and [wisp](https://github.com/centillex-labs/wisp)
 
-| เกม | action | แก้ lm_head | ก่อนแก้ | หลังแก้ | ข้อความทั่วไปยังเหมือนเดิม | รายละเอียด |
+## Games so far
+
+| Game | actions | What is written | Before | After | Ordinary text unchanged | Details |
 |---|---|---|---|---|---|---|
-| CartPole-v1 | 2 | 2 แถว + bias | 27.6 step | **500/500** | ❌ เสียทุกข้อที่ทดสอบ | [cartpole/](cartpole/README.md) |
-| MountainCar-v0 | 3 | 3 แถว + bias | ถึงธง 0/10 | **ถึงธง 10/10** | ✓ 93.7% (มีข้อห้าม) | [mountaincar/](mountaincar/README.md) |
-| LunarLander-v3 | 4 | MLP layer 30 +4 neuron ประตู, DAgger | ลงจอด 0/20 | **ลงจอด 14/20** (50 เกมใหม่: 21/50) | ✓ 99.8% | [lunarlander/](lunarlander/README.md) |
-| LunarLander-v3 (เกมอย่างเดียว) | 4 | MLP layer 30 +260 neuron, prompt มีชื่อค่า, DAgger กับครู GA | 0/50 | **41/50** ไม่ตกเลย (ครู GA 45/50) | ❌ 6.8% | [lunarlander/](lunarlander/README.md#prompt-มีชื่อค่า-rl-และครู-ga) |
+| CartPole-v1 | 2 | 2 rows of lm_head + bias | 27.6 steps | **500/500** | ❌ every tested prompt broken | [cartpole/](cartpole/README.md) |
+| MountainCar-v0 | 3 | 3 rows of lm_head + bias | flag 0/10 | **flag 10/10** | ✓ 93.7% (with controls) | [mountaincar/](mountaincar/README.md) |
+| LunarLander-v3 | 4 | layer-30 MLP +4 gate neurons, DAgger | landed 0/20 | **landed 14/20** (50 fresh games: 21/50) | ✓ 99.8% | [lunarlander/](lunarlander/README.md) |
+| LunarLander-v3 (game only) | 4 | layer-30 MLP +260 neurons, named-value prompt, DAgger with a GA teacher | 0/50 | **41/50**, no crashes (GA teacher 45/50) | ❌ 6.8% | [lunarlander/](lunarlander/README.md#named-prompt-rl-and-a-ga-teacher) |
 
-**หน้ารวมทั้งหมด: [`films/index.html`](films/index.html)** เปิดในเบราว์เซอร์ได้เลย มีลิงก์สไลด์, Motion 4 เรื่อง (พร้อม MP4),
-หน้าเล่นซ้ำจากเกมจริง 5 หน้า (พร้อม MP4), ภาพอธิบาย 4 ภาพ และตารางผลหลัก
+**Everything in one page: [`films/index.html`](films/index.html)** — open it in a browser. It links the slide deck, 4 explainer animations (with MP4),
+5 replay pages from real games (with MP4), 4 explanatory diagrams and the main results table. (The animations, deck and diagrams are in Thai.)
 
-- Motion: source อยู่ใน `films/src/<เรื่อง>/` สร้างใหม่ด้วย `python films/build.py` (เขียนหน้า index ด้วย)
-- MP4 ของ Motion: `python films/render.py <เรื่อง>` · MP4 ของหน้าเล่นซ้ำ: `python films/render_replay.py <เกม หรือ .html>` (ต้องมี playwright + ffmpeg)
+- Animations: source in `films/src/<film>/`, rebuild with `python films/build.py` (also writes the index page)
+- Animation MP4: `python films/render.py <film>` · replay MP4: `python films/render_replay.py <game or .html>` (needs playwright + ffmpeg)
 
-## ติดตั้ง
+## Install
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-แต่ละเกมรันจากโฟลเดอร์ของตัวเอง ดูคำสั่งใน README ของแต่ละโฟลเดอร์
+Each game runs from its own folder; see the commands in that folder's README.
 
-## สิ่งที่ได้เรียนรู้
+## Lessons
 
-1. **h มีข้อมูลสถานะเกมอยู่แล้ว** สูตรเส้นตรงอ่านออกได้ 99–100% การแก้ weight แค่เปิดทางให้ข้อมูลนั้นออกมาเป็นคำตอบ
-2. **แก้น้อยไม่ได้แปลว่ากระทบน้อย** CartPole แก้แค่ 2 แถว แต่ข้อความทั่วไปเสียทุกข้อที่ทดสอบ
-3. **ข้อห้ามจากข้อความทั่วไปช่วยได้มาก** ใน MountainCar เกมยังชนะเท่าเดิม และข้อความทั่วไปกลับมาเกือบเหมือนเดิม
-4. **โมเดลเลียนแบบครู จึงเก่งได้ไม่เกินครู**
+1. **h already holds the game state.** A linear readout recovers it 99–100%. Writing weights only opens a path for that information to come out as an answer.
+2. **A small edit is not a small effect.** CartPole edits only 2 rows, yet every tested ordinary prompt breaks.
+3. **Controls from ordinary text help a lot.** In MountainCar the game still wins every time and ordinary text comes back almost unchanged.
+4. **The model imitates the teacher, so it cannot beat the teacher.**
+5. **Harder games need a feedback loop.** A one-shot LunarLander edit crashes every game; the model has to fly itself while the teacher labels the states it reaches (DAgger).
+6. **Gate neurons solve what lm_head cannot.** lm_head is linear, so it trades game for text; the SiLU in the MLP can "switch on only for game prompts", so both are kept.
+7. **The teacher is the student's ceiling.** Moving from the heuristic teacher (43/50) to a GA teacher (45/50) lifts the student from 35 to 41 with no crashes. RL from the game score alone did not help (35 → 31).
+8. **Naming the values in the prompt helps the model read.** `x=3 y=28 …` beats bare numbers (25 → 35 of 50).
 
-5. **เกมยากขึ้นต้องมี feedback loop** LunarLander แก้ครั้งเดียวตกทุกเกม ต้องให้โมเดลขับเองแล้วครูเฉลยสถานะที่ไปเจอ (DAgger)
+## Per-game MoE (early experiment)
 
-6. **neuron ประตูแก้ปัญหาที่ lm_head แก้ไม่ได้** lm_head เป็นเส้นตรงจึงต้องแลกเกมกับข้อความ ส่วน SiLU ใน MLP ทำ "เปิดเฉพาะข้อความเกม" ได้ จึงได้ทั้งสองอย่าง
-
-7. **ครูเป็นเพดานของนักเรียน** เปลี่ยนครูจาก heuristic (43/50) เป็น GA (45/50) นักเรียนขึ้นจาก 35 เป็น 41 และไม่ตกเลย ส่วน RL จากคะแนนเกมอย่างเดียวไม่ช่วย (35 → 31)
-8. **บอกชื่อค่าใน prompt ช่วยโมเดลอ่าน** `x=3 y=28 …` ดีกว่าตัวเลขเรียงกัน (25 → 35 จาก 50)
-
-## MoE ตามเกม (เริ่มทดลอง)
-
-แนวคิด: แต่ละเกมมีกลุ่ม neuron ของตัวเอง (expert) และ router ที่ดูจาก prompt ว่าเป็นเกมอะไร
-`moe/router_probe.py` หาทิศ router ของแต่ละเกมด้วย ridge แล้ววัดว่าแยกได้ไหมบนประโยคที่ไม่เคยเห็น
+Idea: each game gets its own block of neurons (an expert) and a router that reads from the prompt which game it is.
+`moe/router_probe.py` fits a router direction per game with ridge and measures whether it separates on phrasings it has never seen.
 
 ```
-python moe/router_probe.py --gen 2000 --kv 1000   # เพิ่มข้อความทั่วไป 2000 + key=value 1000 เป็นตัวอย่างลบ
+python moe/router_probe.py --gen 2000 --kv 1000   # add 2,000 ordinary texts + 1,000 key=value records as negatives
 ```
 
-ผลล่าสุด (layer 30): เกมแยกจากกันได้ชัดเสมอ (ห่าง 7–14) แต่แยกจากข้อความทั่วไปยังไม่พอ:
-ลูน่า margin +4.58, CartPole +0.49, MountainCar −2.30 (โดนข้อความเรื่องกฎรหัสผ่านหลอก)
+Latest result (layer 30): the games always separate clearly from each other (gap 7–14), but not yet well enough from ordinary text:
+lunar margin +4.58, CartPole +0.49, MountainCar −2.30 (fooled by a text about password rules).
 
-## ต่อไป
+## Next
 
-- MoE: router ต้องแยกจากข้อความทั่วไปให้ได้ก่อน แล้วสร้าง expert CartPole ให้อยู่ร่วมกับลูน่า
-- LunarLander: รวมการรักษาข้อความทั่วไป (แบบประตู) เข้ากับสูตรเกมอย่างเดียว
-- หาตำแหน่งที่ควรแก้ด้วย gradient attribution หรือปิด neuron ทีละครึ่ง (group testing)
+- MoE: routers must first separate from ordinary text, then build a CartPole expert that coexists with the lunar one
+- LunarLander: combine text preservation (the gate approach) with the game-only recipe
+- Find where to edit with gradient attribution or by switching off half the neurons at a time (group testing)

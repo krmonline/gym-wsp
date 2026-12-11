@@ -1,81 +1,83 @@
-# CartPole ด้วย Weight-Space Programming
+# CartPole with Weight-Space Programming
 
-ให้ LLM ขนาดเล็ก (SmolLM2-135M-Instruct) เล่น CartPole โดย**ไม่เทรน** แก้แค่ 2 แถวของ `lm_head` (token `"0"` กับ `"1"`) ด้วยสูตร closed-form
+**English** · [ภาษาไทย](README.th.md)
 
-แนวคิดอ้างอิง: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) และ [wisp](https://github.com/centillex-labs/wisp)
+A small LLM (SmolLM2-135M-Instruct) plays CartPole **without training**: only 2 rows of `lm_head` (tokens `"0"` and `"1"`) are edited, with a closed-form formula.
 
-## วิธีรัน
+Inspired by: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) and [wisp](https://github.com/centillex-labs/wisp)
+
+## Run
 
 ```bash
 cd cartpole
-python cartpole_wsp.py --selftest   # เช็กสภาพแวดล้อมด้วยโมเดลสุ่มขนาดเล็ก (ไม่กี่วินาที)
-python cartpole_wsp.py              # ของจริง: ก่อนแก้ → แก้ → หลังแก้
-python ask.py --edit                # พิมพ์ถามโมเดล (ตัวเดิมไม่ต้องใส่ --edit)
+python cartpole_wsp.py --selftest   # check the environment with a tiny random model (a few seconds)
+python cartpole_wsp.py              # the real run: before edit → edit → after edit
+python ask.py --edit                # type prompts to the model (omit --edit for the original)
 ```
 
-## วิธีการ
+## Method
 
 ```
-ครู (K·q > 0) เล่นเกม → 3,000 สถานะ + เฉลย ±1
+teacher (K·q > 0) plays → 3,000 states + labels ±1
         ▼
-โมเดลเดิมอ่าน "0 3 2 10:" → h (576 ค่า หลัง layer 30 + final norm)
+original model reads "0 3 2 10:" → h (576 values after layer 30 + final norm)
         ▼
-ridge regression หา a (576), b  ให้  a·h + b ≈ เฉลย      (2,400 fit / 600 held-out)
+ridge regression finds a (576), b  so that  a·h + b ≈ label      (2,400 fit / 600 held out)
         ▼
-แถว "1" += a·gain/2,  แถว "0" −= a·gain/2,  bias ±gain·b/2 + lift
+row "1" += a·gain/2,  row "0" −= a·gain/2,  bias ±gain·b/2 + lift
         ▼
-logit("1") − logit("0") = (W₁−W₀)·h + gain·(a·h + b)  → > 0 ดันขวา
+logit("1") − logit("0") = (W₁−W₀)·h + gain·(a·h + b)  → > 0 push right
 ```
 
-- **ครู:** `0.1x + 0.5v + 5θ + 1ω > 0` เป็น linear controller ที่เขียนเอง เล่นได้ 500/500
-- **เกณฑ์ 0:** จุดกึ่งกลางของเฉลย ±1 (ใช้เฉลย 0/2 กับเกณฑ์ 1 ก็ได้ผลเหมือนกันทุกข้อ)
-- **gain 6:** สูตรครูต้องชนะความเห็นเดิม `(W₁−W₀)·h` จากข้อมูลคำนวณได้ว่าต้องใช้ ≈4.1 จึงจะชนะ 99%
-- **lift:** ยก "0"/"1" ให้ชนะ token อื่นทั้ง 49,150 ตัว
+- **Teacher:** `0.1x + 0.5v + 5θ + 1ω > 0`, a hand-written linear controller that scores 500/500
+- **Threshold 0:** the midpoint of the ±1 labels (labels 0/2 with threshold 1 give identical results)
+- **gain 6:** the teacher's formula must outvote the model's own opinion `(W₁−W₀)·h`; the data says ≈4.1 is needed to win 99% of the time
+- **lift:** raises "0"/"1" above all 49,150 other tokens
 
-## ผล (Apple Silicon, MPS)
+## Results (Apple Silicon, MPS)
 
-| | ก่อนแก้ | หลังแก้ |
+| | Before | After |
 |---|---|---|
-| step เฉลี่ย (5 episode, เต็ม 500) | 27.6 | **500** |
-| คำตอบอันดับหนึ่งไม่ใช่ "0"/"1" | 65% | 0% |
-| probe `a·h+b` ตรงกับครู (held-out) | | 99.2% |
-| โมเดลที่แก้แล้วตรงกับครู (held-out, รวม `(W₁−W₀)·h`) | 48.7% | 98.7% |
+| mean steps (5 episodes, max 500) | 27.6 | **500** |
+| top answer is not "0"/"1" | 65% | 0% |
+| probe `a·h+b` agrees with teacher (held out) | | 99.2% |
+| edited model agrees with teacher (held out, incl. `(W₁−W₀)·h`) | 48.7% | 98.7% |
 
-ความเร็ว: ตัดสินใจ 1 step ใช้ 11.9 ms บน MPS (84 step/s) และ 42 ms บน CPU ตัว ridge ใช้ 0.01 วินาที
+Speed: one decision takes 11.9 ms on MPS (84 steps/s) and 42 ms on CPU; the ridge solve takes 0.01 s.
 
-## ข้อจำกัดที่พบ
+## Limitations found
 
-**การแก้ 2 แถวกระทบทุกข้อความ ไม่ใช่แค่ตอนเล่นเกม** (`experiments/side_effects.py`)
+**Editing 2 rows affects every prompt, not just the game** (`experiments/side_effects.py`)
 
-| ข้อความ | โมเดลเดิม | แก้แล้ว (มี lift) | แก้แล้ว (ไม่มี lift) |
+| Prompt | Original | Edited (with lift) | Edited (no lift) |
 |---|---|---|---|
 | `The capital of Thailand is` | ` Bang` | `0` | `0` |
 | `1 + 1 =` | ` ` | `1` | `1` |
 | `def add(a, b): return` | ` a` | `1` | `1` |
 
-สาเหตุ: a ถูก fit จาก h ของข้อความแบบ `"0 3 2 10:"` เท่านั้น h ของข้อความอื่นต่างไปมาก `a·h` จึงออกมาใหญ่มาก ทางแก้ที่เป็นไปได้
-1. เก็บ a, b ไว้นอกโมเดล (probe) ไม่แตะ weight
-2. เก็บเป็น patch แยก (2×576 + 2 ค่า) แล้วสลับใช้
-3. ใส่ h ของข้อความทั่วไปเป็นข้อห้ามตอน fit (เป้า `a·h + b ≈ 0`) แบบ control prompt ใน `strawberry.wisp`
+Cause: a is fitted only on h of prompts like `"0 3 2 10:"`. The h of other text is very different, so `a·h` comes out very large. Possible fixes:
+1. Keep a, b outside the model (a probe), don't touch the weights
+2. Keep it as a separate patch (2×576 + 2 values) and swap it in
+3. Add h of ordinary text as controls in the fit (target `a·h + b ≈ 0`), like the control prompts in `strawberry.wisp`
 
-ข้อสังเกตอื่น
-- โมเดลเลียนแบบครู จึงเก่งได้ไม่เกินครู
-- wisp `with_head` ห้ามแก้ bias ถ้าจะทำใน wisp ต้องใส่ผลของ lift ไว้ในแถวแทน
+Other notes
+- The model imitates the teacher, so it cannot beat the teacher
+- wisp `with_head` does not allow editing the bias; in wisp the effect of lift must be folded into the rows
 
-**ทางที่ 3 ทดลองแล้วใน [MountainCar](../mountaincar/README.md):** ข้อความทั่วไปยังตอบเหมือนเดิม 93.7% (ไม่มีข้อห้ามได้ 41.4%)
+**Fix 3 was tried in [MountainCar](../mountaincar/README.md):** ordinary text still answers the same 93.7% of the time (41.4% without controls).
 
-## โครงสร้าง
+## Layout
 
 ```
-cartpole_wsp.py                 สคริปต์หลัก
-ask.py                          ถามโมเดล (สถานะเกม หรือข้อความอะไรก็ได้)
-cartpole_replay.html            ภาพเคลื่อนไหวเทียบก่อนกับหลังแก้ (episode seed 1000: 44 → 500 step)
-motion/                         source ของแอนิเมชันอธิบาย (ดู motion/README.md)
-experiments/                    รันจากโฟลเดอร์ cartpole/ เช่น python experiments/gain.py
-  common.py                     โหลดโมเดล, เก็บ 3,000 สถานะ, H
-  teacher_baselines.py          ครู vs ดูแค่มุมเสา vs สุ่ม vs ดันขวาตลอด
-  threshold.py                  ทำไมเกณฑ์ 0
-  gain.py                       gain ต้องใช้เท่าไร
-  side_effects.py               ผลกระทบต่อข้อความทั่วไป
-  record_replay.py              สร้าง cartpole_replay.html ใหม่
+cartpole_wsp.py                 main script
+ask.py                          ask the model (a game state or any text)
+cartpole_replay.html            before/after animation (episode seed 1000: 44 → 500 steps)
+motion/                         source of the explainer animation (see motion/README.md)
+experiments/                    run from cartpole/, e.g. python experiments/gain.py
+  common.py                     load model, collect 3,000 states, H
+  teacher_baselines.py          teacher vs pole-angle only vs random vs always right
+  threshold.py                  why threshold 0
+  gain.py                       how much gain is needed
+  side_effects.py               effect on ordinary text
+  record_replay.py              rebuild cartpole_replay.html
 ```
