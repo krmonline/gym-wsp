@@ -1,0 +1,54 @@
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 2946.05it/s]
+base: game_L30_named.npz (layer 30) frozen
+round 0: val solved 42/50 score  222.6  (46s)
+  collected 48 games (eps 0.15): solved 18/48, mean 113.3; buffer 10760 steps
+  return fit |Q - G| 26.5  (returns mean 35.3, sd 44.0); advantage spread 8.1 reward
+    beta  0.25: val solved 38/50 score  198.1
+    beta  0.50: val solved 33/50 score  181.5
+    beta  1.00: val solved 36/50 score  196.9
+    beta  2.00: val solved 17/50 score  107.2
+  no beta beats the current model: keep it
+round 1: val solved 42/50 score  222.6  (245s)
+  collected 48 games (eps 0.15): solved 18/48, mean 110.8; buffer 22924 steps
+  return fit |Q - G| 27.0  (returns mean 31.5, sd 43.7); advantage spread 7.2 reward
+    beta  0.25: val solved 40/50 score  209.2
+    beta  0.50: val solved 38/50 score  205.1
+    beta  1.00: val solved 37/50 score  191.0
+    beta  2.00: val solved 29/50 score  153.2
+  no beta beats the current model: keep it
+round 2: val solved 42/50 score  222.6  (453s)
+  collected 48 games (eps 0.15): solved 20/48, mean 117.0; buffer 36192 steps
+  return fit |Q - G| 29.6  (returns mean 29.9, sd 48.0); advantage spread 6.9 reward
+    beta  0.25: val solved 36/50 score  192.6
+    beta  0.50: val solved 41/50 score  214.5
+    beta  1.00: val solved 39/50 score  206.4
+    beta  2.00: val solved 33/50 score  174.1
+  no beta beats the current model: keep it
+round 3: val solved 42/50 score  222.6  (682s)
+  collected 48 games (eps 0.15): solved 21/48, mean 132.5; buffer 48729 steps
+  return fit |Q - G| 28.8  (returns mean 36.1, sd 42.3); advantage spread 6.0 reward
+    beta  0.25: val solved 35/50 score  182.4
+    beta  0.50: val solved 36/50 score  195.3
+    beta  1.00: val solved 39/50 score  211.2
+    beta  2.00: val solved 31/50 score  160.9
+  no beta beats the current model: keep it
+round 4: val solved 42/50 score  222.6  (906s)
+  collected 48 games (eps 0.15): solved 18/48, mean 102.5; buffer 59794 steps
+  return fit |Q - G| 32.3  (returns mean 31.9, sd 49.7); advantage spread 6.6 reward
+    beta  0.25: val solved 33/50 score  183.5
+    beta  0.50: val solved 40/50 score  212.6
+    beta  1.00: val solved 40/50 score  215.3
+    beta  2.00: val solved 30/50 score  144.6
+  no beta beats the current model: keep it
+round 5: val solved 42/50 score  222.6  (1109s)
+  collected 48 games (eps 0.15): solved 23/48, mean 124.3; buffer 73072 steps
+  return fit |Q - G| 29.2  (returns mean 32.8, sd 44.8); advantage spread 6.1 reward
+    beta  0.25: val solved 32/50 score  172.6
+    beta  0.50: val solved 43/50 score  229.0
+    beta  1.00: val solved 38/50 score  196.4
+    beta  2.00: val solved 32/50 score  169.5
+  step beta 0.5
+round 6: val solved 43/50 score  229.0  (1336s)
+[RL r6        ] score mean   169.0  solved (>=200) 31/50  crashed (<0) 6  steps 225  top token not an action 33%
+total 1360s
+saved rl_named.npz

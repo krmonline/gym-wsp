@@ -1,0 +1,14 @@
+{
+ "order": 4,
+ "title": "สรุป: LLM 135M เล่นเกมด้วยการแก้ weight",
+ "scenes": [
+  {"id": "title", "name": "เริ่ม", "dur": 4.5},
+  {"id": "games", "name": "สามเกม", "dur": 6},
+  {"id": "digits", "name": "ตัวเลข", "dur": 6.5},
+  {"id": "named", "name": "ใส่ชื่อ", "dur": 6},
+  {"id": "rl", "name": "RL", "dur": 6},
+  {"id": "ga", "name": "ครู GA", "dur": 6.5},
+  {"id": "ladder", "name": "ผลรวม", "dur": 7},
+  {"id": "lessons", "name": "บทเรียน", "dur": 7}
+ ]
+}

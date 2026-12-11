@@ -79,11 +79,16 @@ def main():
     p.add_argument("--watch", action="store_true", help="open a window and play the games one by one")
     p.add_argument("--verbose", action="store_true", help="with --watch: print the prompt and action every 25 steps")
     p.add_argument("--teacher", action="store_true", help="play the teacher instead of the model")
+    p.add_argument("--fmt", help="prompt format (prompt_formats.py); default: the one saved in the last edit, else plain")
     p.add_argument("--debug", action="store_true", help="print a traceback every 20 s without progress")
     p.add_argument("--text", help="compare the original and the edited model on this prompt")
     args = p.parse_args()
 
     import os
+    from prompt_formats import FORMATS
+    fmt = args.fmt or next((str(np.load(e)["fmt"]) for e in reversed(args.edits) if "fmt" in np.load(e).files), "plain")
+    ll.prompt = FORMATS[fmt]
+    stage(f"prompt format: {fmt}  e.g. {ll.prompt([3, 15, 1, -13, 5, 1, 0, 0])!r}")
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     stage(f"device {device}; HF_HUB_OFFLINE={os.environ.get('HF_HUB_OFFLINE', 'not set (will contact huggingface.co)')}")
     stage("loading tokenizer ...")

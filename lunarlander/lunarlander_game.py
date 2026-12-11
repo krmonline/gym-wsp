@@ -31,6 +31,7 @@ from transformers import AutoModelForCausalLM
 
 import lunarlander_gate as lg
 import lunarlander_wsp as ll
+from prompt_formats import FORMATS
 
 
 class Hooks:
@@ -112,6 +113,8 @@ def append_neurons(model, k, gate_rows, up_rows, down_cols):
 def apply_edit(model, path):
     """Rebuild a saved edit (from --save) on the model, so another layer can be fitted on top of it."""
     e = np.load(path)
+    if "fmt" in e.files:                               # the edit only works with the prompt format it was fitted on
+        ll.prompt = FORMATS[str(e["fmt"])]
     g, U, V, W = e["g"], e["U"], e["V"], e["W"]
     gr = np.vstack([np.tile(g, (4, 1)), e["gate_rows"]])
     ur = np.vstack([U.T, e["up_rows"]])
@@ -133,10 +136,16 @@ def main():
     p.add_argument("--eval-games", type=int, default=50)
     p.add_argument("--eval-seed", type=int, default=2000)
     p.add_argument("--seed", type=int, default=1, help="seed of the random neurons")
+    p.add_argument("--teacher", help="ga_teacher.py --save file to teach with, in place of gymnasium's heuristic")
+    p.add_argument("--fmt", default="plain", choices=list(FORMATS), help="how the numbers are written (prompt_formats.py)")
     p.add_argument("--base-edit", help="a saved edit (.npz) applied and frozen first; this run fits on top of it")
     p.add_argument("--save", help="write the edit and the log to this .npz")
     args = p.parse_args()
 
+    ll.prompt = FORMATS[args.fmt]                       # every prompt below goes through ll.prompt
+    if args.teacher:                                    # ll.expert is looked up at call time, here and in ll
+        from ga_teacher import Teacher
+        ll.expert = Teacher(args.teacher)
     torch.manual_seed(0)
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     tok = ll.HFTok(args.model)
@@ -231,7 +240,7 @@ def main():
     print(f"ordinary text: same top-1 token {agree / n:.1%}   total {time.time() - t0:.0f}s")
     if args.save:
         U, V = best[1]
-        np.savez(args.save, layer=args.layer, base_edit=args.base_edit or "", g=g, U=U, V=V, W=W, gate_rows=gate_rows, up_rows=up_rows,
+        np.savez(args.save, layer=args.layer, fmt=args.fmt, teacher=args.teacher or "", base_edit=args.base_edit or "", g=g, U=U, V=V, W=W, gate_rows=gate_rows, up_rows=up_rows,
                  log=json.dumps(log), best_round=best[2], eval=final[0], eval_seed=args.eval_seed, text_kept=agree / n)
         print("saved", args.save)
 

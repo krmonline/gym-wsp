@@ -1,0 +1,37 @@
+{
+ "order": 1,
+ "title": "SmolLM2 เล่น CartPole: แก้ lm_head แทนการเทรน",
+ "scenes": [
+  {
+   "id": "game",
+   "name": "สถานะเกม",
+   "dur": 4.5
+  },
+  {
+   "id": "before",
+   "name": "ก่อนแก้",
+   "dur": 6
+  },
+  {
+   "id": "teacher",
+   "name": "ครูเล่นให้ดู",
+   "dur": 5
+  },
+  {
+   "id": "ridge",
+   "name": "หาสูตร",
+   "dur": 5
+  },
+  {
+   "id": "write",
+   "name": "เขียนลง lm_head",
+   "dur": 5
+  },
+  {
+   "id": "after",
+   "name": "หลังแก้",
+   "dur": 5.5
+  }
+ ],
+ "source": "https://claude.ai/artifact/RgG2UeG9gwxpPeB1qb4jyA"
+}

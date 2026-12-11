@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmolLM2 ขับ MountainCar: 3 token และข้อห้าม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body { margin:0; height:100%; background:#1E2428; overflow:hidden; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#stage { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#F4F1E8 }
+#stage .scene { position:absolute; inset:0; display:none; overflow:hidden }
+#ctl { position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; gap:14px; padding:0 16px; color:#F4F1E8; background:#1E2428; font-size:15px; user-select:none }
+#play { width:40px; height:36px; border:0; border-radius:8px; background:#1F6470; color:#F4F1E8; font-size:16px; cursor:pointer }
+#bar { position:relative; flex:1; height:10px; border-radius:5px; background:#3a4248; cursor:pointer }
+#fill { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:#E0892B }
+#marks .mark { position:absolute; top:-4px; width:2px; height:18px; background:#F4F1E8; opacity:.5 }
+#endcard { position:absolute; inset:0; z-index:5; opacity:0; pointer-events:none; display:flex; flex-direction:column; justify-content:center; padding:0 160px; gap:18px;
+  background:#F4F1E8; color:#1E2428; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#endcard h2 { margin:0 0 30px; font:700 64px/1.25 'Prompt',system-ui,sans-serif; color:#1F6470 }
+#endcard p { margin:0; font-size:36px; line-height:1.4 } #endcard .who { color:#6b6f68; font-size:30px } #endcard .url { font-family:'DM Mono',monospace; font-size:28px; color:#1F6470 }
+body.render #ctl, body.render #credit { display:none }
+#credit { position:fixed; left:0; right:0; bottom:56px; height:24px; line-height:24px; padding:0 16px; font-size:12px; color:#c9c4b6; background:#1E2428; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#label { min-width:330px; white-space:nowrap; font-variant-numeric:tabular-nums }
+a { color:#F4F1E8 }
+#stage { --ground:#F4F1E8; --main:#1F6470; --second:#1E2428; --accent:#E0892B; color:var(--second); font-family:var(--sans, system-ui, sans-serif);
+  --sans:'IBM Plex Sans Thai', 'Instrument Sans', system-ui, sans-serif; --display:'Prompt', 'Plus Jakarta Sans', system-ui, sans-serif; --mono:'DM Mono', ui-monospace, monospace;
+  --grid:color-mix(in srgb, var(--main) 13%, transparent); --ink:color-mix(in srgb, var(--second) 82%, var(--main)); --soft:color-mix(in srgb, var(--main) 16%, var(--ground)); --mid:color-mix(in srgb, var(--main) 55%, var(--ground));
+  --warm:color-mix(in srgb, var(--accent) 24%, var(--ground)); --deep:color-mix(in srgb, var(--main) 70%, var(--second)); --faint:color-mix(in srgb, var(--second) 30%, var(--ground));
+  --soil:color-mix(in srgb, var(--main) 22%, var(--ground)); --soil-line:color-mix(in srgb, var(--main) 38%, var(--ground)); --flame:color-mix(in srgb, var(--accent) 60%, var(--ground)) }
+.ground { position:absolute; inset:0; background:linear-gradient(var(--grid) 1px, transparent 1px) 0 0/48px 48px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/48px 48px, var(--ground) }
+.layer { position:absolute; inset:0; transform-origin:960px 540px }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:18px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:78px; line-height:1.25; font-weight:700 }
+.sub { font-size:38px; line-height:1.4; color:var(--ink) }
+.mono { font-family:var(--mono, ui-monospace, monospace) }
+.tag { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:32px; color:var(--main); line-height:1.2 }
+.chip { position:absolute; padding:12px 26px; border-radius:12px; background:var(--ground); border:3px solid var(--second); font-family:var(--mono, ui-monospace, monospace); font-size:46px; line-height:1.2; box-shadow:6px 6px 0 var(--soft) }
+.big { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-weight:700; font-size:150px; line-height:1; color:var(--main); font-variant-numeric:tabular-nums }
+.card { position:absolute; padding:28px 34px; border-radius:16px; background:var(--ground); border:3px solid var(--second); box-shadow:8px 8px 0 var(--soft); display:flex; flex-direction:column; gap:14px }
+.calm { position:absolute; background:color-mix(in srgb, var(--ground) 92%, transparent); border-radius:18px }
+.step { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:30px; color:var(--ground); background:var(--main); padding:6px 16px; border-radius:8px }
+.edge { position:absolute; inset:0; pointer-events:none; background:radial-gradient(100% 90% at 50% 50%, transparent 62%, color-mix(in srgb, var(--main) 14%, transparent)) }
+#stage p, #stage h1, #stage h2, #stage h3 { margin:0 }
+#stage *, #stage *::before, #stage *::after { box-sizing:border-box }
+
+</style></head><body>
+<div id="stage"><div id="endcard"><h2>SmolLM2 ขับ MountainCar: 3 token และข้อห้าม</h2><p>แนวคิด Weight-Space Programming</p><p><b>Sparks of Weight-Space Programming</b></p><p class="who">Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab</p><p class="url">https://rikiyat.github.io/blog/weight-space-programming/</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x" target="_blank" rel="noopener">ต้นฉบับ (Motion)</a><a href="index.html">ทั้งหมด</a></div>
+<div id="credit">แนวคิด Weight-Space Programming: <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) · <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (Chanwit Kaewkasi)</div>
+<script>
+// Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
+// A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
+(function () {
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const eo = (x) => 1 - Math.pow(1 - x, 3);
+  const ei = (x) => x * x * x;
+  const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const eob = (x, s) => { s = s == null ? 1.70158 : s; const c = s + 1, u = x - 1; return x <= 0 ? 0 : 1 + c * u * u * u + s * u * u; };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const TextFx = {
+    fadeFromRight(el, t, t0) {
+      if (!el) return;
+      const u = eo(seg(t, t0, t0 + 0.6));
+      el.style.opacity = u;
+      el.style.transform = 'translateX(' + ((1 - u) * 40).toFixed(1) + 'px)';
+    },
+  };
+  const rng = (seed) => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
+  // Count a number up to the element's own text ("3,000", "99.2%", "500") between t0 and t1.
+  const count = (el, t, t0, t1, opt) => {
+    if (!el) return;
+    if (el.dataset.final == null) el.dataset.final = el.textContent;
+    const m = el.dataset.final.match(/^(\D*?)(-?[\d,]*\.?\d+)(.*)$/);
+    if (!m) return;
+    const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+    const from = opt && opt.from != null ? opt.from : 0, v = lerp(from, end, eio(seg(t, t0, t1)));
+    let s = v.toFixed(dec);
+    if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    el.textContent = m[1] + s + m[3];
+  };
+  const h = (html) => { const tp = document.createElement('template'); tp.innerHTML = html.trim(); return tp.content; };
+  const defs = {};
+  window.kit = { seg, eo, ei, eio, eob, lerp, TextFx, rng, count, h, scene(id, def) { defs[id] = def; }, score() {} };
+
+  window.startFilm = function (film) {
+    const stage = document.getElementById('stage'), scenes = [];
+    let start = 0;
+    film.scenes.forEach((s) => {
+      const def = defs[s.id];
+      if (!def) { console.error('missing scene', s.id); return; }
+      const el = document.createElement('div');
+      el.className = 'scene';
+      stage.appendChild(el);
+      const k = Object.create(window.kit);
+      k.stage = el;
+      const self = Object.create(def);
+      def.init.call(self, k);
+      scenes.push({ ...s, el, k, self, start });
+      start += s.dur;
+    });
+    const total = start;
+    const bar = document.getElementById('bar'), fill = document.getElementById('fill'), label = document.getElementById('label'), btn = document.getElementById('play'), marks = document.getElementById('marks');
+    scenes.forEach((s) => {
+      const m = document.createElement('div');
+      m.className = 'mark'; m.style.left = (s.start / total * 100) + '%'; m.title = s.name;
+      marks.appendChild(m);
+    });
+    let t = 0, playing = true, last = null, shown = null;
+    const fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    const draw = () => {
+      const tt = Math.min(t, total - 1e-6);
+      const s = scenes.find((x) => tt >= x.start && tt < x.start + x.dur) || scenes[scenes.length - 1];
+      if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+      try { s.self.render.call(s.self, tt - s.start, s.k); } catch (e) { console.error(s.id, e); }
+      fill.style.width = (t / total * 100) + '%';
+      label.textContent = (scenes.indexOf(s) + 1) + '/' + scenes.length + ' · ' + s.name + '   ' + fmt(t) + ' / ' + fmt(total);
+      btn.textContent = playing ? '❚❚' : '▶';
+    };
+    const tick = (now) => {
+      if (playing) {
+        if (last != null) t += (now - last) / 1000;
+        if (t >= total) { t = total; playing = false; }
+      }
+      last = now; draw(); requestAnimationFrame(tick);
+    };
+    const seek = (x) => { t = Math.max(0, Math.min(total, x)); last = null; draw(); };
+    btn.onclick = () => { if (t >= total) t = 0; playing = !playing; last = null; };
+    const fromBar = (e) => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * total); };
+    bar.addEventListener('pointerdown', (e) => { fromBar(e); const mv = (ev) => fromBar(ev); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', () => window.removeEventListener('pointermove', mv), { once: true }); });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); btn.onclick(); }
+      else if (e.code === 'ArrowRight') { const n = scenes.find((s) => s.start > t + 0.01); seek(n ? n.start : total); }
+      else if (e.code === 'ArrowLeft') { const p = [...scenes].reverse().find((s) => s.start < t - 0.3); seek(p ? p.start : 0); }
+      else if (e.key === 'f') { document.documentElement.requestFullscreen?.(); }
+    });
+    const fit = () => {
+      const w = window.innerWidth, hgt = window.innerHeight - 80, sc = Math.min(w / 1920, hgt / 1080);
+      stage.style.transform = 'translate(' + ((w - 1920 * sc) / 2) + 'px,0) scale(' + sc + ')';
+    };
+    window.addEventListener('resize', fit); fit();
+    const jump = /[#&]t=([\d.]+)/.exec(location.hash);          // film.html#t=40 opens paused at 40 s
+    if (jump) { t = Math.min(total, parseFloat(jump[1])); playing = false; }
+    // film.html?render: no controls, stage at 1920x1080, frames driven by window.__film.seek(t) (films/render.py).
+    // Past the film's end, the credit card holds the screen.
+    const endcard = document.getElementById('endcard');
+    if (/render/.test(location.search)) {
+      playing = false;
+      document.body.classList.add('render');
+      stage.style.transform = 'none';
+      window.removeEventListener('resize', fit);
+      window.__film = { total, seek(x) { t = x; const tt = Math.min(x, total - 1e-6); const s = scenes.find((c) => tt >= c.start && tt < c.start + c.dur) || scenes[scenes.length - 1];
+        if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+        s.self.render.call(s.self, tt - s.start, s.k);
+        if (endcard) endcard.style.opacity = Math.max(0, Math.min(1, (x - total) / 0.5)); } };
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+})();
+
+</script>
+<script>
+// The valley on the notebook. Positions are the game's own (x from -1.2 to 0.6, hill height sin(3x)*0.45+0.55).
+window.W = {
+  // Recorded runs of the real model, seed 1001: before the edit (every 2nd of 200 steps) and after (105 steps to the flag).
+  before: [-0.48,-0.48,-0.48,-0.49,-0.5,-0.5,-0.51,-0.52,-0.52,-0.53,-0.54,-0.54,-0.55,-0.56,-0.56,-0.57,-0.57,-0.57,-0.57,-0.58,-0.58,-0.58,-0.58,-0.58,-0.58,-0.58,-0.58,-0.59,-0.59,-0.59,-0.59,-0.59,-0.59,-0.59,-0.59,-0.59,-0.6,-0.6,-0.6,-0.6,-0.6,-0.6,-0.6,-0.6,-0.6,-0.6,-0.6,-0.61,-0.61,-0.61,-0.61,-0.61,-0.61,-0.61,-0.61,-0.61,-0.61,-0.61,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.62,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63,-0.63],
+  after: [-0.48,-0.48,-0.48,-0.49,-0.49,-0.5,-0.51,-0.51,-0.52,-0.53,-0.55,-0.56,-0.57,-0.59,-0.6,-0.62,-0.63,-0.65,-0.66,-0.68,-0.69,-0.71,-0.72,-0.74,-0.75,-0.77,-0.78,-0.79,-0.8,-0.81,-0.82,-0.83,-0.84,-0.84,-0.85,-0.85,-0.86,-0.86,-0.86,-0.86,-0.86,-0.86,-0.85,-0.84,-0.82,-0.81,-0.79,-0.77,-0.74,-0.71,-0.68,-0.65,-0.62,-0.58,-0.55,-0.51,-0.47,-0.43,-0.39,-0.35,-0.31,-0.27,-0.23,-0.2,-0.16,-0.12,-0.09,-0.06,-0.03,0.0,0.03,0.06,0.08,0.11,0.13,0.15,0.17,0.19,0.21,0.22,0.24,0.25,0.27,0.28,0.29,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.51],
+  // Position along a recorded run at fraction f (0..1), eased between samples.
+  at(run, f) {
+    const i = Math.max(0, Math.min(run.length - 1, f * (run.length - 1))), a = Math.floor(i), b = Math.min(run.length - 1, a + 1);
+    return run[a] + (run[b] - run[a]) * (i - a);
+  },
+  // A valley drawn into box {x, w, base, h}: returns markup plus the mapping from game x to the page.
+  valley(cls, box) {
+    const hy = (p) => Math.sin(3 * p) * 0.45 + 0.55;
+    const px = (p) => box.x + (p + 1.2) / 1.8 * box.w, py = (p) => box.base - hy(p) * box.h;
+    let top = '';
+    for (let p = -1.2; p <= 0.6001; p += 0.02) top += (top ? ' L' : 'M') + px(p).toFixed(1) + ' ' + py(p).toFixed(1);
+    let ticks = '';
+    for (let p = -1.15; p < 0.6; p += 0.07) { const x = px(p), y = py(p); ticks += 'M' + x.toFixed(1) + ' ' + (y + 6).toFixed(1) + ' l-6 14 M' + (x + 10).toFixed(1) + ' ' + (y + 6).toFixed(1) + ' l-6 14 '; }
+    const fx = px(0.5), fy = py(0.5);
+    const markup = '<g class="' + cls + '"><defs><pattern id="' + cls + '-hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" style="fill:var(--soil)"/><rect width="3" height="22" style="fill:var(--soil-line)"/></pattern></defs>' +
+      '<path d="' + top + ' L' + (box.x + box.w) + ' 1080 L' + box.x + ' 1080 Z" fill="url(#' + cls + '-hatch)"/>' +
+      '<path d="' + top + '" style="fill:none;stroke:var(--second);stroke-width:6;stroke-linecap:round;stroke-linejoin:round"/>' +
+      '<path d="' + ticks + '" style="fill:none;stroke:var(--mid);stroke-width:3;stroke-linecap:round"/>' +
+      '<g class="' + cls + '-flag" transform="translate(' + fx.toFixed(1) + ' ' + fy.toFixed(1) + ')"><rect x="-4" y="-150" width="8" height="150" rx="3" style="fill:var(--second)"/><path class="' + cls + '-pennant" d="M4 -148 L86 -126 L4 -104 Z" style="fill:var(--accent)"/><circle cy="-152" r="8" style="fill:var(--second)"/></g></g>';
+    const slope = (p) => -Math.cos(3 * p) * 3 * 0.45 * box.h / (box.w / 1.8);
+    return { markup, px, py, place(el, p) { const a = Math.atan(slope(p)) * 180 / Math.PI; el.setAttribute('transform', 'translate(' + px(p).toFixed(1) + ' ' + py(p).toFixed(1) + ') rotate(' + a.toFixed(2) + ')'); } };
+  },
+  // The car: wheels on y=0, body above. A scene places it on the slope with valley.place.
+  car(cls, s) {
+    s = s || 1;
+    return '<g class="' + cls + '"><g transform="scale(' + s + ')">' +
+      '<rect x="-62" y="-62" width="124" height="38" rx="10" style="fill:var(--main)"/>' +
+      '<path d="M-34 -62 L-22 -88 H26 L40 -62 Z" style="fill:var(--deep)"/>' +
+      '<path d="M-18 -82 H20 L30 -64 H-26 Z" style="fill:var(--warm)"/>' +
+      '<rect x="-62" y="-62" width="124" height="9" rx="4" style="fill:var(--mid)"/>' +
+      '<rect x="50" y="-50" width="12" height="8" rx="3" style="fill:var(--accent)"/>' +
+      [-36, 36].map((x) => '<circle cx="' + x + '" cy="-16" r="16" style="fill:var(--second)"/><circle cx="' + x + '" cy="-16" r="5" style="fill:var(--ground)"/>').join('') +
+      '</g></g>';
+  },
+};
+
+</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('hill', {
+  init(kit) {
+    this.v = W.valley('hill-v', { x: 120, w: 1680, base: 1010, h: 560 });
+    const vals = [['-48', 'ตำแหน่ง ×100'], ['0', 'ความเร็ว ×1000']];
+    kit.stage.append(kit.h('<div class="ground"><div class="layer hill-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="hill-carpos">' + W.car('hill-car') + '</g></svg>' +
+      vals.map((v, i) => '<div class="hill-val" style="position:absolute;left:' + (560 + i * 260) + 'px;top:640px;width:230px;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="chip" style="position:relative">' + v[0] + '</div><div style="font-size:26px;color:var(--ink)">' + v[1] + '</div></div>').join('') +
+      '<div class="chip hill-prompt" style="left:640px;top:560px;font-size:60px;border-color:var(--main);color:var(--main)">-48 0:</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h1 class="line">LLM ขับรถขึ้นเขา</h1><p class="sub hill-sub">MountainCar · รถแรงไม่พอ ต้องแกว่งสะสมแรงก่อน</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.hill-cam'), car: q('.hill-carpos'), pen: q('.hill-v-pennant'), line: q('.line'), sub: q('.hill-sub'),
+      vals: [...kit.stage.querySelectorAll('.hill-val')], prompt: q('.hill-prompt') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 4.5))) + ')';
+    this.v.place(this.car, -0.48 + 0.012 * Math.sin(t * 1.6));
+    this.pen.setAttribute('transform', 'skewY(' + (3 * Math.sin(t * 2.4)).toFixed(2) + ')');
+    TextFx.fadeFromRight(this.line, t, -0.5);
+    this.sub.style.opacity = eo(seg(t, 0.4, 0.9));
+    this.vals.forEach((el, i) => {
+      const a = eob(seg(t, 1.3 + i * 0.3, 1.8 + i * 0.3), 1.6), m = eio(seg(t, 3.0, 3.6));
+      el.style.opacity = Math.min(a, 1 - m);
+      el.style.transform = 'translate(' + lerp(0, 120 - i * 260, m) + 'px,' + (lerp(40, 0, a) - lerp(0, 80, m)) + 'px) scale(' + lerp(0.8, 1, a) * lerp(1, 0.6, m) + ')';
+    });
+    const p = eob(seg(t, 3.3, 3.9), 1.5);
+    this.prompt.style.opacity = eo(seg(t, 3.3, 3.6));
+    this.prompt.style.transform = 'scale(' + lerp(0.7, 1, p) + ')';
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('stuck', {
+  init(kit) {
+    this.v = W.valley('stuck-v', { x: 120, w: 1680, base: 1010, h: 560 });
+    kit.stage.append(kit.h('<div class="ground"><div class="layer stuck-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="stuck-carpos">' + W.car('stuck-car') + '</g></svg>' +
+      '<div class="words" style="right:380px;top:110px;width:560px;align-items:flex-end"><div class="big stuck-n" style="color:var(--ink)">0</div><p class="sub">/ 200 step</p></div>' +
+      '<div class="chip stuck-stamp" style="right:390px;top:370px;font-size:44px;border-color:var(--accent);color:var(--accent)">หมดเวลา</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1000px"><h2 class="line">ก่อนแก้: ติดก้นหุบ</h2><p class="sub stuck-sub">โมเดลเดิมขับถึงธง 0 จาก 10 รอบ</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.stuck-cam'), car: q('.stuck-carpos'), pen: q('.stuck-v-pennant'), n: q('.stuck-n'), stamp: q('.stuck-stamp'), line: q('.line'), sub: q('.stuck-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 5.5))) + ')';
+    const f = seg(t, 0.3, 4.3);
+    this.v.place(this.car, W.at(W.before, f));
+    this.pen.setAttribute('transform', 'skewY(' + (3 * Math.sin(t * 2.4)).toFixed(2) + ')');
+    this.n.textContent = String(Math.round(200 * f));
+    const s = eob(seg(t, 4.3, 4.8), 1.6);
+    this.stamp.style.opacity = eo(seg(t, 4.3, 4.5));
+    this.stamp.style.transform = 'rotate(-4deg) scale(' + lerp(1.4, 1, s) + ')';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('teacher', {
+  init(kit) {
+    this.v = W.valley('teacher-v', { x: 120, w: 1680, base: 1010, h: 560 });
+    kit.stage.append(kit.h('<div class="ground"><div class="layer teacher-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup +
+        [3, 2, 1].map((k) => '<g class="teacher-ghost" style="opacity:' + (0.12 * (4 - k)) + '">' + W.car('teacher-g' + k) + '</g>').join('') +
+        '<g class="teacher-carpos">' + W.car('teacher-car') + '</g></svg>' +
+      '<div class="chip teacher-arrow" style="left:0;top:0;font-size:44px;border-color:var(--accent)">← 0</div>' +
+      '<div class="chip" style="left:110px;top:330px;font-size:34px;border-color:var(--main)">ความเร็ว &gt; 0 ? ขวา "2" : ซ้าย "0"</div>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">ครู: ดันตามทิศที่รถกำลังไป</h2><p class="sub teacher-sub">แกว่งไปมาสะสมแรง · ครูเล่นเองถึงธง 20/20 รอบ</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.teacher-cam'), car: q('.teacher-carpos'), ghosts: [...kit.stage.querySelectorAll('.teacher-ghost')],
+      arrow: q('.teacher-arrow'), pen: q('.teacher-v-pennant'), line: q('.line'), sub: q('.teacher-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.03, eio(seg(t, 0, 5))) + ')';
+    const f = (tt) => 0.62 * seg(tt, 0.6, 4.6);
+    const p = W.at(W.after, f(t)), dp = W.at(W.after, f(t + 0.05)) - p;
+    this.v.place(this.car, p);
+    this.ghosts.forEach((g, i) => this.v.place(g, W.at(W.after, f(t - 0.08 * (3 - i)))));
+    this.pen.setAttribute('transform', 'skewY(' + (3 * Math.sin(t * 2.4)).toFixed(2) + ')');
+    const right = dp > 0.0005;
+    this.arrow.textContent = right ? '→ 2' : '← 0';
+    this.arrow.style.borderColor = right ? 'var(--main)' : 'var(--accent)';
+    this.arrow.style.transform = 'translate(' + (this.v.px(p) - 70).toFixed(1) + 'px,' + (this.v.py(p) - 210).toFixed(1) + 'px)';
+    this.arrow.style.opacity = eo(seg(t, 0.6, 0.9));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('data', {
+  init(kit) {
+    // real MountainCar physics, driven like collect_states: teacher 75%, random 25%
+    const r = kit.rng(7), pts = [];
+    let x = -0.6 + 0.2 * r(), v = 0, n = 0, steps = 0;
+    while (n < 3000) {
+      const lab = Math.round(v * 1000) > 0 ? 2 : 0, rnd = r() < 0.25, a = rnd ? Math.floor(r() * 3) : lab;
+      if (n % 4 === 0) pts.push({ x, v, lab, rnd: rnd && a !== lab });
+      n++; steps++;
+      v = Math.max(-0.07, Math.min(0.07, v + (a - 1) * 0.001 - 0.0025 * Math.cos(3 * x)));
+      x = Math.max(-1.2, Math.min(0.6, x + v)); if (x <= -1.2 && v < 0) v = 0;
+      if (x >= 0.5 || steps >= 200) { x = -0.6 + 0.2 * r(); v = 0; steps = 0; }
+    }
+    const X = (p) => 140 + (p + 1.2) / 1.8 * 720, Y = (s) => 645 - s / 0.07 * 290;
+    let dots = '';
+    pts.forEach((p) => {
+      const c = p.lab === 2 ? 'var(--main)' : 'var(--accent)';
+      dots += '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="6" style="' +
+        (p.rnd ? 'fill:var(--ground);stroke:' + c + ';stroke-width:2.5' : 'fill:' + c) + '"/>';
+    });
+    this.n = pts.length;
+    const rows = [['-52 3:', '2', '', '2'], ['-49 4:', '1', 'สุ่ม', '2'], ['-47 2:', '2', '', '2'], ['-46 -1:', '0', '', '0'], ['-50 -5:', '2', 'สุ่ม', '0']];
+    const cell = (s, w, st) => '<span style="display:inline-block;width:' + w + 'px;' + (st || '') + '">' + s + '</span>';
+    const col = (l) => l === '2' ? 'var(--main)' : 'var(--accent)';
+    let table = '<div class="tag" style="position:relative;font-size:28px;color:var(--ink)">' + cell('ข้อความ', 210) + cell('h จากโมเดล', 270) + cell('ที่กดจริง', 200) + cell('เฉลยครู', 160) + '</div>';
+    rows.forEach((w) => {
+      table += '<div class="mono data-row" style="font-size:36px;line-height:58px;border-top:2px solid var(--soft)">' +
+        cell(w[0], 210) + cell('[576 ค่า]', 270, 'font-size:28px;color:var(--mid)') +
+        cell(w[1] + (w[2] ? ' <span style="font-size:26px">' + w[2] + '</span>' : ''), 200, w[2] ? 'color:var(--faint);text-decoration:line-through' : '') +
+        cell('"' + w[3] + '"', 160, 'font-weight:700;color:' + col(w[3])) + '</div>';
+    });
+    kit.stage.append(kit.h('<div class="ground"><div class="layer data-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' +
+        '<rect x="110" y="330" width="780" height="630" rx="16" style="fill:color-mix(in srgb, var(--ground) 80%, var(--soft));stroke:var(--faint);stroke-width:3"/>' +
+        '<line x1="130" x2="870" y1="645" y2="645" style="stroke:var(--second);stroke-width:3;stroke-dasharray:12 10"/>' +
+        '<g class="data-dots">' + dots + '</g></svg>' +
+      '<div class="tag data-ax" style="left:130px;top:345px;font-size:28px;color:var(--main)">ความเร็ว &gt; 0 → เฉลย "2"</div>' +
+      '<div class="tag data-ax" style="left:130px;top:905px;font-size:28px;color:var(--accent)">ความเร็ว &lt; 0 → เฉลย "0"</div>' +
+      '<div class="tag data-ax" style="left:700px;top:655px;font-size:26px;color:var(--ink)">ตำแหน่ง →</div>' +
+      '<div class="tag data-leg" style="left:110px;top:985px;font-size:28px;color:var(--ink)">● ครูขับ   ○ สุ่มกด 25%   · สี = เฉลยของครู</div>' +
+      '<div class="words" style="left:960px;top:340px;width:860px;gap:0">' + table + '</div>' +
+      '<p class="sub data-note" style="position:absolute;left:960px;top:720px;width:860px;margin:0;font-size:30px">สุ่มกดก็จริง แต่เฉลยมาจากครูเสมอ</p>' +
+      '<div class="words" style="left:960px;top:800px;width:860px;gap:4px"><div class="big data-n">0</div><p class="sub" style="font-size:30px">สถานะพร้อมเฉลย → ใช้ตั้งเป้าในฉากถัดไป</p></div>' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">เก็บข้อมูล: ครูขับ แล้วเฉลยทุกสถานะ</h2><p class="sub data-sub">ไม่ใช่การเทรน — แค่ทำตารางคำถามพร้อมเฉลยไว้ก่อน</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
+    Object.assign(this, { cam: q('.data-cam'), dots: qa('.data-dots circle'), ax: qa('.data-ax'), leg: q('.data-leg'), rows: qa('.data-row'),
+      note: q('.data-note'), num: q('.data-n'), line: q('.line'), sub: q('.data-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 6))) + ')';
+    const f = seg(t, 0.5, 4.5), shown = Math.round(this.n * f);
+    this.dots.forEach((d, i) => { d.style.opacity = i < shown ? 1 : 0; });
+    this.ax.forEach((a) => { a.style.opacity = eo(seg(t, 2.0, 2.4)); });
+    this.leg.style.opacity = eo(seg(t, 0.8, 1.2));
+    this.rows.forEach((r, i) => {
+      const s = seg(t, 1.0 + i * 0.4, 1.4 + i * 0.4);
+      r.style.opacity = eo(s);
+      r.style.transform = 'translateX(' + lerp(30, 0, eo(s)) + 'px)';
+    });
+    this.note.style.opacity = eo(seg(t, 3.2, 3.6));
+    this.num.textContent = Math.round(3000 * eio(f)).toLocaleString('en-US');
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('targets', {
+  init(kit) {
+    // logits in made-up but representative units; M = best non-action token
+    this.bars = [
+      { k: '"0"', x: 900, from: 18, to: 26, c: 'var(--main)' },
+      { k: '"1"', x: 1110, from: 19, to: 18, c: 'var(--accent)' },
+      { k: '"2"', x: 1320, from: 17, to: 18, c: 'var(--accent)' },
+      { k: 'อื่น ๆ', x: 1530, from: 22, to: 22, c: 'var(--faint)' },
+    ];
+    this.y = (v) => 900 - (v - 10) * 36;
+    let svg = '<line x1="860" x2="1720" y1="900" y2="900" style="stroke:var(--second);stroke-width:4"/>';
+    this.bars.forEach((b) => {
+      svg += '<rect class="targets-bar" x="' + b.x + '" width="150" rx="8" style="fill:' + b.c + '"/>' +
+        '<text x="' + (b.x + 75) + '" y="960" text-anchor="middle" style="font-family:var(--mono);font-size:40px;fill:var(--second)">' + b.k + '</text>';
+    });
+    const yM = this.y(22);
+    svg += '<g class="targets-m"><line x1="860" x2="1720" y1="' + yM + '" y2="' + yM + '" style="stroke:var(--second);stroke-width:3;stroke-dasharray:14 12"/>' +
+      '<text x="1735" y="' + (yM + 12) + '" style="font-family:var(--mono);font-size:36px;fill:var(--second)">M</text></g>' +
+      '<g class="targets-up"><line x1="860" x2="1090" y1="' + this.y(26) + '" y2="' + this.y(26) + '" style="stroke:var(--main);stroke-width:3;stroke-dasharray:6 8"/>' +
+      '<text x="1065" y="' + (this.y(26) - 14) + '" style="font-family:var(--mono);font-size:34px;fill:var(--main)">M+4</text></g>' +
+      '<g class="targets-dn"><line x1="1080" x2="1500" y1="' + this.y(18) + '" y2="' + this.y(18) + '" style="stroke:var(--accent);stroke-width:3;stroke-dasharray:6 8"/>' +
+      '<text x="1395" y="' + (this.y(18) - 14) + '" style="font-family:var(--mono);font-size:34px;fill:var(--accent)">M−4</text></g>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer targets-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
+      '<div class="words" style="left:110px;top:90px;width:1500px"><h2 class="line">ตั้งเป้าให้ทั้ง 3 token</h2><p class="sub targets-sub">ครูบอกว่าควรตอบ "0" → ดัน "0" ให้ชนะ M ไป 4 · กด "1" "2" ให้ต่ำกว่า M 4</p></div>' +
+      '<div class="chip targets-p" style="left:110px;top:400px">-60 -12:</div>' +
+      '<div class="tag targets-t" style="left:120px;top:510px;color:var(--accent)">ครู: ความเร็ว &lt; 0 → "0"</div>' +
+      '<div class="words targets-r" style="left:110px;top:660px;width:680px"><div class="chip" style="position:relative;font-size:38px;align-self:flex-start">ridge ครั้งเดียว → C 576×3, e 3</div><p class="sub">ทำซ้ำกับ 3,000 สถานะ แล้วแก้สมการทีเดียว</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.targets-cam'), rects: [...kit.stage.querySelectorAll('.targets-bar')], m: q('.targets-m'), up: q('.targets-up'), dn: q('.targets-dn'),
+      p: q('.targets-p'), tt: q('.targets-t'), r: q('.targets-r'), line: q('.line'), sub: q('.targets-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.025, eio(seg(t, 0, 5.5))) + ')';
+    const g = eob(seg(t, 2.2, 3.2), 1.4);
+    this.bars.forEach((b, i) => {
+      const grow = eo(seg(t, 0.4 + i * 0.12, 1.0 + i * 0.12));
+      const v = 10 + (lerp(b.from, b.to, g) - 10) * grow, top = this.y(v);
+      this.rects[i].setAttribute('y', top.toFixed(1));
+      this.rects[i].setAttribute('height', Math.max(0, 900 - top).toFixed(1));
+    });
+    this.m.style.opacity = eo(seg(t, 1.3, 1.6));
+    this.up.style.opacity = this.dn.style.opacity = eo(seg(t, 1.9, 2.2));
+    this.p.style.opacity = eo(seg(t, 0.3, 0.6));
+    this.tt.style.opacity = eo(seg(t, 1.6, 1.9));
+    this.r.style.opacity = eo(seg(t, 3.5, 3.9));
+    this.r.style.transform = 'translateY(' + lerp(30, 0, eo(seg(t, 3.5, 4.1))) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('controls', {
+  init(kit) {
+    const card = (cls, head, ans, ok, num, col) =>
+      '<div class="card ' + cls + '" style="position:absolute;top:400px;width:740px;border-color:' + col + '">' +
+        '<p class="sub" style="margin:0;color:' + col + ';font-weight:700">' + head + '</p>' +
+        '<div class="mono" style="font-size:44px">There are 10 <span class="' + cls + '-ans" style="color:' + col + '">' + ans + ' ' + ok + '</span></div>' +
+        '<p class="sub" style="margin:0;font-size:30px">โมเดลเดิมต่อด้วย "0"</p>' +
+        '<div class="big ' + cls + '-n" style="color:' + col + '">' + num + '%</div>' +
+        '<p class="sub" style="margin:0;font-size:30px">ข้อความทั่วไปทาย token เดิมได้</p></div>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer controls-cam">' +
+      '<div class="words" style="left:110px;top:90px;width:1700px"><h2 class="line">ข้อห้าม: ข้อความทั่วไปห้ามเปลี่ยน</h2><p class="sub controls-sub">ใส่ 1,795 ตำแหน่งจากข้อความปกติลงใน ridge ด้วยเป้า ส่วนที่แก้ = 0</p></div>' +
+      card('controls-a', 'ไม่มีข้อห้าม', '2', '✗', '41.4', 'var(--accent)').replace('position:absolute;', 'position:absolute;left:150px;') +
+      card('controls-b', 'มีข้อห้าม', '0', '✓', '93.7', 'var(--main)').replace('position:absolute;', 'position:absolute;left:1030px;') +
+      '<div class="tag controls-g" style="left:150px;top:960px;font-size:34px;color:var(--second)">ทั้งสองแบบยังขับถึงธง 10/10 — ต่างกันแค่ผลข้างเคียง</div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.controls-cam'), a: q('.controls-a'), b: q('.controls-b'), an: q('.controls-a-n'), bn: q('.controls-b-n'),
+      aa: q('.controls-a-ans'), ba: q('.controls-b-ans'), g: q('.controls-g'), line: q('.line'), sub: q('.controls-sub') });
+  },
+  render(t, kit) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 5.5))) + ')';
+    [[this.a, 0.5], [this.b, 2.2]].forEach(([el, s]) => {
+      el.style.opacity = eo(seg(t, s, s + 0.4));
+      el.style.transform = 'translateY(' + lerp(40, 0, eo(seg(t, s, s + 0.6))) + 'px)';
+    });
+    this.aa.style.opacity = eo(seg(t, 1.1, 1.3));
+    this.aa.style.display = 'inline-block';
+    this.aa.style.transform = 'scale(' + lerp(1.5, 1, eob(seg(t, 1.1, 1.5), 1.6)) + ')';
+    this.ba.style.opacity = eo(seg(t, 2.8, 3.0));
+    this.ba.style.display = 'inline-block';
+    this.ba.style.transform = 'scale(' + lerp(1.5, 1, eob(seg(t, 2.8, 3.2), 1.6)) + ')';
+    kit.count(this.an, t, 1.2, 2.0, { from: 100 });
+    kit.count(this.bn, t, 2.9, 3.7, { from: 100 });
+    this.g.style.opacity = eo(seg(t, 4.0, 4.4));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('flag', {
+  init(kit) {
+    this.v = W.valley('flag-v', { x: 120, w: 1680, base: 1010, h: 560 });
+    kit.stage.append(kit.h('<div class="ground"><div class="layer flag-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + this.v.markup + '<g class="flag-carpos">' + W.car('flag-car') + '</g></svg>' +
+      '<div class="words" style="left:110px;top:90px;width:1100px"><h2 class="line">หลังแก้: ขึ้นถึงธง</h2>' +
+        '<p class="sub flag-sub">แก้ 3 แถวใน lm_head · ไม่เทรน · ข้อความทั่วไปเหมือนเดิม 93.7%</p>' +
+        '<div class="big flag-n" style="margin-top:10px">10/10</div><p class="sub flag-n2">รอบที่ถึงธง</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.flag-cam'), car: q('.flag-carpos'), pen: q('.flag-v-pennant'), flag: q('.flag-v-flag'),
+      n: q('.flag-n'), n2: q('.flag-n2'), line: q('.line'), sub: q('.flag-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.03, eio(seg(t, 0, 5))) + ')';
+    const f = seg(t, 0.2, 3.7);
+    this.v.place(this.car, W.at(W.after, eio(f) * 0.3 + f * 0.7));
+    const hit = seg(t, 3.7, 4.4);
+    this.pen.setAttribute('transform', 'skewY(' + ((3 + 9 * Math.sin(Math.PI * hit)) * Math.sin(t * (2.4 + 6 * hit))).toFixed(2) + ')');
+    const s = eob(seg(t, 3.7, 4.3), 1.6);
+    this.n.style.opacity = eo(seg(t, 3.7, 3.9));
+    this.n.style.transform = 'scale(' + lerp(1.4, 1, s) + ')';
+    this.n.style.transformOrigin = '0 50%';
+    this.n2.style.opacity = eo(seg(t, 3.9, 4.2));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.6, 1.1));
+  },
+});
+
+})();</script>
+<script>startFilm({"order": 2, "title": "SmolLM2 ขับ MountainCar: 3 token และข้อห้าม", "scenes": [{"id": "hill", "name": "หุบเขา", "dur": 4.5}, {"id": "stuck", "name": "ก่อนแก้", "dur": 5.5}, {"id": "teacher", "name": "ครู", "dur": 5}, {"id": "data", "name": "เก็บข้อมูล", "dur": 6}, {"id": "targets", "name": "ตั้งเป้า 3 token", "dur": 5.5}, {"id": "controls", "name": "ข้อห้าม", "dur": 5.5}, {"id": "flag", "name": "ถึงธง", "dur": 5}], "source": "https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x"});</script>
+</body></html>

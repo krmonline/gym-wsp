@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สรุป: LLM 135M เล่นเกมด้วยการแก้ weight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body { margin:0; height:100%; background:#1E2428; overflow:hidden; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#stage { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#F4F1E8 }
+#stage .scene { position:absolute; inset:0; display:none; overflow:hidden }
+#ctl { position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; gap:14px; padding:0 16px; color:#F4F1E8; background:#1E2428; font-size:15px; user-select:none }
+#play { width:40px; height:36px; border:0; border-radius:8px; background:#1F6470; color:#F4F1E8; font-size:16px; cursor:pointer }
+#bar { position:relative; flex:1; height:10px; border-radius:5px; background:#3a4248; cursor:pointer }
+#fill { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:#E0892B }
+#marks .mark { position:absolute; top:-4px; width:2px; height:18px; background:#F4F1E8; opacity:.5 }
+#endcard { position:absolute; inset:0; z-index:5; opacity:0; pointer-events:none; display:flex; flex-direction:column; justify-content:center; padding:0 160px; gap:18px;
+  background:#F4F1E8; color:#1E2428; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#endcard h2 { margin:0 0 30px; font:700 64px/1.25 'Prompt',system-ui,sans-serif; color:#1F6470 }
+#endcard p { margin:0; font-size:36px; line-height:1.4 } #endcard .who { color:#6b6f68; font-size:30px } #endcard .url { font-family:'DM Mono',monospace; font-size:28px; color:#1F6470 }
+body.render #ctl, body.render #credit { display:none }
+#credit { position:fixed; left:0; right:0; bottom:56px; height:24px; line-height:24px; padding:0 16px; font-size:12px; color:#c9c4b6; background:#1E2428; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#label { min-width:330px; white-space:nowrap; font-variant-numeric:tabular-nums }
+a { color:#F4F1E8 }
+#stage { --ground:#F4F1E8; --main:#1F6470; --second:#1E2428; --accent:#E0892B; color:var(--second); font-family:var(--sans, system-ui, sans-serif);
+  --sans:'IBM Plex Sans Thai', 'Instrument Sans', system-ui, sans-serif; --display:'Prompt', 'Plus Jakarta Sans', system-ui, sans-serif; --mono:'DM Mono', ui-monospace, monospace;
+  --grid:color-mix(in srgb, var(--main) 13%, transparent); --ink:color-mix(in srgb, var(--second) 82%, var(--main)); --soft:color-mix(in srgb, var(--main) 16%, var(--ground)); --mid:color-mix(in srgb, var(--main) 55%, var(--ground));
+  --warm:color-mix(in srgb, var(--accent) 24%, var(--ground)); --deep:color-mix(in srgb, var(--main) 70%, var(--second)); --faint:color-mix(in srgb, var(--second) 30%, var(--ground));
+  --soil:color-mix(in srgb, var(--main) 22%, var(--ground)); --soil-line:color-mix(in srgb, var(--main) 38%, var(--ground)); --flame:color-mix(in srgb, var(--accent) 60%, var(--ground)) }
+.ground { position:absolute; inset:0; background:linear-gradient(var(--grid) 1px, transparent 1px) 0 0/48px 48px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/48px 48px, var(--ground) }
+.layer { position:absolute; inset:0; transform-origin:960px 540px }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:18px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:78px; line-height:1.25; font-weight:700 }
+.sub { font-size:38px; line-height:1.4; color:var(--ink) }
+.mono { font-family:var(--mono, ui-monospace, monospace) }
+.tag { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:32px; color:var(--main); line-height:1.2 }
+.chip { position:absolute; padding:12px 26px; border-radius:12px; background:var(--ground); border:3px solid var(--second); font-family:var(--mono, ui-monospace, monospace); font-size:46px; line-height:1.2; box-shadow:6px 6px 0 var(--soft) }
+.big { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-weight:700; font-size:150px; line-height:1; color:var(--main); font-variant-numeric:tabular-nums }
+.card { position:absolute; padding:28px 34px; border-radius:16px; background:var(--ground); border:3px solid var(--second); box-shadow:8px 8px 0 var(--soft); display:flex; flex-direction:column; gap:14px }
+.calm { position:absolute; background:color-mix(in srgb, var(--ground) 92%, transparent); border-radius:18px }
+.step { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:30px; color:var(--ground); background:var(--main); padding:6px 16px; border-radius:8px }
+.edge { position:absolute; inset:0; pointer-events:none; background:radial-gradient(100% 90% at 50% 50%, transparent 62%, color-mix(in srgb, var(--main) 14%, transparent)) }
+#stage p, #stage h1, #stage h2, #stage h3 { margin:0 }
+#stage *, #stage *::before, #stage *::after { box-sizing:border-box }
+
+</style></head><body>
+<div id="stage"><div id="endcard"><h2>สรุป: LLM 135M เล่นเกมด้วยการแก้ weight</h2><p>แนวคิด Weight-Space Programming</p><p><b>Sparks of Weight-Space Programming</b></p><p class="who">Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab</p><p class="url">https://rikiyat.github.io/blog/weight-space-programming/</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="index.html">ทั้งหมด</a></div>
+<div id="credit">แนวคิด Weight-Space Programming: <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab) · <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">Wisp: a language for Weight Space Programming</a> (Chanwit Kaewkasi)</div>
+<script>
+// Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
+// A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
+(function () {
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const eo = (x) => 1 - Math.pow(1 - x, 3);
+  const ei = (x) => x * x * x;
+  const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const eob = (x, s) => { s = s == null ? 1.70158 : s; const c = s + 1, u = x - 1; return x <= 0 ? 0 : 1 + c * u * u * u + s * u * u; };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const TextFx = {
+    fadeFromRight(el, t, t0) {
+      if (!el) return;
+      const u = eo(seg(t, t0, t0 + 0.6));
+      el.style.opacity = u;
+      el.style.transform = 'translateX(' + ((1 - u) * 40).toFixed(1) + 'px)';
+    },
+  };
+  const rng = (seed) => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
+  // Count a number up to the element's own text ("3,000", "99.2%", "500") between t0 and t1.
+  const count = (el, t, t0, t1, opt) => {
+    if (!el) return;
+    if (el.dataset.final == null) el.dataset.final = el.textContent;
+    const m = el.dataset.final.match(/^(\D*?)(-?[\d,]*\.?\d+)(.*)$/);
+    if (!m) return;
+    const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+    const from = opt && opt.from != null ? opt.from : 0, v = lerp(from, end, eio(seg(t, t0, t1)));
+    let s = v.toFixed(dec);
+    if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    el.textContent = m[1] + s + m[3];
+  };
+  const h = (html) => { const tp = document.createElement('template'); tp.innerHTML = html.trim(); return tp.content; };
+  const defs = {};
+  window.kit = { seg, eo, ei, eio, eob, lerp, TextFx, rng, count, h, scene(id, def) { defs[id] = def; }, score() {} };
+
+  window.startFilm = function (film) {
+    const stage = document.getElementById('stage'), scenes = [];
+    let start = 0;
+    film.scenes.forEach((s) => {
+      const def = defs[s.id];
+      if (!def) { console.error('missing scene', s.id); return; }
+      const el = document.createElement('div');
+      el.className = 'scene';
+      stage.appendChild(el);
+      const k = Object.create(window.kit);
+      k.stage = el;
+      const self = Object.create(def);
+      def.init.call(self, k);
+      scenes.push({ ...s, el, k, self, start });
+      start += s.dur;
+    });
+    const total = start;
+    const bar = document.getElementById('bar'), fill = document.getElementById('fill'), label = document.getElementById('label'), btn = document.getElementById('play'), marks = document.getElementById('marks');
+    scenes.forEach((s) => {
+      const m = document.createElement('div');
+      m.className = 'mark'; m.style.left = (s.start / total * 100) + '%'; m.title = s.name;
+      marks.appendChild(m);
+    });
+    let t = 0, playing = true, last = null, shown = null;
+    const fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    const draw = () => {
+      const tt = Math.min(t, total - 1e-6);
+      const s = scenes.find((x) => tt >= x.start && tt < x.start + x.dur) || scenes[scenes.length - 1];
+      if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+      try { s.self.render.call(s.self, tt - s.start, s.k); } catch (e) { console.error(s.id, e); }
+      fill.style.width = (t / total * 100) + '%';
+      label.textContent = (scenes.indexOf(s) + 1) + '/' + scenes.length + ' · ' + s.name + '   ' + fmt(t) + ' / ' + fmt(total);
+      btn.textContent = playing ? '❚❚' : '▶';
+    };
+    const tick = (now) => {
+      if (playing) {
+        if (last != null) t += (now - last) / 1000;
+        if (t >= total) { t = total; playing = false; }
+      }
+      last = now; draw(); requestAnimationFrame(tick);
+    };
+    const seek = (x) => { t = Math.max(0, Math.min(total, x)); last = null; draw(); };
+    btn.onclick = () => { if (t >= total) t = 0; playing = !playing; last = null; };
+    const fromBar = (e) => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * total); };
+    bar.addEventListener('pointerdown', (e) => { fromBar(e); const mv = (ev) => fromBar(ev); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', () => window.removeEventListener('pointermove', mv), { once: true }); });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); btn.onclick(); }
+      else if (e.code === 'ArrowRight') { const n = scenes.find((s) => s.start > t + 0.01); seek(n ? n.start : total); }
+      else if (e.code === 'ArrowLeft') { const p = [...scenes].reverse().find((s) => s.start < t - 0.3); seek(p ? p.start : 0); }
+      else if (e.key === 'f') { document.documentElement.requestFullscreen?.(); }
+    });
+    const fit = () => {
+      const w = window.innerWidth, hgt = window.innerHeight - 80, sc = Math.min(w / 1920, hgt / 1080);
+      stage.style.transform = 'translate(' + ((w - 1920 * sc) / 2) + 'px,0) scale(' + sc + ')';
+    };
+    window.addEventListener('resize', fit); fit();
+    const jump = /[#&]t=([\d.]+)/.exec(location.hash);          // film.html#t=40 opens paused at 40 s
+    if (jump) { t = Math.min(total, parseFloat(jump[1])); playing = false; }
+    // film.html?render: no controls, stage at 1920x1080, frames driven by window.__film.seek(t) (films/render.py).
+    // Past the film's end, the credit card holds the screen.
+    const endcard = document.getElementById('endcard');
+    if (/render/.test(location.search)) {
+      playing = false;
+      document.body.classList.add('render');
+      stage.style.transform = 'none';
+      window.removeEventListener('resize', fit);
+      window.__film = { total, seek(x) { t = x; const tt = Math.min(x, total - 1e-6); const s = scenes.find((c) => tt >= c.start && tt < c.start + c.dur) || scenes[scenes.length - 1];
+        if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+        s.self.render.call(s.self, tt - s.start, s.k);
+        if (endcard) endcard.style.opacity = Math.max(0, Math.min(1, (x - total) / 0.5)); } };
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+})();
+
+</script>
+<script>
+// The notebook's moon: a cross-section of ground with a pad between two flags, the lander, the model's 30-layer stack and a tally of 50 games.
+window.W = {
+  // Ground across the page; the pad sits flat between two flags at padX.
+  terrain(cls, padX, padY, seed) {
+    const pts = [[0, padY + 70], [180, padY + 20], [360, padY + 110], [560, padY + 30], [padX - 150, padY], [padX + 150, padY], [1300, padY + 60], [1480, padY - 10], [1680, padY + 90], [1920, padY + 40]];
+    let top = '';
+    pts.forEach((p, i) => { top += (i ? ' L' : 'M') + p[0] + ' ' + p[1]; });
+    const id = cls + '-hatch';
+    let rocks = '';
+    const r = (s => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; })(seed || 7);
+    for (let i = 0; i < 9; i++) { const x = 60 + r() * 1800, y = padY + 150 + r() * 120, w = 30 + r() * 50; rocks += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + w.toFixed(0) + '" ry="' + (w * 0.35).toFixed(0) + '" style="fill:none;stroke:var(--soil-line);stroke-width:3"/>'; }
+    const flag = (x) => '<g transform="translate(' + x + ' ' + padY + ')"><rect x="-3" y="-110" width="6" height="110" rx="3" style="fill:var(--second)"/><path d="M3 -108 L60 -92 L3 -76 Z" style="fill:var(--accent)"/></g>';
+    return '<g class="' + cls + '"><defs><pattern id="' + id + '" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" style="fill:var(--soil)"/><rect width="3" height="22" style="fill:var(--soil-line)"/></pattern></defs>' +
+      '<path d="' + top + ' L1920 1080 L0 1080 Z" fill="url(#' + id + ')"/>' + rocks +
+      '<path d="' + top + '" style="fill:none;stroke:var(--second);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/>' +
+      '<path d="M' + (padX - 150) + ' ' + (padY + 2) + ' H' + (padX + 150) + '" style="stroke:var(--main);stroke-width:12;stroke-linecap:round"/>' +
+      flag(padX - 150) + flag(padX + 150) + '</g>';
+  },
+  // The lander: feet on y=0, centre at x=0. Flame groups: cls-main (under), cls-left / cls-right (side jets).
+  lander(cls, s) {
+    s = s || 1;
+    return '<g class="' + cls + '"><g transform="scale(' + s + ')">' +
+      '<g class="' + cls + '-main" style="transform-origin:0px -40px"><path d="M-22 -40 Q0 40 22 -40 Z" style="fill:var(--flame)"/><path d="M-11 -40 Q0 10 11 -40 Z" style="fill:var(--accent)"/></g>' +
+      '<g class="' + cls + '-left" style="transform-origin:-66px -86px"><path d="M-66 -94 L-112 -86 L-66 -78 Z" style="fill:var(--accent)"/></g>' +
+      '<g class="' + cls + '-right" style="transform-origin:66px -86px"><path d="M66 -94 L112 -86 L66 -78 Z" style="fill:var(--accent)"/></g>' +
+      '<path d="M-40 -46 L-70 0 M40 -46 L70 0 M-56 -24 L-30 -46 M56 -24 L30 -46" style="stroke:var(--second);stroke-width:7;stroke-linecap:round;fill:none"/>' +
+      '<path d="M-86 0 H-54 M54 0 H86" style="stroke:var(--second);stroke-width:8;stroke-linecap:round"/>' +
+      '<rect x="-30" y="-52" width="60" height="14" rx="4" style="fill:var(--deep)"/>' +
+      '<path d="M-66 -52 L-50 -118 H50 L66 -52 Z" style="fill:var(--main)"/>' +
+      '<path d="M-66 -52 L-50 -118 H-30 L-40 -52 Z" style="fill:var(--soft);opacity:.45"/>' +
+      '<rect x="-66" y="-60" width="132" height="10" rx="4" style="fill:var(--deep)"/>' +
+      '<circle cy="-86" r="18" style="fill:var(--ground);stroke:var(--second);stroke-width:5"/><circle cx="-5" cy="-91" r="6" style="fill:var(--warm)"/>' +
+      '<rect x="-8" y="-134" width="16" height="18" rx="4" style="fill:var(--second)"/>' +
+      '</g></g>';
+  },
+  // The model: 30 thin slabs, bottom = layer 1. Each slab is <g class="cls-L{n}">, n from 1.
+  stack(cls, x, y, w, h) {
+    const gap = 4, sh = (h - gap * 29) / 30;
+    let s = '<g class="' + cls + '">';
+    for (let i = 1; i <= 30; i++) {
+      const top = y + h - i * (sh + gap) + gap;
+      s += '<g class="' + cls + '-L' + i + '"><rect x="' + x + '" y="' + top.toFixed(1) + '" width="' + w + '" height="' + sh.toFixed(1) + '" rx="4" style="fill:var(--soft);stroke:var(--mid);stroke-width:2"/></g>';
+    }
+    return s + '</g>';
+  },
+  slabY(y, h, i) { const gap = 4, sh = (h - gap * 29) / 30; return y + h - i * (sh + gap) + gap + sh / 2; },
+};
+
+// Summary film: a bar-chart scene (scores out of 50 games on the fresh test seeds 9000).
+// rows: [label, value, color, mark?]; ref: [value, text] dashed line; note: closing line in main colour.
+W.barScene = function (id, o) {
+  const { seg, eo, eio, eob, lerp, TextFx } = kit;
+  const max = o.max || 50, bx = o.bx || 840, bw = o.bw || 960, y0 = o.y0 || 330, gap = o.gap || 150;
+  kit.scene(id, {
+    init(kit) {
+      let svg = '';
+      o.rows.forEach((r, i) => {
+        const y = y0 + i * gap;
+        svg += '<rect x="' + bx + '" y="' + y + '" width="' + bw + '" height="52" rx="10" style="fill:var(--soft)"/><rect class="' + id + '-bar" x="' + bx + '" y="' + y + '" height="52" rx="10" style="fill:' + r[2] + '"/>';
+      });
+      (o.refs || []).forEach((rf) => {
+        const rx = bx + bw * rf[0] / max;
+        svg += '<path class="' + id + '-ref" d="M' + rx + ' ' + (y0 - 50) + ' V' + (y0 + gap * (o.rows.length - 1) + 80) + '" style="stroke:var(--accent);stroke-width:4;stroke-dasharray:10 10"/>';
+      });
+      kit.stage.append(kit.h('<div class="ground"><div class="layer ' + id + '-cam">' +
+        '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
+        o.rows.map((r, i) => '<div class="words ' + id + '-lab" style="left:' + bx + 'px;top:' + (y0 - 58 + i * gap) + 'px;width:' + bw + 'px;flex-direction:row;justify-content:space-between"><p class="mono" style="font-size:30px">' + r[0] + '</p><p class="mono" style="font-size:40px;font-weight:700;color:var(--second)">' + (r[3] || (r[1] + '/' + max)) + '</p></div>').join('') +
+        (o.refs || []).map((rf) => '<div class="tag ' + id + '-reft" style="left:' + (bx + bw * rf[0] / max - 140) + 'px;top:' + (y0 + gap * (o.rows.length - 1) + 92) + 'px;width:280px;text-align:center;color:var(--accent);font-size:28px">' + rf[1] + '</div>').join('') +
+        '<div class="words" style="left:110px;top:90px;width:' + (bx - 170) + 'px"><p class="tag" style="position:relative;font-size:30px">' + (o.tag || '') + '</p><h2 class="line">' + o.title + '</h2><p class="sub ' + id + '-sub">' + o.sub + '</p></div>' +
+        (o.note ? '<div class="words ' + id + '-note" style="left:110px;bottom:90px;width:' + (bx - 170) + 'px"><p class="sub" style="color:var(--main);font-weight:700">' + o.note + '</p></div>' : '') +
+        '</div><div class="edge"></div></div>'));
+      const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
+      Object.assign(this, { cam: q('.' + id + '-cam'), bs: qa('.' + id + '-bar'), labs: qa('.' + id + '-lab'), refs: qa('.' + id + '-ref').concat(qa('.' + id + '-reft')),
+        note: q('.' + id + '-note'), line: q('.line'), sub: q('.' + id + '-sub') });
+      if (o.extra) o.extra.init.call(this, kit);
+    },
+    render(t) {
+      this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, o.dur || 6))) + ')';
+      const t1 = o.t1 || 1.2, st = o.step || 0.55;
+      o.rows.forEach((r, i) => {
+        const a = t1 + i * st, g = eob(seg(t, a, a + 0.8), 1.3);
+        this.bs[i].setAttribute('width', Math.max(0, bw * r[1] / max * g).toFixed(1));
+        this.labs[i].style.opacity = eo(seg(t, a, a + 0.3));
+      });
+      const tr = t1 + o.rows.length * st + 0.2;
+      this.refs.forEach((e) => { e.style.opacity = eo(seg(t, tr, tr + 0.4)); });
+      if (this.note) {
+        const tn = tr + 0.6;
+        this.note.style.opacity = eo(seg(t, tn, tn + 0.4));
+        this.note.style.transform = 'translateY(' + lerp(20, 0, eo(seg(t, tn, tn + 0.5))) + 'px)';
+      }
+      TextFx.fadeFromRight(this.line, t, 0.1);
+      this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+      if (o.extra) o.extra.render.call(this, t);
+    },
+  });
+};
+
+</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('title', {
+  init(kit) {
+    kit.stage.append(kit.h('<div class="ground"><div class="layer title-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.stack('title-s', 1420, 150, 300, 800) + '</svg>' +
+      '<div class="tag title-pin" style="left:1290px;top:' + (W.slabY(150, 800, 30) - 20).toFixed(0) + 'px;color:var(--accent)">แก้ตรงนี้ →</div>' +
+      '<div class="words" style="left:110px;top:230px;width:1150px"><p class="tag" style="position:relative;font-size:34px">gym-wsp · สรุป</p>' +
+      '<h2 class="line title-h" style="font-size:104px;line-height:1.15">LLM 135M เล่นเกม<br>ด้วยการแก้ weight</h2>' +
+      '<p class="sub title-sub">SmolLM2-135M · เติม neuron ใน MLP · fit ด้วย ridge ไม่ใช้ gradient</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.title-cam'), slabs: [...kit.stage.querySelectorAll('.title-s rect')], pin: q('.title-pin'), h: q('.title-h'), sub: q('.title-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.03, eio(seg(t, 0, 4.5))) + ')';
+    this.slabs.forEach((r, i) => { r.style.opacity = eo(seg(t, 0.1 + i * 0.03, 0.4 + i * 0.03)); });
+    this.slabs[29].style.fill = t > 1.9 ? 'var(--accent)' : 'var(--soft)';
+    this.pin.style.opacity = eo(seg(t, 2.0, 2.4));
+    this.h.style.opacity = eo(seg(t, 0.3, 0.9));
+    this.h.style.transform = 'translateY(' + lerp(30, 0, eob(seg(t, 0.3, 1.0), 1.4)) + 'px)';
+    this.sub.style.opacity = eo(seg(t, 1.0, 1.5));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('games', {
+  init(kit) {
+    const cards = [
+      ['CartPole', 'แก้ lm_head 2 แถว', 'ทรงตัวครบ 500 step', '<path d="M-120 60 H120" style="stroke:var(--second);stroke-width:6"/><rect x="-50" y="20" width="100" height="40" rx="6" style="fill:var(--main)"/><path class="games-pole" d="M0 20 V-130" style="stroke:var(--accent);stroke-width:14;stroke-linecap:round"/>'],
+      ['MountainCar', 'แก้ lm_head 3 แถว', 'ขึ้นถึงธง', '<path d="M-150 60 Q-60 80 0 30 T150 -80" style="fill:none;stroke:var(--second);stroke-width:6"/><path d="M140 -80 V-150 L180 -136 L140 -122" style="fill:var(--accent);stroke:var(--second);stroke-width:4"/><rect class="games-car" x="-30" y="-20" width="60" height="28" rx="6" style="fill:var(--main)"/>'],
+      ['LunarLander', 'neuron ที่ layer 30 + DAgger', 'ลงจอด 41/50 เกม', '<path d="M-160 70 H160" style="stroke:var(--second);stroke-width:6"/><g class="games-lander">' + W.lander('games-l', 0.6) + '</g>'],
+    ];
+    kit.stage.append(kit.h('<div class="ground"><div class="layer games-cam">' +
+      cards.map((c, i) => '<div class="games-card" style="position:absolute;left:' + (110 + i * 580) + 'px;top:300px;width:520px;height:620px;background:var(--ground);border:4px solid var(--main);border-radius:24px">' +
+        '<svg viewBox="-260 -200 520 320" style="width:520px;height:320px">' + c[3] + '</svg>' +
+        '<div class="words" style="left:36px;top:330px;width:450px;gap:10px"><p class="line" style="font-size:56px">' + c[0] + '</p><p class="sub" style="font-size:30px">' + c[1] + '</p><p class="sub" style="font-size:36px;color:var(--main);font-weight:700">' + c[2] + ' ✓</p></div></div>').join('') +
+      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">สามเกม ทำได้ทั้งหมด</h2><p class="sub games-sub">ยิ่งเกมยาก ยิ่งต้องแก้ลึกขึ้น และต้องมีครูช่วย</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.games-cam'), cards: [...kit.stage.querySelectorAll('.games-card')], pole: q('.games-pole'), car: q('.games-car'), lander: q('.games-lander'), line: q('.line'), sub: q('.games-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 6))) + ')';
+    this.cards.forEach((c, i) => {
+      const a = 0.6 + i * 0.4;
+      c.style.opacity = eo(seg(t, a, a + 0.4));
+      c.style.transform = 'translateY(' + lerp(40, 0, eob(seg(t, a, a + 0.7), 1.4)) + 'px)';
+    });
+    this.pole.setAttribute('transform', 'rotate(' + (6 * Math.sin(t * 2.2) * Math.exp(-t / 3)).toFixed(2) + ' 0 20)');
+    const p = eio(seg(t, 1.5, 4.5));
+    this.car.setAttribute('transform', 'translate(' + lerp(-60, 120, p).toFixed(1) + ' ' + lerp(30, -110, p * p).toFixed(1) + ')');
+    this.lander.setAttribute('transform', 'translate(0 ' + lerp(-120, 70, eio(seg(t, 2.0, 4.5))).toFixed(1) + ')');
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+W.barScene('digits', {
+  dur: 6.5, tag: 'คอขวด', title: 'LLM อ่านตัวเลข<br>ไม่เก่ง',
+  sub: 'tokenizer หั่นตัวเลขเป็นทีละหลัก: <span class="mono" style="white-space:nowrap">-12 → - 1 2</span><br>ผู้เรียนแบบเดียวกัน แต่ป้อนตัวเลขตรง ๆ เก่งกว่า',
+  rows: [['LLM อ่านข้อความ (ครูเดิม · L20)', 37, 'var(--mid)'], ['ป้อนตัวเลขตรง ๆ (ไม่มี LLM)', 46, 'var(--main)']],
+  note: 'ปัญหาอยู่ที่ "การอ่าน" ไม่ใช่วิธีแก้ weight', y0: 420, gap: 180,
+});
+
+})();</script>
+<script>(function () {
+W.barScene('named', {
+  dur: 6, tag: 'prompt', title: 'ใส่ชื่อกำกับ<br>ตัวเลข',
+  sub: '<span class="mono" style="font-size:30px">3 28 -5 -12 1 0 0 0:</span><br>↓<br><span class="mono" style="font-size:30px;color:var(--main)">x=3 y=28 vx=-5 vy=-12 …:</span>',
+  rows: [['ตัวเลขล้วน · L30', 25, 'var(--mid)'], ['มีชื่อกำกับ · L30', 35, 'var(--main)']],
+  note: 'แก้แค่รูปแบบ input ได้เพิ่ม 10 เกม', y0: 420, gap: 180,
+});
+
+})();</script>
+<script>(function () {
+W.barScene('rl', {
+  dur: 6, tag: 'reinforcement learning', title: 'RL จาก<br>คะแนนเกม',
+  sub: 'เริ่มจาก edit ที่ครูสอน แล้วให้คะแนนเกมสอนต่อ 6 รอบ',
+  rows: [['ก่อน RL', 35, 'var(--main)'], ['หลัง RL', 31, 'var(--mid)']],
+  note: 'ไม่ช่วย: ข้อมูลน้อย (48 เกม/รอบ) สัญญาณได้แค่ตอนจบเกม', y0: 420, gap: 180,
+});
+
+})();</script>
+<script>(function () {
+W.barScene('ga', {
+  dur: 6.5, tag: 'ไม่ต้องมีคนเขียนครู', title: 'ให้ GA สร้างครู',
+  sub: 'วิวัฒน์ MLP เล็ก (212 ค่า) จากคะแนนเกมอย่างเดียว · CPU 6 นาที',
+  rows: [['ครูเดิม (heuristic ที่คนเขียน)', 43, 'var(--mid)'], ['ครู GA', 45, 'var(--main)'], ['ครู PSO', 19, 'var(--faint)']],
+  note: 'GA เก่งกว่าครูที่คนเขียน · PSO ไม่ลู่เข้า', y0: 360, gap: 160,
+});
+
+})();</script>
+<script>(function () {
+W.barScene('ladder', {
+  dur: 7, tag: 'LunarLander · 50 เกมใหม่ (seed 9000)', title: 'ผลรวม',
+  sub: 'LLM ขึ้นทีละขั้น',
+  rows: [['ตัวเลขล้วน + ครูเดิม', 25, 'var(--faint)'], ['+ ชื่อกำกับตัวเลข', 35, 'var(--mid)'], ['+ ครู GA', 41, 'var(--main)', '41/50 · ตก 0'], ['เทียบ: ครูเดิมเล่นเอง', 43, 'var(--warm)']],
+  note: 'LLM 135M เกือบเท่าครูที่คนเขียน', y0: 330, gap: 150, step: 0.7,
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('lessons', {
+  init(kit) {
+    const items = [['1', 'ครูที่ดี + DAgger ได้ผลกว่า RL ที่ข้อมูลน้อย'], ['2', 'ใส่ชื่อกำกับตัวเลข ช่วยให้ LLM อ่านค่าได้'], ['3', 'GA สร้างครูได้เองจากคะแนนเกม'], ['4', 'คอขวดคือการอ่านตัวเลข ไม่ใช่การแก้ weight']];
+    kit.stage.append(kit.h('<div class="ground"><div class="layer lessons-cam">' +
+      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">บทเรียน</h2></div>' +
+      items.map((it, i) => '<div class="words lessons-i" style="left:110px;top:' + (300 + i * 165) + 'px;width:1700px;flex-direction:row;align-items:center;gap:36px">' +
+        '<p class="big" style="font-size:96px;width:90px">' + it[0] + '</p><p class="sub" style="font-size:46px;color:var(--second)">' + it[1] + '</p></div>').join('') +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.lessons-cam'), items: [...kit.stage.querySelectorAll('.lessons-i')], line: q('.line') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 7))) + ')';
+    this.items.forEach((e, i) => {
+      const a = 0.7 + i * 0.7;
+      e.style.opacity = eo(seg(t, a, a + 0.4));
+      e.style.transform = 'translateX(' + lerp(60, 0, eob(seg(t, a, a + 0.7), 1.3)) + 'px)';
+    });
+    TextFx.fadeFromRight(this.line, t, 0.1);
+  },
+});
+
+})();</script>
+<script>startFilm({"order": 4, "title": "สรุป: LLM 135M เล่นเกมด้วยการแก้ weight", "scenes": [{"id": "title", "name": "เริ่ม", "dur": 4.5}, {"id": "games", "name": "สามเกม", "dur": 6}, {"id": "digits", "name": "ตัวเลข", "dur": 6.5}, {"id": "named", "name": "ใส่ชื่อ", "dur": 6}, {"id": "rl", "name": "RL", "dur": 6}, {"id": "ga", "name": "ครู GA", "dur": 6.5}, {"id": "ladder", "name": "ผลรวม", "dur": 7}, {"id": "lessons", "name": "บทเรียน", "dur": 7}]});</script>
+</body></html>

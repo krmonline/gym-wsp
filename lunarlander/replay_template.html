@@ -39,7 +39,7 @@ table{border-collapse:collapse;font-size:14px;margin-top:6px}td,th{border-bottom
 
 <script>
 const D=__DATA__, KEYS=D.order||['before','first','final','teacher'], WW=20, WH=400/30;
-const TITLE={before:'ก่อนแก้',first:'lm_head แก้ครั้งเดียว',final:'lm_head + DAgger 8 รอบ',gate:'neuron ประตู + DAgger 14 รอบ',teacher:'ครู (heuristic ของ gymnasium)'};
+const TITLE={before:'ก่อนแก้',first:'lm_head แก้ครั้งเดียว',final:'lm_head + DAgger 8 รอบ',gate:'neuron ประตู + DAgger 14 รอบ',named:'ก่อน RL: prompt มีชื่อค่า (x=… y=…)',named_ga:'LLM เรียนจากครู GA (prompt มีชื่อค่า)',gateacher:'ครู GA (วิวัฒน์จากคะแนนเกม)',named_old:'LLM เรียนจากครูเดิม (prompt มีชื่อค่า)',rl:'หลัง RL (เรียนจากคะแนนเกม ไม่มีครู)',teacher:'ครู (heuristic ของ gymnasium)'};
 document.getElementById('grid').innerHTML=KEYS.map((k,i)=>'<div class="card"><h3>'+TITLE[k]+' <span id="h'+i+'"></span></h3><canvas id="c'+i+'" width="600" height="400"></canvas><div class="stat" id="s'+i+'"></div></div>').join('');
 if(D.gate_eval)document.getElementById('evg').textContent=' · neuron ประตูได้ '+D.gate_eval.solved+'/'+D.gate_eval.games;
 document.getElementById('seed').textContent=D.seed;

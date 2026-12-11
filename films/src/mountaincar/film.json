@@ -1,0 +1,42 @@
+{
+ "order": 2,
+ "title": "SmolLM2 ขับ MountainCar: 3 token และข้อห้าม",
+ "scenes": [
+  {
+   "id": "hill",
+   "name": "หุบเขา",
+   "dur": 4.5
+  },
+  {
+   "id": "stuck",
+   "name": "ก่อนแก้",
+   "dur": 5.5
+  },
+  {
+   "id": "teacher",
+   "name": "ครู",
+   "dur": 5
+  },
+  {
+   "id": "data",
+   "name": "เก็บข้อมูล",
+   "dur": 6
+  },
+  {
+   "id": "targets",
+   "name": "ตั้งเป้า 3 token",
+   "dur": 5.5
+  },
+  {
+   "id": "controls",
+   "name": "ข้อห้าม",
+   "dur": 5.5
+  },
+  {
+   "id": "flag",
+   "name": "ถึงธง",
+   "dur": 5
+  }
+ ],
+ "source": "https://claude.ai/artifact/88Qkf5aRvmDnbm3D7pBf2x"
+}

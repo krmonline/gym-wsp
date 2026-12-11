@@ -1,0 +1,57 @@
+{
+ "order": 3,
+ "title": "LunarLander: เส้นทางการทดลอง",
+ "scenes": [
+  {
+   "id": "game",
+   "name": "ยานลงจอด",
+   "dur": 5
+  },
+  {
+   "id": "oneshot",
+   "name": "แก้ครั้งเดียว",
+   "dur": 5
+  },
+  {
+   "id": "dagger",
+   "name": "DAgger",
+   "dur": 6.5
+  },
+  {
+   "id": "tradeoff",
+   "name": "เกมหรือข้อความ",
+   "dur": 6
+  },
+  {
+   "id": "gate",
+   "name": "neuron ประตู",
+   "dur": 6
+  },
+  {
+   "id": "gameonly",
+   "name": "เกมอย่างเดียว",
+   "dur": 4
+  },
+  {
+   "id": "sweep",
+   "name": "เลือก layer",
+   "dur": 7
+  },
+  {
+   "id": "twolayer",
+   "name": "สองชั้น",
+   "dur": 6.5
+  },
+  {
+   "id": "fresh",
+   "name": "เกมชุดใหม่",
+   "dur": 5.5
+  },
+  {
+   "id": "next",
+   "name": "ต่อไป",
+   "dur": 5.5
+  }
+ ],
+ "source": "https://claude.ai/artifact/DHnHoqFcAoExNn2jKoHyRk"
+}

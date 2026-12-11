@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 174/272 [00:00<00:00, 1702.38it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1429.45it/s]
+layer 30: Jacobian gain m_s mean 1.0000 (cv 0.01), off-diagonal leak 0.1%  (last layer: exact up to the rms)
+gate: game g.x median 8.00 min 7.38 | text max -4.66
+round  0: data  10000  train solved  1/32  val solved  0/16 score -361.7  (96s)
+round  1: data  22563  train solved 12/32  val solved  6/16 score  127.2  (163s)
+round  2: data  27697  train solved 19/32  val solved 10/16 score  170.2  (204s)
+round  3: data  33804  train solved 19/32  val solved 10/16 score  185.6  (259s)
+round  4: data  41307  train solved 28/32  val solved 14/16 score  253.5  (306s)
+round  5: data  47755  train solved 25/32  val solved 14/16 score  247.5  (351s)
+round  6: data  54778  train solved 24/32  val solved 13/16 score  229.5  (408s)
+round  7: data  61796  train solved 24/32  val solved 13/16 score  235.3  (470s)
+round  8: data  68994  train solved 30/32  val solved 13/16 score  232.8  (528s)
+round  9: data  75654  train solved 25/32  val solved 15/16 score  263.9  (607s)
+round 10: data  82202  train solved 28/32  val solved 14/16 score  246.4  (675s)
+round 11: data  88843  train solved 27/32  val solved 16/16 score  280.1  (741s)
+round 12: data  95139  train solved 26/32  val solved 16/16 score  281.1  (820s)
+[L30 K256 r12 ] score mean   235.7  solved (>=200) 41/50  crashed (<0) 0  steps 196  top token not an action 43%
+ordinary text: same top-1 token 6.8%   total 845s
+saved game_L30_named_ga.npz
