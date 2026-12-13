@@ -1,0 +1,14 @@
+{
+ "order": 5,
+ "title": "Mixture of experts: two games in one model",
+ "scenes": [
+  {"id": "title", "name": "Start", "dur": 5},
+  {"id": "router", "name": "Router", "dur": 8},
+  {"id": "route", "name": "Routing", "dur": 8},
+  {"id": "together", "name": "Together", "dur": 7},
+  {"id": "leak", "name": "SiLU leak", "dur": 8},
+  {"id": "random", "name": "Random neurons", "dur": 7.5},
+  {"id": "combo", "name": "Gate + game recipe", "dur": 7},
+  {"id": "lessons", "name": "Lessons", "dur": 8}
+ ]
+}

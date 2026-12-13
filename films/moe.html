@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixture of experts: two games in one model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body { margin:0; height:100%; background:#1E2428; overflow:hidden; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#stage { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#F4F1E8 }
+#stage .scene { position:absolute; inset:0; display:none; overflow:hidden }
+#ctl { position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; gap:14px; padding:0 16px; color:#F4F1E8; background:#1E2428; font-size:15px; user-select:none }
+#play { width:40px; height:36px; border:0; border-radius:8px; background:#1F6470; color:#F4F1E8; font-size:16px; cursor:pointer }
+#bar { position:relative; flex:1; height:10px; border-radius:5px; background:#3a4248; cursor:pointer }
+#fill { position:absolute; left:0; top:0; bottom:0; border-radius:5px; background:#E0892B }
+#marks .mark { position:absolute; top:-4px; width:2px; height:18px; background:#F4F1E8; opacity:.5 }
+#endcard { position:absolute; inset:0; z-index:5; opacity:0; pointer-events:none; display:flex; flex-direction:column; justify-content:center; padding:0 160px; gap:18px;
+  background:#F4F1E8; color:#1E2428; font-family:'IBM Plex Sans Thai',system-ui,sans-serif }
+#endcard h2 { margin:0 0 30px; font:700 64px/1.25 'Prompt',system-ui,sans-serif; color:#1F6470 }
+#endcard p { margin:0; font-size:36px; line-height:1.4 } #endcard .who { color:#6b6f68; font-size:30px } #endcard .url { font-family:'DM Mono',monospace; font-size:28px; color:#1F6470 }
+body.render #ctl, body.render #credit { display:none }
+#credit { position:fixed; left:0; right:0; bottom:56px; height:24px; line-height:24px; padding:0 16px; font-size:12px; color:#c9c4b6; background:#1E2428; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#label { min-width:330px; white-space:nowrap; font-variant-numeric:tabular-nums }
+a { color:#F4F1E8 }
+#stage { --ground:#F4F1E8; --main:#1F6470; --second:#1E2428; --accent:#E0892B; color:var(--second); font-family:var(--sans, system-ui, sans-serif);
+  --sans:'IBM Plex Sans Thai', 'Instrument Sans', system-ui, sans-serif; --display:'Prompt', 'Plus Jakarta Sans', system-ui, sans-serif; --mono:'DM Mono', ui-monospace, monospace;
+  --grid:color-mix(in srgb, var(--main) 13%, transparent); --ink:color-mix(in srgb, var(--second) 82%, var(--main)); --soft:color-mix(in srgb, var(--main) 16%, var(--ground)); --mid:color-mix(in srgb, var(--main) 55%, var(--ground));
+  --warm:color-mix(in srgb, var(--accent) 24%, var(--ground)); --deep:color-mix(in srgb, var(--main) 70%, var(--second)); --faint:color-mix(in srgb, var(--second) 30%, var(--ground));
+  --soil:color-mix(in srgb, var(--main) 22%, var(--ground)); --soil-line:color-mix(in srgb, var(--main) 38%, var(--ground)); --flame:color-mix(in srgb, var(--accent) 60%, var(--ground)) }
+.ground { position:absolute; inset:0; background:linear-gradient(var(--grid) 1px, transparent 1px) 0 0/48px 48px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/48px 48px, var(--ground) }
+.layer { position:absolute; inset:0; transform-origin:960px 540px }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:18px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:78px; line-height:1.25; font-weight:700 }
+.sub { font-size:38px; line-height:1.4; color:var(--ink) }
+.mono { font-family:var(--mono, ui-monospace, monospace) }
+.tag { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:32px; color:var(--main); line-height:1.2 }
+.chip { position:absolute; padding:12px 26px; border-radius:12px; background:var(--ground); border:3px solid var(--second); font-family:var(--mono, ui-monospace, monospace); font-size:46px; line-height:1.2; box-shadow:6px 6px 0 var(--soft) }
+.big { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-weight:700; font-size:150px; line-height:1; color:var(--main); font-variant-numeric:tabular-nums }
+.card { position:absolute; padding:28px 34px; border-radius:16px; background:var(--ground); border:3px solid var(--second); box-shadow:8px 8px 0 var(--soft); display:flex; flex-direction:column; gap:14px }
+.calm { position:absolute; background:color-mix(in srgb, var(--ground) 92%, transparent); border-radius:18px }
+.step { position:absolute; font-family:var(--mono, ui-monospace, monospace); font-size:30px; color:var(--ground); background:var(--main); padding:6px 16px; border-radius:8px }
+.edge { position:absolute; inset:0; pointer-events:none; background:radial-gradient(100% 90% at 50% 50%, transparent 62%, color-mix(in srgb, var(--main) 14%, transparent)) }
+#stage p, #stage h1, #stage h2, #stage h3 { margin:0 }
+#stage *, #stage *::before, #stage *::after { box-sizing:border-box }
+
+</style></head><body>
+<div id="stage"><div id="endcard"><h2>Mixture of experts: two games in one model</h2><p>Based on the idea of Weight-Space Programming from:</p><p><b>Wisp: a language for Weight Space Programming</b></p><p class="who">by Ajarn Chanwit Kaewkasi</p><p class="url">https://github.com/centillex-labs/wisp</p></div></div>
+<div id="ctl"><button id="play">❚❚</button><div id="bar"><div id="fill"></div><div id="marks"></div></div><span id="label"></span><a href="index.html">All</a></div>
+<div id="credit">Idea from <a href="https://github.com/centillex-labs/wisp" target="_blank" rel="noopener">“Wisp: a language for Weight Space Programming”</a> by Ajarn Chanwit Kaewkasi</div>
+<script>
+// Stand-alone player for the notebook films: the same scene code as the Motion artifacts, no claude.ai needed.
+// A scene is kit.scene(id, { init(kit), render(t, kit) }); t is seconds since the scene began.
+(function () {
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const eo = (x) => 1 - Math.pow(1 - x, 3);
+  const ei = (x) => x * x * x;
+  const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const eob = (x, s) => { s = s == null ? 1.70158 : s; const c = s + 1, u = x - 1; return x <= 0 ? 0 : 1 + c * u * u * u + s * u * u; };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const TextFx = {
+    fadeFromRight(el, t, t0) {
+      if (!el) return;
+      const u = eo(seg(t, t0, t0 + 0.6));
+      el.style.opacity = u;
+      el.style.transform = 'translateX(' + ((1 - u) * 40).toFixed(1) + 'px)';
+    },
+  };
+  const rng = (seed) => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
+  // Count a number up to the element's own text ("3,000", "99.2%", "500") between t0 and t1.
+  const count = (el, t, t0, t1, opt) => {
+    if (!el) return;
+    if (el.dataset.final == null) el.dataset.final = el.textContent;
+    const m = el.dataset.final.match(/^(\D*?)(-?[\d,]*\.?\d+)(.*)$/);
+    if (!m) return;
+    const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',');
+    const from = opt && opt.from != null ? opt.from : 0, v = lerp(from, end, eio(seg(t, t0, t1)));
+    let s = v.toFixed(dec);
+    if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    el.textContent = m[1] + s + m[3];
+  };
+  const h = (html) => { const tp = document.createElement('template'); tp.innerHTML = html.trim(); return tp.content; };
+  const defs = {};
+  window.kit = { seg, eo, ei, eio, eob, lerp, TextFx, rng, count, h, scene(id, def) { defs[id] = def; }, score() {} };
+
+  window.startFilm = function (film) {
+    const stage = document.getElementById('stage'), scenes = [];
+    let start = 0;
+    film.scenes.forEach((s) => {
+      const def = defs[s.id];
+      if (!def) { console.error('missing scene', s.id); return; }
+      const el = document.createElement('div');
+      el.className = 'scene';
+      stage.appendChild(el);
+      const k = Object.create(window.kit);
+      k.stage = el;
+      const self = Object.create(def);
+      def.init.call(self, k);
+      scenes.push({ ...s, el, k, self, start });
+      start += s.dur;
+    });
+    const total = start;
+    const bar = document.getElementById('bar'), fill = document.getElementById('fill'), label = document.getElementById('label'), btn = document.getElementById('play'), marks = document.getElementById('marks');
+    scenes.forEach((s) => {
+      const m = document.createElement('div');
+      m.className = 'mark'; m.style.left = (s.start / total * 100) + '%'; m.title = s.name;
+      marks.appendChild(m);
+    });
+    let t = 0, playing = true, last = null, shown = null;
+    const fmt = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    const draw = () => {
+      const tt = Math.min(t, total - 1e-6);
+      const s = scenes.find((x) => tt >= x.start && tt < x.start + x.dur) || scenes[scenes.length - 1];
+      if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+      try { s.self.render.call(s.self, tt - s.start, s.k); } catch (e) { console.error(s.id, e); }
+      fill.style.width = (t / total * 100) + '%';
+      label.textContent = (scenes.indexOf(s) + 1) + '/' + scenes.length + ' · ' + s.name + '   ' + fmt(t) + ' / ' + fmt(total);
+      btn.textContent = playing ? '❚❚' : '▶';
+    };
+    const tick = (now) => {
+      if (playing) {
+        if (last != null) t += (now - last) / 1000;
+        if (t >= total) { t = total; playing = false; }
+      }
+      last = now; draw(); requestAnimationFrame(tick);
+    };
+    const seek = (x) => { t = Math.max(0, Math.min(total, x)); last = null; draw(); };
+    btn.onclick = () => { if (t >= total) t = 0; playing = !playing; last = null; };
+    const fromBar = (e) => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * total); };
+    bar.addEventListener('pointerdown', (e) => { fromBar(e); const mv = (ev) => fromBar(ev); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', () => window.removeEventListener('pointermove', mv), { once: true }); });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); btn.onclick(); }
+      else if (e.code === 'ArrowRight') { const n = scenes.find((s) => s.start > t + 0.01); seek(n ? n.start : total); }
+      else if (e.code === 'ArrowLeft') { const p = [...scenes].reverse().find((s) => s.start < t - 0.3); seek(p ? p.start : 0); }
+      else if (e.key === 'f') { document.documentElement.requestFullscreen?.(); }
+    });
+    const fit = () => {
+      const w = window.innerWidth, hgt = window.innerHeight - 80, sc = Math.min(w / 1920, hgt / 1080);
+      stage.style.transform = 'translate(' + ((w - 1920 * sc) / 2) + 'px,0) scale(' + sc + ')';
+    };
+    window.addEventListener('resize', fit); fit();
+    const jump = /[#&]t=([\d.]+)/.exec(location.hash);          // film.html#t=40 opens paused at 40 s
+    if (jump) { t = Math.min(total, parseFloat(jump[1])); playing = false; }
+    // film.html?render: no controls, stage at 1920x1080, frames driven by window.__film.seek(t) (films/render.py).
+    // Past the film's end, the credit card holds the screen.
+    const endcard = document.getElementById('endcard');
+    if (/render/.test(location.search)) {
+      playing = false;
+      document.body.classList.add('render');
+      stage.style.transform = 'none';
+      window.removeEventListener('resize', fit);
+      window.__film = { total, seek(x) { t = x; const tt = Math.min(x, total - 1e-6); const s = scenes.find((c) => tt >= c.start && tt < c.start + c.dur) || scenes[scenes.length - 1];
+        if (shown !== s) { if (shown) shown.el.style.display = 'none'; s.el.style.display = 'block'; shown = s; }
+        s.self.render.call(s.self, tt - s.start, s.k);
+        if (endcard) endcard.style.opacity = Math.max(0, Math.min(1, (x - total) / 0.5)); } };
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+})();
+
+</script>
+<script>
+// The notebook's moon: a cross-section of ground with a pad between two flags, the lander, the model's 30-layer stack and a tally of 50 games.
+window.W = {
+  // Ground across the page; the pad sits flat between two flags at padX.
+  terrain(cls, padX, padY, seed) {
+    const pts = [[0, padY + 70], [180, padY + 20], [360, padY + 110], [560, padY + 30], [padX - 150, padY], [padX + 150, padY], [1300, padY + 60], [1480, padY - 10], [1680, padY + 90], [1920, padY + 40]];
+    let top = '';
+    pts.forEach((p, i) => { top += (i ? ' L' : 'M') + p[0] + ' ' + p[1]; });
+    const id = cls + '-hatch';
+    let rocks = '';
+    const r = (s => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; })(seed || 7);
+    for (let i = 0; i < 9; i++) { const x = 60 + r() * 1800, y = padY + 150 + r() * 120, w = 30 + r() * 50; rocks += '<ellipse cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="' + w.toFixed(0) + '" ry="' + (w * 0.35).toFixed(0) + '" style="fill:none;stroke:var(--soil-line);stroke-width:3"/>'; }
+    const flag = (x) => '<g transform="translate(' + x + ' ' + padY + ')"><rect x="-3" y="-110" width="6" height="110" rx="3" style="fill:var(--second)"/><path d="M3 -108 L60 -92 L3 -76 Z" style="fill:var(--accent)"/></g>';
+    return '<g class="' + cls + '"><defs><pattern id="' + id + '" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" style="fill:var(--soil)"/><rect width="3" height="22" style="fill:var(--soil-line)"/></pattern></defs>' +
+      '<path d="' + top + ' L1920 1080 L0 1080 Z" fill="url(#' + id + ')"/>' + rocks +
+      '<path d="' + top + '" style="fill:none;stroke:var(--second);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/>' +
+      '<path d="M' + (padX - 150) + ' ' + (padY + 2) + ' H' + (padX + 150) + '" style="stroke:var(--main);stroke-width:12;stroke-linecap:round"/>' +
+      flag(padX - 150) + flag(padX + 150) + '</g>';
+  },
+  // The lander: feet on y=0, centre at x=0. Flame groups: cls-main (under), cls-left / cls-right (side jets).
+  lander(cls, s) {
+    s = s || 1;
+    return '<g class="' + cls + '"><g transform="scale(' + s + ')">' +
+      '<g class="' + cls + '-main" style="transform-origin:0px -40px"><path d="M-22 -40 Q0 40 22 -40 Z" style="fill:var(--flame)"/><path d="M-11 -40 Q0 10 11 -40 Z" style="fill:var(--accent)"/></g>' +
+      '<g class="' + cls + '-left" style="transform-origin:-66px -86px"><path d="M-66 -94 L-112 -86 L-66 -78 Z" style="fill:var(--accent)"/></g>' +
+      '<g class="' + cls + '-right" style="transform-origin:66px -86px"><path d="M66 -94 L112 -86 L66 -78 Z" style="fill:var(--accent)"/></g>' +
+      '<path d="M-40 -46 L-70 0 M40 -46 L70 0 M-56 -24 L-30 -46 M56 -24 L30 -46" style="stroke:var(--second);stroke-width:7;stroke-linecap:round;fill:none"/>' +
+      '<path d="M-86 0 H-54 M54 0 H86" style="stroke:var(--second);stroke-width:8;stroke-linecap:round"/>' +
+      '<rect x="-30" y="-52" width="60" height="14" rx="4" style="fill:var(--deep)"/>' +
+      '<path d="M-66 -52 L-50 -118 H50 L66 -52 Z" style="fill:var(--main)"/>' +
+      '<path d="M-66 -52 L-50 -118 H-30 L-40 -52 Z" style="fill:var(--soft);opacity:.45"/>' +
+      '<rect x="-66" y="-60" width="132" height="10" rx="4" style="fill:var(--deep)"/>' +
+      '<circle cy="-86" r="18" style="fill:var(--ground);stroke:var(--second);stroke-width:5"/><circle cx="-5" cy="-91" r="6" style="fill:var(--warm)"/>' +
+      '<rect x="-8" y="-134" width="16" height="18" rx="4" style="fill:var(--second)"/>' +
+      '</g></g>';
+  },
+  // The model: 30 thin slabs, bottom = layer 1. Each slab is <g class="cls-L{n}">, n from 1.
+  stack(cls, x, y, w, h) {
+    const gap = 4, sh = (h - gap * 29) / 30;
+    let s = '<g class="' + cls + '">';
+    for (let i = 1; i <= 30; i++) {
+      const top = y + h - i * (sh + gap) + gap;
+      s += '<g class="' + cls + '-L' + i + '"><rect x="' + x + '" y="' + top.toFixed(1) + '" width="' + w + '" height="' + sh.toFixed(1) + '" rx="4" style="fill:var(--soft);stroke:var(--mid);stroke-width:2"/></g>';
+    }
+    return s + '</g>';
+  },
+  slabY(y, h, i) { const gap = 4, sh = (h - gap * 29) / 30; return y + h - i * (sh + gap) + gap + sh / 2; },
+};
+
+// Summary film: a bar-chart scene (scores out of 50 games on the fresh test seeds 9000).
+// rows: [label, value, color, mark?]; ref: [value, text] dashed line; note: closing line in main colour.
+W.barScene = function (id, o) {
+  const { seg, eo, eio, eob, lerp, TextFx } = kit;
+  const max = o.max || 50, bx = o.bx || 840, bw = o.bw || 960, y0 = o.y0 || 330, gap = o.gap || 150;
+  kit.scene(id, {
+    init(kit) {
+      let svg = '';
+      o.rows.forEach((r, i) => {
+        const y = y0 + i * gap;
+        svg += '<rect x="' + bx + '" y="' + y + '" width="' + bw + '" height="52" rx="10" style="fill:var(--soft)"/><rect class="' + id + '-bar" x="' + bx + '" y="' + y + '" height="52" rx="10" style="fill:' + r[2] + '"/>';
+      });
+      (o.refs || []).forEach((rf) => {
+        const rx = bx + bw * rf[0] / max;
+        svg += '<path class="' + id + '-ref" d="M' + rx + ' ' + (y0 - 50) + ' V' + (y0 + gap * (o.rows.length - 1) + 80) + '" style="stroke:var(--accent);stroke-width:4;stroke-dasharray:10 10"/>';
+      });
+      kit.stage.append(kit.h('<div class="ground"><div class="layer ' + id + '-cam">' +
+        '<svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
+        o.rows.map((r, i) => '<div class="words ' + id + '-lab" style="left:' + bx + 'px;top:' + (y0 - 58 + i * gap) + 'px;width:' + bw + 'px;flex-direction:row;justify-content:space-between"><p class="mono" style="font-size:30px">' + r[0] + '</p><p class="mono" style="font-size:40px;font-weight:700;color:var(--second)">' + (r[3] || (r[1] + '/' + max)) + '</p></div>').join('') +
+        (o.refs || []).map((rf) => '<div class="tag ' + id + '-reft" style="left:' + (bx + bw * rf[0] / max - 140) + 'px;top:' + (y0 + gap * (o.rows.length - 1) + 92) + 'px;width:280px;text-align:center;color:var(--accent);font-size:28px">' + rf[1] + '</div>').join('') +
+        '<div class="words" style="left:110px;top:90px;width:' + (bx - 170) + 'px"><p class="tag" style="position:relative;font-size:30px">' + (o.tag || '') + '</p><h2 class="line">' + o.title + '</h2><p class="sub ' + id + '-sub">' + o.sub + '</p></div>' +
+        (o.note ? '<div class="words ' + id + '-note" style="left:110px;bottom:90px;width:' + (bx - 170) + 'px"><p class="sub" style="color:var(--main);font-weight:700">' + o.note + '</p></div>' : '') +
+        '</div><div class="edge"></div></div>'));
+      const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
+      Object.assign(this, { cam: q('.' + id + '-cam'), bs: qa('.' + id + '-bar'), labs: qa('.' + id + '-lab'), refs: qa('.' + id + '-ref').concat(qa('.' + id + '-reft')),
+        note: q('.' + id + '-note'), line: q('.line'), sub: q('.' + id + '-sub') });
+      if (o.extra) o.extra.init.call(this, kit);
+    },
+    render(t) {
+      this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, o.dur || 6))) + ')';
+      const t1 = o.t1 || 1.2, st = o.step || 0.55;
+      o.rows.forEach((r, i) => {
+        const a = t1 + i * st, g = eob(seg(t, a, a + 0.8), 1.3);
+        this.bs[i].setAttribute('width', Math.max(0, bw * r[1] / max * g).toFixed(1));
+        this.labs[i].style.opacity = eo(seg(t, a, a + 0.3));
+      });
+      const tr = t1 + o.rows.length * st + 0.2;
+      this.refs.forEach((e) => { e.style.opacity = eo(seg(t, tr, tr + 0.4)); });
+      if (this.note) {
+        const tn = tr + 0.6;
+        this.note.style.opacity = eo(seg(t, tn, tn + 0.4));
+        this.note.style.transform = 'translateY(' + lerp(20, 0, eo(seg(t, tn, tn + 0.5))) + 'px)';
+      }
+      TextFx.fadeFromRight(this.line, t, 0.1);
+      this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+      if (o.extra) o.extra.render.call(this, t);
+    },
+  });
+};
+
+</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('title', {
+  init(kit) {
+    kit.stage.append(kit.h('<div class="ground"><div class="layer title-cam">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.stack('title-s', 1420, 150, 300, 800) + '</svg>' +
+      '<div class="chip title-c1" style="left:1080px;top:' + (W.slabY(150, 800, 30) - 110).toFixed(0) + 'px;font-size:34px">[lunar]</div>' +
+      '<div class="chip title-c2" style="left:1040px;top:' + (W.slabY(150, 800, 30) + 30).toFixed(0) + 'px;font-size:34px;border-color:var(--accent)">[cartpole]</div>' +
+      '<div class="words" style="left:110px;top:230px;width:900px"><p class="tag" style="position:relative;font-size:34px">gym-wsp · mixture of experts</p>' +
+      '<h2 class="line title-h" style="font-size:88px;line-height:1.15">Two games,<br>one model</h2>' +
+      '<p class="sub title-sub">A LunarLander expert and a CartPole expert in layer 30, each behind its own gate. Ordinary text stays the same.</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.title-cam'), slabs: [...kit.stage.querySelectorAll('.title-s rect')], c1: q('.title-c1'), c2: q('.title-c2'), h: q('.title-h'), sub: q('.title-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.03, eio(seg(t, 0, 5))) + ')';
+    this.slabs.forEach((r, i) => { r.style.opacity = eo(seg(t, 0.1 + i * 0.03, 0.4 + i * 0.03)); });
+    this.slabs[29].style.fill = t > 1.9 ? 'var(--accent)' : 'var(--soft)';
+    [this.c1, this.c2].forEach((c, i) => {
+      const a = 2.1 + i * 0.4;
+      c.style.opacity = eo(seg(t, a, a + 0.4));
+      c.style.transform = 'translateX(' + lerp(-60, 0, eob(seg(t, a, a + 0.6), 1.4)) + 'px)';
+    });
+    this.h.style.opacity = eo(seg(t, 0.3, 0.9));
+    this.h.style.transform = 'translateY(' + lerp(30, 0, eob(seg(t, 0.3, 1.0), 1.4)) + 'px)';
+    this.sub.style.opacity = eo(seg(t, 1.0, 1.5));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+// Router margin = lowest score of its own game minus highest score of anything else (other games, 5,038 unseen texts).
+kit.scene('router', {
+  init(kit) {
+    const groups = [['free sentence', '“this is the lunar lander game.” x=3 y=28 …', [6.96, -4.60, 0.11]],
+                    ['fixed tag', '[lunar] x=3 y=28 …', [10.11, 8.41, 10.23]]];
+    const names = ['LunarLander', 'CartPole', 'MountainCar'], zx = 1180, k = 48;
+    let svg = '<path d="M' + zx + ' 300 V1000" style="stroke:var(--second);stroke-width:4"/>', html = '';
+    groups.forEach((g, gi) => {
+      const y0 = 330 + gi * 350;
+      html += '<div class="words" style="left:110px;top:' + y0 + 'px;width:780px"><p class="line" style="font-size:52px">' + g[0] + '</p><p class="mono" style="font-size:26px;color:var(--ink)">' + g[1] + '</p></div>';
+      g[2].forEach((v, i) => {
+        const y = y0 + i * 95;
+        svg += '<rect class="router-bar" data-v="' + v + '" x="' + zx + '" y="' + y + '" height="58" rx="8" style="fill:' + (v > 0.5 ? 'var(--main)' : 'var(--accent)') + '"/>';
+        html += '<div class="tag router-lab" style="left:' + (v >= 0 ? zx - 330 : zx + 20) + 'px;top:' + (y + 10) + 'px;width:310px;text-align:' + (v >= 0 ? 'right' : 'left') + ';color:var(--second)">' + names[i] + '</div>' +
+          '<div class="tag router-val" style="left:' + (v >= 0 ? zx + v * k + 16 : zx + v * k - 156) + 'px;top:' + (y + 8) + 'px;width:140px;text-align:' + (v >= 0 ? 'left' : 'right') + ';font-weight:700;color:' + (v > 0.5 ? 'var(--main)' : 'var(--accent)') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</div>';
+      });
+    });
+    kit.stage.append(kit.h('<div class="ground"><div class="layer router-cam"><svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' + html +
+      '<div class="words" style="left:110px;top:80px;width:1700px"><h2 class="line">Step 1: can a gate tell the games apart?</h2>' +
+      '<p class="sub router-sub">Margin = own game’s lowest score − highest score of anything else (other games + 5,038 unseen texts). Above 0 = clean split.</p></div>' +
+      '<div class="tag router-note" style="left:' + (zx + 40) + 'px;top:1010px;color:var(--main);font-size:30px">0% of ordinary text opens a gate</div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
+    Object.assign(this, { k, cam: q('.router-cam'), bars: qa('.router-bar'), labs: qa('.router-lab'), vals: qa('.router-val'), line: q('.line'), sub: q('.router-sub'), note: q('.router-note') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 8))) + ')';
+    this.bars.forEach((b, i) => {
+      const v = +b.dataset.v, a = (i < 3 ? 1.2 : 3.6) + (i % 3) * 0.35, g = eob(seg(t, a, a + 0.8), 1.3) * v * this.k;
+      b.setAttribute('x', (1180 + Math.min(0, g)).toFixed(1));
+      b.setAttribute('width', Math.abs(g).toFixed(1));
+      this.labs[i].style.opacity = eo(seg(t, a - 0.2, a + 0.2));
+      this.vals[i].style.opacity = eo(seg(t, a + 0.5, a + 0.8));
+    });
+    this.note.style.opacity = eo(seg(t, 5.4, 5.9));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+// Three prompts in turn; each lights the gate it opens. Scores are g.x at layer 30 (median own game = 16).
+kit.scene('route', {
+  init(kit) {
+    const P = [['[lunar] x=3 y=28 vx=-5 …:', [16, -14], '→ 0 1 2 3'], ['[cartpole] pos=1 vel=-2 …:', [-14, 16], '→ 0 1'], ['The capital of Thailand is', [-9, -11], '→ “ Bangkok” (unchanged)']];
+    let html = '';
+    P.forEach((p, i) => { html += '<div class="chip route-p" style="left:110px;top:' + (330 + i * 190) + 'px;font-size:32px;width:620px">' + p[0] + '</div>'; });
+    ['lunar', 'cartpole'].forEach((g, i) => {
+      html += '<div class="card route-g" style="left:900px;top:' + (340 + i * 300) + 'px;width:520px;height:220px"><p class="line" style="font-size:44px">expert · ' + g + '</p>' +
+        '<p class="mono" style="font-size:28px">SiLU(g·x) × (u·x)</p><p class="mono route-s" style="font-size:34px;font-weight:700">g·x = </p></div>';
+    });
+    html += '<div class="words route-out" style="left:1500px;top:480px;width:380px"><p class="tag" style="position:relative;font-size:28px">next token</p><p class="line route-o" style="font-size:44px;color:var(--main)"></p></div>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer route-cam">' + html +
+      '<div class="words" style="left:110px;top:80px;width:1700px"><h2 class="line route-h">Step 2: each expert behind its own gate</h2>' +
+      '<p class="sub route-sub">The gate opens near 16 and stays shut far below 0. Layer 30 is the last layer, so one expert never changes what the other reads.</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s), qa = (s) => [...kit.stage.querySelectorAll(s)];
+    Object.assign(this, { P, cam: q('.route-cam'), ps: qa('.route-p'), gs: qa('.route-g'), ss: qa('.route-s'), out: q('.route-out'), o: q('.route-o'), line: q('.route-h'), sub: q('.route-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 8))) + ')';
+    const k = t < 1.5 ? -1 : Math.min(2, Math.floor((t - 1.5) / 2.1));
+    this.ps.forEach((p, i) => {
+      p.style.opacity = eo(seg(t, 0.6 + i * 0.2, 1.0 + i * 0.2)) * (k < 0 || k === i ? 1 : 0.35);
+      p.style.borderColor = k === i ? 'var(--accent)' : 'var(--second)';
+    });
+    this.gs.forEach((g, i) => {
+      g.style.opacity = eo(seg(t, 1.0, 1.4));
+      const v = k >= 0 ? this.P[k][1][i] : null, open = v !== null && v > 2;
+      g.style.background = open ? 'var(--warm)' : 'var(--ground)';
+      g.style.borderColor = open ? 'var(--accent)' : 'var(--second)';
+      this.ss[i].textContent = v === null ? 'g·x = ' : 'g·x = ' + (v > 0 ? '+' : '') + v + (open ? '  open' : '  shut');
+      this.ss[i].style.color = open ? 'var(--accent)' : 'var(--mid)';
+    });
+    this.out.style.opacity = k >= 0 ? eo(seg(t, 1.5 + k * 2.1 + 0.3, 1.5 + k * 2.1 + 0.7)) : 0;
+    this.o.textContent = k >= 0 ? this.P[k][2] : '';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+W.barScene('together', {
+  dur: 7, tag: '50 fresh games each', title: 'Together = alone',
+  sub: 'Both experts installed: each game scores exactly what its own expert scored by itself',
+  rows: [['LunarLander · its expert only', 30, 'var(--mid)', '30/50 landed'], ['LunarLander · both experts', 30, 'var(--main)', '30/50 landed'],
+         ['CartPole · its expert only', 50, 'var(--mid)', '50/50 · 500 steps'], ['CartPole · both experts', 50, 'var(--main)', '50/50 · 500 steps'],
+         ['no tag, both games', 0, 'var(--faint)', '0/10 · like base']],
+  note: 'The other expert moves the action logits by less than 0.013', y0: 300, gap: 140, step: 0.45,
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+// SiLU(z) = z / (1 + e^-z): below 0 it is small but not zero, with a dip of -0.28 near z = -1.3.
+kit.scene('leak', {
+  init(kit) {
+    const X = (z) => 1000 + z * 70, Y = (v) => 720 - v * 70, silu = (z) => z / (1 + Math.exp(-z));
+    let d = '';
+    for (let z = -12; z <= 6.01; z += 0.1) d += (d ? ' L' : 'M') + X(z).toFixed(1) + ' ' + Y(silu(z)).toFixed(1);
+    const svg = '<path d="M' + X(-12) + ' ' + Y(0) + ' H' + X(6) + ' M' + X(0) + ' ' + Y(-0.6) + ' V' + Y(6) + '" style="stroke:var(--faint);stroke-width:3"/>' +
+      '<path class="leak-c" d="' + d + '" style="fill:none;stroke:var(--main);stroke-width:7;stroke-linecap:round"/>' +
+      '<circle class="leak-d1" cx="' + X(-1.3) + '" cy="' + Y(silu(-1.3)) + '" r="14" style="fill:var(--accent)"/>' +
+      '<circle class="leak-d2" cx="' + X(-9) + '" cy="' + Y(silu(-9)) + '" r="14" style="fill:var(--main)"/>' +
+      '<path class="leak-arrow" d="M' + X(-1.6) + ' ' + (Y(0) + 70) + ' H' + X(-8.6) + '" style="stroke:var(--second);stroke-width:5;marker-end:url(#leak-ah)"/>' +
+      '<defs><marker id="leak-ah" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" style="fill:var(--second)"/></marker></defs>';
+    kit.stage.append(kit.h('<div class="ground"><div class="layer leak-cam"><svg class="art" viewBox="0 0 1920 1080">' + svg + '</svg>' +
+      '<div class="tag leak-t1" style="left:' + (X(-1.3) - 40) + 'px;top:' + (Y(-0.28) + 30) + 'px;width:560px;color:var(--accent)">SiLU(−1.3) = −0.28<br>gate “shut”, still leaking</div>' +
+      '<div class="tag leak-t2" style="left:' + (X(-9) - 120) + 'px;top:' + (Y(0) - 120) + 'px;width:380px;color:var(--main)">push text further down<br>→ ≈ 0</div>' +
+      '<div class="tag" style="left:' + (X(6) - 160) + 'px;top:' + (Y(6) - 10) + 'px;width:200px">SiLU(z)</div>' +
+      '<div class="words" style="left:110px;top:80px;width:1700px"><h2 class="line">Hidden leak: SiLU is not 0 below 0</h2>' +
+      '<p class="sub leak-sub">With the game at 8, the closest texts sat at −1.3: 0.62% of 5,038 texts got a different last token.</p></div>' +
+      '<div class="card leak-card" style="left:110px;top:780px;width:820px"><p class="sub" style="font-size:34px">gate level 8 → <b>0.62%</b> of texts changed</p>' +
+      '<p class="sub" style="font-size:34px;color:var(--main)">gate level 16 → <b>0%</b> · tricky texts 100% same · game scores unchanged</p></div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    const c = q('.leak-c'), L = c.getTotalLength ? c.getTotalLength() : 3000;
+    c.style.strokeDasharray = L;
+    Object.assign(this, { L, cam: q('.leak-cam'), c, d1: q('.leak-d1'), d2: q('.leak-d2'), a: q('.leak-arrow'), t1: q('.leak-t1'), t2: q('.leak-t2'), card: q('.leak-card'), line: q('.line'), sub: q('.leak-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 8))) + ')';
+    this.c.style.strokeDashoffset = this.L * (1 - eio(seg(t, 0.6, 2.2)));
+    this.d1.style.opacity = this.t1.style.opacity = eo(seg(t, 2.4, 2.8));
+    this.a.style.opacity = eo(seg(t, 4.0, 4.4));
+    this.d2.style.opacity = this.t2.style.opacity = eo(seg(t, 4.5, 4.9));
+    this.card.style.opacity = eo(seg(t, 5.3, 5.8));
+    this.card.style.transform = 'translateY(' + lerp(30, 0, eob(seg(t, 5.3, 5.9), 1.3)) + 'px)';
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('random', {
+  init(kit) {
+    const items = [['bias', 'The MLP has no bias. One direction c gives c·x ≈ 1 ± 0.02 on every prompt: a bias for free'],
+                   ['16 dirs', 'Random neurons read only the top 16 directions of the game data: swing on text drops from 173 to 45'],
+                   ['push', 'Add β·(g·x − 16) to their gate: ~0 on the game, far below 0 on text']];
+    kit.stage.append(kit.h('<div class="ground"><div class="layer random-cam">' +
+      '<div class="words" style="left:110px;top:80px;width:1700px"><h2 class="line">Step 3: add the game-only recipe</h2>' +
+      '<p class="sub random-sub">256 random SiLU neurons make LunarLander better, but at first they fired on text too (text kept: 59%). Three fixes:</p></div>' +
+      items.map((it, i) => '<div class="words random-i" style="left:110px;top:' + (380 + i * 190) + 'px;width:1700px;flex-direction:row;align-items:center;gap:40px">' +
+        '<p class="step" style="position:relative;font-size:32px;min-width:170px;text-align:center">' + it[0] + '</p><p class="sub" style="font-size:42px;color:var(--second)">' + it[1] + '</p></div>').join('') +
+      '<div class="tag random-res" style="left:110px;top:960px;font-size:34px;color:var(--main)">→ on 5,038 unseen texts the random neurons stay shut (largest gate −0.45)</div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.random-cam'), items: [...kit.stage.querySelectorAll('.random-i')], res: q('.random-res'), line: q('.line'), sub: q('.random-sub') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 7.5))) + ')';
+    this.items.forEach((e, i) => {
+      const a = 1.3 + i * 1.0;
+      e.style.opacity = eo(seg(t, a, a + 0.4));
+      e.style.transform = 'translateX(' + lerp(60, 0, eob(seg(t, a, a + 0.7), 1.3)) + 'px)';
+    });
+    this.res.style.opacity = eo(seg(t, 4.8, 5.3));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    this.sub.style.opacity = eo(seg(t, 0.5, 1.0));
+  },
+});
+
+})();</script>
+<script>(function () {
+W.barScene('combo', {
+  dur: 7, tag: 'LunarLander · 50 fresh games', title: 'Game skill and text, both kept',
+  sub: 'Same GA teacher, same DAgger. The right column is how often ordinary text keeps its next token',
+  rows: [['GA teacher itself', 45, 'var(--faint)', '45/50'], ['game-only recipe, no gate', 41, 'var(--mid)', '41/50 · text 7%'],
+         ['gate + 256 random neurons', 40, 'var(--main)', '40/50 · text 97%']],
+  note: 'CartPole next to it: still 50/50', y0: 380, gap: 170,
+});
+
+})();</script>
+<script>(function () {
+const { seg, eo, eio, eob, lerp, TextFx } = kit;
+kit.scene('lessons', {
+  init(kit) {
+    const items = [['1', 'Declare the game with a fixed tag: a free sentence leaks ~1 in 1,000'],
+                   ['2', 'Experts in the last layer never see each other: together = alone'],
+                   ['3', 'SiLU leaks below 0: give the gate headroom (16, not 8)'],
+                   ['4', 'Random neurons need a bias, game directions and a push to stay shut on text']];
+    kit.stage.append(kit.h('<div class="ground"><div class="layer lessons-cam">' +
+      '<div class="words" style="left:110px;top:90px;width:1600px"><h2 class="line">Lessons</h2></div>' +
+      items.map((it, i) => '<div class="words lessons-i" style="left:110px;top:' + (290 + i * 165) + 'px;width:1700px;flex-direction:row;align-items:center;gap:36px">' +
+        '<p class="big" style="font-size:96px;width:90px">' + it[0] + '</p><p class="sub" style="font-size:44px;color:var(--second)">' + it[1] + '</p></div>').join('') +
+      '<div class="tag lessons-n" style="left:110px;top:980px;font-size:28px;color:var(--ink)">One seed per setup (±5 games). Next: find where to edit.</div>' +
+      '</div><div class="edge"></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    Object.assign(this, { cam: q('.lessons-cam'), items: [...kit.stage.querySelectorAll('.lessons-i')], n: q('.lessons-n'), line: q('.line') });
+  },
+  render(t) {
+    this.cam.style.transform = 'scale(' + lerp(1, 1.02, eio(seg(t, 0, 8))) + ')';
+    this.items.forEach((e, i) => {
+      const a = 0.7 + i * 0.8;
+      e.style.opacity = eo(seg(t, a, a + 0.4));
+      e.style.transform = 'translateX(' + lerp(60, 0, eob(seg(t, a, a + 0.7), 1.3)) + 'px)';
+    });
+    this.n.style.opacity = eo(seg(t, 4.3, 4.8));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+  },
+});
+
+})();</script>
+<script>startFilm({"order": 5, "title": "Mixture of experts: two games in one model", "scenes": [{"id": "title", "name": "Start", "dur": 5}, {"id": "router", "name": "Router", "dur": 8}, {"id": "route", "name": "Routing", "dur": 8}, {"id": "together", "name": "Together", "dur": 7}, {"id": "leak", "name": "SiLU leak", "dur": 8}, {"id": "random", "name": "Random neurons", "dur": 7.5}, {"id": "combo", "name": "Gate + game recipe", "dur": 7}, {"id": "lessons", "name": "Lessons", "dur": 8}]});</script>
+</body></html>

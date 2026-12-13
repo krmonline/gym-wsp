@@ -1,0 +1,57 @@
+routers (score g.x at layer 30; SiLU opens above ~2):
+  lunar   : own min  13.01  | cartpole max -13.70  | unseen text max  -2.48 (open 0.00%)  | tricky max  -2.37
+  cartpole: own min  12.65  | lunar max -14.40  | unseen text max  -2.73 (open 0.00%)  | tricky max -10.22
+bias direction c.x: game 1.000±0.001 | unseen text 0.999±0.024 (min 0.80)
+
+expert lunar: 4 gated linear neurons + 256 random SiLU neurons, DAgger
+  random neurons on unseen text: gate max -0.45, |activation| max 0.1563 | on game: gate std 1.80, open (>0) 49%
+  [round 0               ] lunar    mean  -777.7  landed (>=200) 0/32  top token not an action 46%
+  [round 1               ] lunar    mean     5.6  landed (>=200) 6/32  top token not an action 44%
+  [round 2               ] lunar    mean    75.8  landed (>=200) 8/32  top token not an action 46%
+  [round 3               ] lunar    mean   120.2  landed (>=200) 20/32  top token not an action 35%
+  [round 4               ] lunar    mean   160.4  landed (>=200) 21/32  top token not an action 34%
+  [round 5               ] lunar    mean   160.7  landed (>=200) 17/32  top token not an action 40%
+  [round 6               ] lunar    mean   197.2  landed (>=200) 22/32  top token not an action 39%
+  [round 7               ] lunar    mean   178.8  landed (>=200) 20/32  top token not an action 47%
+  [round 8               ] lunar    mean   209.5  landed (>=200) 23/32  top token not an action 36%
+  [round 9               ] lunar    mean   201.7  landed (>=200) 24/32  top token not an action 38%
+  [round 10              ] lunar    mean   214.5  landed (>=200) 25/32  top token not an action 38%
+  [round 11              ] lunar    mean   223.4  landed (>=200) 26/32  top token not an action 42%
+  [round 12              ] lunar    mean   211.4  landed (>=200) 23/32  top token not an action 43%
+
+expert cartpole: 2 gated linear neurons + 0 random SiLU neurons, DAgger
+  [round 0               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 3%
+  [round 1               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 1%
+  [round 2               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+  [round 3               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 4%
+  [round 4               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+  [round 5               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 3%
+  [round 6               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+  [round 7               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 1%
+  [round 8               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+  [round 9               ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+  [round 10              ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 1%
+  [round 11              ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+  [round 12              ] cartpole mean   500.0  full 500 steps 32/32  top token not an action 2%
+
+eval: 50 fresh games per game, seeds 9000+
+  [lunar expert only     ] lunar    mean   214.4  landed (>=200) 40/50  top token not an action 35%
+  [both experts          ] lunar    mean   214.4  landed (>=200) 40/50  top token not an action 35%
+  [both, prompt w/o tag  ] lunar    mean  -106.6  landed (>=200) 0/10  top token not an action 13%
+  [base model            ] lunar    mean  -107.8  landed (>=200) 0/10  top token not an action 62%
+  [cartpole expert only  ] cartpole mean   500.0  full 500 steps 50/50  top token not an action 3%
+  [both experts          ] cartpole mean   500.0  full 500 steps 50/50  top token not an action 3%
+  [both, prompt w/o tag  ] cartpole mean     9.4  full 500 steps 0/10  top token not an action 21%
+  [base model            ] cartpole mean     9.4  full 500 steps 0/10  top token not an action 51%
+
+cross-talk (other expert's neurons on this game's prompts):
+  on lunar    prompts: cartpole gate max -14.40, its logit push |max| 0.0000
+  on cartpole prompts: lunar gate max -13.70, its logit push |max| 0.0000
+
+ordinary text, both experts installed: held-out continuations same top-1 97.1% (KL 0.0143) | 5038 unseen texts, last token same 100.00% | tricky same 100%
+      'The capital of Thailand is'   base ' Bang'  both ' Bang'
+      '1 + 1 ='                      base ' '      both ' '
+      'x=3 y=28 z=5:'                base '\n'     both '\n'
+      '[chess] e4 e5:'               base '\n'     both '\n'
+saved moe/combo_pcs16_b2.npz
+done in 3684s

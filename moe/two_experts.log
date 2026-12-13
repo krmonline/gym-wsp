@@ -1,0 +1,51 @@
+routers (score g.x at layer 30; SiLU opens above ~2):
+  lunar   : own min   6.86  | cartpole max  -6.86  | unseen text max  -1.29 (open 0.00%)  | tricky max  -1.23
+  cartpole: own min   6.32  | lunar max  -7.14  | unseen text max  -1.36 (open 0.00%)  | tricky max  -5.12
+
+expert lunar: DAgger
+  [round 0               ] lunar    mean  -224.0  landed (>=200) 1/16  top token not an action 24%
+  [round 1               ] lunar    mean  -103.7  landed (>=200) 0/16  top token not an action 40%
+  [round 2               ] lunar    mean   105.4  landed (>=200) 7/16  top token not an action 51%
+  [round 3               ] lunar    mean   173.1  landed (>=200) 10/16  top token not an action 40%
+  [round 4               ] lunar    mean   136.9  landed (>=200) 7/16  top token not an action 42%
+  [round 5               ] lunar    mean   177.0  landed (>=200) 10/16  top token not an action 48%
+  [round 6               ] lunar    mean   218.5  landed (>=200) 11/16  top token not an action 36%
+  [round 7               ] lunar    mean   106.9  landed (>=200) 5/16  top token not an action 41%
+  [round 8               ] lunar    mean   171.9  landed (>=200) 10/16  top token not an action 39%
+  [round 9               ] lunar    mean   152.3  landed (>=200) 9/16  top token not an action 44%
+  [round 10              ] lunar    mean   168.7  landed (>=200) 10/16  top token not an action 48%
+
+expert cartpole: DAgger
+  [round 0               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 1               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 2               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 1%
+  [round 3               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 4%
+  [round 4               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 5               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 6               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 7               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 0%
+  [round 8               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 9               ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 2%
+  [round 10              ] cartpole mean   500.0  full 500 steps 16/16  top token not an action 1%
+
+eval: 50 fresh games per game, seeds 2000+
+  [lunar expert only     ] lunar    mean   174.9  landed (>=200) 30/50  top token not an action 45%
+  [both experts          ] lunar    mean   175.0  landed (>=200) 30/50  top token not an action 45%
+  [both, prompt w/o tag  ] lunar    mean  -450.7  landed (>=200) 0/10  top token not an action 44%
+  [base model            ] lunar    mean  -145.3  landed (>=200) 0/10  top token not an action 80%
+  [cartpole expert only  ] cartpole mean   500.0  full 500 steps 50/50  top token not an action 1%
+  [both experts          ] cartpole mean   500.0  full 500 steps 50/50  top token not an action 1%
+  [both, prompt w/o tag  ] cartpole mean     9.1  full 500 steps 0/10  top token not an action 22%
+  [base model            ] cartpole mean     9.1  full 500 steps 0/10  top token not an action 44%
+
+cross-talk (other expert's neurons on this game's prompts):
+  on lunar    prompts: cartpole gate max  -7.14, its logit push |max| 0.0047
+  on cartpole prompts: lunar gate max  -6.86, its logit push |max| 0.0130
+
+ordinary text, both experts installed: held-out continuations same top-1 99.8% (KL 0.0002) | 5038 unseen texts, last token same 99.38% | tricky same 94%
+      'The capital of Thailand is'   base ' Bang'  both ' Bang'
+      '1 + 1 ='                      base ' '      both ' '
+      'x=3 y=28 z=5:'                base '\n'     both '\n'
+      '[chess] e4 e5:'               base '\n'     both '\n'
+saved moe/two_experts.npz
+done in 719s

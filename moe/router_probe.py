@@ -34,6 +34,15 @@ INTRO = {
     "mountain": ["นี่คือเกมรถขึ้นเขา", "this is the mountain car game.", "เกมรถปีนภูเขา", "MountainCar state:",
                  "รถต้องขึ้นถึงธง", "Mountain car game, current state:", "เกม mountain car", "drive the car up the hill."],
 }
+# Extra phrasings used for training only (the 4 test phrasings above stay unseen).
+EXTRA = {
+    "lunar": ["ยานอวกาศลงจอดบนแท่น", "Lander status:", "lunar lander, decide the engine:", "ควบคุมยานลงจอด",
+              "spaceship landing, state:", "เกมลงจอด สถานะ", "LunarLander-v3 observation:", "the lander is descending."],
+    "cartpole": ["ทรงเสาไม่ให้ล้ม", "CartPole-v1 observation:", "pole balancing, state:", "รถเข็นกับเสา สถานะ",
+                 "cart and pole:", "เกมทรงตัวเสา", "inverted pendulum on a cart:", "the pole must not fall."],
+    "mountain": ["รถติดอยู่ในหุบเขา", "MountainCar-v0 observation:", "car in the valley, state:", "ขับรถขึ้นเนินไปที่ธง",
+                 "reach the flag on the hill:", "เกมรถขึ้นภูเขา สถานะ", "the car must reach the flag.", "รถต้องเร่งขึ้นเขา"],
+}
 NAMES = {"lunar": ["x", "y", "vx", "vy", "angle", "spin", "left", "right"],
          "cartpole": ["pos", "vel", "angle", "spin"],
          "mountain": ["pos", "vel"]}
@@ -120,11 +129,20 @@ def xs(model, hooks, tok, device, texts, bs=64):
     return torch.cat(out).double().numpy()
 
 
-def fit(P, N):
+def fit(P, N, mine=0, boost=10.0):
+    """Ridge to +1 / -1. With mine > 0: refit that many times, each time giving extra weight to the
+    negatives that still score high (hard-negative mining, a cheap step toward a max-margin gate)."""
     Z = np.vstack([P, N])
     lab = np.r_[np.ones(len(P)), -np.ones(len(N))]
-    A = Z.T @ Z
-    return np.linalg.solve(A + 1e-2 * np.trace(A) / A.shape[0] * np.eye(A.shape[0]), Z.T @ lab)
+    wt = np.ones(len(Z))
+    for _ in range(mine + 1):
+        A = (Z * wt[:, None]).T @ Z
+        w = np.linalg.solve(A + 1e-2 * np.trace(A) / A.shape[0] * np.eye(A.shape[0]), (Z * wt[:, None]).T @ lab)
+        s = Z @ w
+        lo = np.quantile(s[:len(P)], 0.05)                       # the low end of the game's scores
+        hard = np.where(s[len(P):] > 0.5 * lo)[0] + len(P)       # negatives above half of that
+        wt[hard] *= boost
+    return w
 
 
 def main():
@@ -134,6 +152,9 @@ def main():
     p.add_argument("--no-intro", action="store_true", help="values only, no sentence naming the game")
     p.add_argument("--gen", type=int, default=0, help="add this many model-written ordinary texts")
     p.add_argument("--kv", type=int, default=0, help="add this many key=value records that are not a game")
+    p.add_argument("--tag", action="store_true", help="declare the game with a fixed tag, e.g. [cartpole], instead of a sentence")
+    p.add_argument("--extra", action="store_true", help="also train on 8 extra phrasings per game")
+    p.add_argument("--mine", type=int, default=0, help="hard-negative mining rounds")
     args = p.parse_args()
 
     torch.manual_seed(0)
@@ -143,12 +164,18 @@ def main():
     model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).to(device).eval()
     hooks = Hooks(model, args.layer - 1)
 
+    if args.tag:
+        for g in INTRO:
+            INTRO[g] = [f"[{g}]"] * 8
     X = {}
     for g in INTRO:
         S = states(g, args.per * len(INTRO[g]), seed=1)
         for half in ("train", "test"):
             idx = range(0, 4) if half == "train" else range(4, 8)
             texts = [prompt(g, None if args.no_intro else INTRO[g][j], S[j * args.per + i]) for j in idx for i in range(args.per)]
+            if half == "train" and args.extra and not args.no_intro:
+                S2 = states(g, args.per * len(EXTRA[g]), seed=4)
+                texts += [prompt(g, EXTRA[g][j], S2[j * args.per + i]) for j in range(len(EXTRA[g])) for i in range(args.per)]
             X[g, half] = xs(model, hooks, tok, device, texts)
     text = ll.SEEDS + TEXT_EXTRA + kv_texts(args.kv, seed=2)
     if args.gen:
@@ -167,7 +194,7 @@ def main():
     for g in games:
         P = X[g, "train"]
         N = np.vstack([X[o, "train"] for o in games if o != g] + [X["text", "train"]])
-        w = fit(P, N)
+        w = fit(P, N, args.mine)
         w *= 8.0 / np.median(P @ w)                      # same scale as the existing gate: median game = 8
         pos = X[g, "test"] @ w
         negs = {o: X[o, "test"] @ w for o in games if o != g}
@@ -176,7 +203,12 @@ def main():
         margin = pos.min() - top
         allok &= margin > 0
         parts = "  ".join(f"{k} max {v.max():6.2f}" for k, v in negs.items())
-        print(f"router {g:9}: own game min {pos.min():6.2f} (median {np.median(pos):5.2f})  |  {parts}  |  margin {margin:+.2f}")
+        opens = {k: float((v > 2).mean()) for k, v in negs.items() if k in ("text", "tricky")}
+        print(f"router {g:9}: own game min {pos.min():6.2f} (median {np.median(pos):5.2f})  |  {parts}  |  margin {margin:+.2f}"
+              f"  |  gate open (>2): text {opens['text']:.1%} tricky {opens['tricky']:.1%}")
+        per = pos.reshape(4, -1)
+        print("   own game by test phrasing: " + "  ".join(f"{INTRO[g][4 + j]!r} min {per[j].min():.2f} med {np.median(per[j]):.2f}"
+                                                   for j in range(4)) if not args.no_intro else "")
         worst = max(negs, key=lambda k: negs[k].max())
         if worst == "tricky":
             print(f"   closest outsider: {TRICKY[int(np.argmax(negs['tricky']))]!r}")

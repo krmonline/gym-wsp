@@ -14,8 +14,9 @@ Inspired by: [wisp](https://github.com/centillex-labs/wisp) by Ajarn Chanwit Kae
 | MountainCar-v0 | 3 | 3 rows of lm_head + bias | flag 0/10 | **flag 10/10** | ✓ 93.7% (with controls) | [mountaincar/](mountaincar/README.md) |
 | LunarLander-v3 | 4 | layer-30 MLP +4 gate neurons, DAgger | landed 0/20 | **landed 14/20** (50 fresh games: 21/50) | ✓ 99.8% | [lunarlander/](lunarlander/README.md) |
 | LunarLander-v3 (game only) | 4 | layer-30 MLP +260 neurons, named-value prompt, DAgger with a GA teacher | 0/50 | **41/50**, no crashes (GA teacher 45/50) | ❌ 6.8% | [lunarlander/](lunarlander/README.md#named-prompt-rl-and-a-ga-teacher) |
+| LunarLander + CartPole in one model | 4 + 2 | layer-30 MLP: one gated expert per game, routed by a `[game]` tag | 0/10, 9 steps | **lunar 40/50 · CartPole 50/50** | ✓ 97.1% (last token 100%) | [MoE](#mixture-of-experts-two-games-in-one-model) |
 
-**Everything in one page: [`films/index.html`](films/index.html)** — open it in a browser. It links the slide deck, 4 explainer animations (with MP4),
+**Everything in one page: [`films/index.html`](films/index.html)** — open it in a browser. It links 5 explainer animations (with MP4),
 5 replay pages from real games (with MP4), 4 explanatory diagrams and the main results table. The slide deck is in Thai; Thai copies of everything are in [`docs/th/`](docs/th/index.html).
 
 - Animations: source in `films/src/<film>/`, rebuild with `python films/build.py` (also writes the index page)
@@ -27,7 +28,7 @@ Inspired by: [wisp](https://github.com/centillex-labs/wisp) by Ajarn Chanwit Kae
 cartpole/        CartPole: script, experiments/, replay page
 mountaincar/     MountainCar: script, replay page
 lunarlander/     LunarLander: scripts, saved edits (*.npz) and logs, replay pages, diagrams
-moe/             per-game router probe (mixture-of-experts idea)
+moe/             mixture of experts: router probe, two experts in one model
 films/           overview page (index.html), animations and MP4s; films/src = animation source
 architecture.html  SmolLM2-135M architecture and where the edits sit
 docs/th/         Thai versions of the READMEs, animations, replays and diagrams
@@ -53,22 +54,59 @@ Each game runs from its own folder; see the commands in that folder's README.
 7. **The teacher is the student's ceiling.** Moving from the heuristic teacher (43/50) to a GA teacher (45/50) lifts the student from 35 to 41 with no crashes. RL from the game score alone did not help (35 → 31).
 8. **Naming the values in the prompt helps the model read.** `x=3 y=28 …` beats bare numbers (25 → 35 of 50).
 
-## Per-game MoE (early experiment)
+## Mixture of experts: two games in one model
 
-Idea: each game gets its own block of neurons (an expert) and a router that reads from the prompt which game it is.
-`moe/router_probe.py` fits a router direction per game with ridge and measures whether it separates on phrasings it has never seen.
+Each game gets its own block of neurons in layer 30 (an expert) behind its own gate (a router):
+`neuron = SiLU(g_game·x) × (u·x)`. Film: [`films/moe.html`](films/moe.html) ([MP4](films/moe.mp4)).
+
+**1. Router** (`moe/router_probe.py`): a ridge direction per game, tested on unseen phrasings and 5,038 unseen ordinary texts.
+Margin = lowest score of the game − highest score of anything else.
+
+| How the prompt names the game | Lunar | CartPole | MountainCar |
+|---|---|---|---|
+| free sentence (`this is the lunar lander game.`) | +6.96 | −4.60 | +0.11 |
+| **fixed tag** (`[lunar] x=3 y=28 …:`) | **+10.11** | **+8.41** | **+10.23** |
+
+A free sentence lets about 1 in 1,000 texts through; hard-negative mining does not help. A fixed tag separates cleanly (0% of text opens a gate).
+
+**2. Two experts together** (`moe/two_experts.py`): a lunar expert and a CartPole expert in the same MLP, each fit with ridge + DAgger.
+
+| | Lunar (landed) | CartPole (500 steps) |
+|---|---|---|
+| base model | 0/10 | 0/10 |
+| its own expert only | 30/50 | 50/50 |
+| **both experts installed** | **30/50** | **50/50** |
+| both, prompt without the tag | 0/10 | 0/10 |
+
+Layer 30 is the last layer, so one expert never changes what the other reads; the other expert moves the action logits by < 0.013.
+SiLU is not 0 below 0: with the game's gate median at 8 the closest texts sat at −1.3 and 0.62% of texts changed their last token.
+At 16 (`--level`, now the default) none changed.
+
+**3. Gate + the game-only recipe** (`--neurons 256`): 256 random SiLU neurons, taught by the GA teacher. At first they fired on text too
+(text kept 59%). Three fixes keep them shut outside the game:
+
+- a bias: one direction c gives c·x ≈ 1 ± 0.02 on every prompt (the MLP has none of its own)
+- the random neurons read only the top 16 principal directions of the game data (their swing on text drops from 173 to 45)
+- `β·(g·x − 16)` is added to their gate: ~0 on the game, far below 0 on text
+
+| LunarLander, 50 fresh games (seeds 9000+) | Landed | Ordinary text same top-1 |
+|---|---|---|
+| GA teacher | 45/50 | – |
+| game-only recipe, no gate | 41/50 | 6.8% |
+| **gate + 256 random neurons** (CartPole expert beside it: 50/50) | **40/50** | **97.1%** (last token of 5,038 texts: 100%) |
+
+One seed per setup; earlier runs swing about ±5 games.
 
 ```
-python moe/router_probe.py --gen 2000 --kv 1000   # add 2,000 ordinary texts + 1,000 key=value records as negatives
+python moe/router_probe.py --gen 8000 --kv 2000 --tag
+python moe/two_experts.py --save moe/two_experts.npz                       # gated linear experts (~12 min)
+python moe/two_experts.py --neurons 256 --pcs 16 --beta 2 --teacher lunarlander/ga_teacher.npz \
+       --rounds 12 --train-games 32 --eval-seed 9000 --save moe/combo_pcs16_b2.npz   # ~1 h
 ```
-
-Latest result (layer 30): the games always separate clearly from each other (gap 7–14), but not yet well enough from ordinary text:
-lunar margin +4.58, CartPole +0.49, MountainCar −2.30 (fooled by a text about password rules).
 
 ## Next
 
-- MoE: routers must first separate from ordinary text, then build a CartPole expert that coexists with the lunar one
-- LunarLander: combine text preservation (the gate approach) with the game-only recipe
+- MoE: find where the remaining 2.9% text change comes from (positions inside a text), more seeds, add MountainCar as a third expert
 - Find where to edit with gradient attribution or by switching off half the neurons at a time (group testing)
 
 ## Credits
