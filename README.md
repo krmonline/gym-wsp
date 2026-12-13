@@ -59,6 +59,25 @@ Each game runs from its own folder; see the commands in that folder's README.
 Each game gets its own block of neurons in layer 30 (an expert) behind its own gate (a router):
 `neuron = SiLU(g_game·x) × (u·x)`. Film: [`films/moe.html`](films/moe.html) ([MP4](films/moe.mp4)).
 
+**Where the experts sit.** One model, not several: the new neurons are appended to the MLP of layer 30 (the last layer).
+Nothing else in the model changes.
+
+```
+layer 30 MLP   down( SiLU(gate·x) × (up·x) )
+  original      1,536 neurons                         unchanged
+  + lunar           4 gated linear neurons (+256 random SiLU in the combo run)   gate g_lunar
+  + cartpole        2 gated linear neurons                                       gate g_cartpole
+  = 1,542 neurons (1,798 in the combo run)
+```
+
+- x is the MLP's input at the last token. Each expert's gate g reads the tag: about +16 on its own game, far below 0 on everything else,
+  so on a `[cartpole]` prompt only the CartPole neurons fire, and on ordinary text none do.
+- Each neuron writes along a down_proj column that moves only its game's action tokens (`0`–`3` for lunar, `0`/`1` for CartPole),
+  through the final RMSNorm and lm_head.
+- Layer 30 is the last layer, so an expert's output never reaches another expert's input x: they cannot disturb each other.
+- MountainCar is not an expert yet. Its router separates (margin +10.2), and a third block would be added the same way.
+- The earlier CartPole and MountainCar edits (rows of lm_head, no gate) are separate experiments, not part of this model.
+
 **1. Router** (`moe/router_probe.py`): a ridge direction per game, tested on unseen phrasings and 5,038 unseen ordinary texts.
 Margin = lowest score of the game − highest score of anything else.
 
