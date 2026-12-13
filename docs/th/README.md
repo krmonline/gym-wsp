@@ -49,6 +49,9 @@ pip install -r requirements.txt
 แต่ละเกมมี neuron ของตัวเองใน layer 30 (expert) อยู่หลังประตูของตัวเอง (router): `neuron = SiLU(g_game·x) × (u·x)`
 รายละเอียดและตัวเลขทั้งหมดอยู่ใน [README ภาษาอังกฤษ](../../README.md#mixture-of-experts-two-games-in-one-model) · วิดีโอ [`films/moe.mp4`](../../films/moe.mp4)
 
+**ลองเองได้** (เปิดเป็นหน้าเว็บบนเครื่อง รันบน CPU ได้ ไม่ต้องมี GPU): `pip install torch transformers "gymnasium[box2d]" gradio` แล้ว `python moe/demo.py`
+มี 3 แท็บ: **Play** ดูโมเดลเล่นสดพร้อมค่าประตู (เอา tag หรือ expert ออกแล้วจะเล่นไม่ได้), **Text** พิมพ์อะไรก็ได้แล้วเทียบโมเดลเดิมกับโมเดลที่แก้แล้ว, **Proof** ตรวจว่า weight เดิมทั้ง 272 ชุดไม่เปลี่ยนเลย
+
 **expert อยู่ตรงไหน:** เป็นโมเดลเดียว ไม่ได้ซ้อนหลายโมเดล ใช้วิธีต่อ neuron ใหม่ท้าย MLP ของ layer 30 (layer สุดท้าย) ส่วนอื่นของโมเดลไม่เปลี่ยน
 
 ```

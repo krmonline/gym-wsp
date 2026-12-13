@@ -59,6 +59,18 @@ Each game runs from its own folder; see the commands in that folder's README.
 Each game gets its own block of neurons in layer 30 (an expert) behind its own gate (a router):
 `neuron = SiLU(g_game·x) × (u·x)`. Film: [`films/moe.html`](films/moe.html) ([MP4](films/moe.mp4)).
 
+**See it yourself** (local web page, runs on CPU, no GPU needed):
+
+```
+pip install torch transformers "gymnasium[box2d]" gradio
+python moe/demo.py          # opens http://127.0.0.1:7860
+```
+
+It loads the original SmolLM2-135M-Instruct and appends the saved neurons (`moe/combo_pcs16_b2.npz`, 3.6 MB). Tabs:
+**Play** (watch it land or balance live, with both gates on screen; remove the tag or an expert and it fails),
+**Text** (type anything: original vs edited, side by side, plus every gate's value),
+**Proof** (1,536 → 1,798 neurons in layer 30; all 272 original weight matrices bit-for-bit identical).
+
 **Where the experts sit.** One model, not several: the new neurons are appended to the MLP of layer 30 (the last layer).
 Nothing else in the model changes.
 
